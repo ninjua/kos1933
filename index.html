@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#0f172a" />
+<meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Sync & Check-In</title>
+<title>Κως 1933: Xmas Escape — Live Control &amp; Check-In</title>
 <style>
   :root {
     --bg: #0b1120;
     --surface: #131c31;
     --surface-2: #1c2742;
-    --border: rgba(255,255,255,0.1);
+    --surface-3: #243254;
+    --border: rgba(255,255,255,0.11);
     --text: #f8fafc;
     --muted: #94a3b8;
     --crimson: #e11d48;
@@ -20,6 +21,7 @@
     --gold: #f59e0b;
     --emerald: #10b981;
     --sky: #38bdf8;
+    --violet: #a78bfa;
     --radius: 14px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,14 +30,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 84px;
+    padding-bottom: 92px;
   }
   header {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(11, 17, 32, 0.92);
+    background: rgba(11, 17, 32, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
+    padding: 11px 16px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
@@ -44,13 +46,29 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
-    color: var(--text);
+    color: var(--text); white-space: nowrap;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
   .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
 
-  main { max-width: 820px; margin: 0 auto; padding: 14px; }
+  /* Sub-header route/page bar */
+  .route-bar {
+    background: rgba(19, 28, 49, 0.75);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; color: var(--muted);
+  }
+  .route-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--sky);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 2px 8px; border-radius: 6px; font-weight: 700;
+  }
+
+  main { max-width: 860px; margin: 0 auto; padding: 14px; }
   .view { display: none; }
   .view.active { display: block; }
 
@@ -62,9 +80,9 @@
     margin-bottom: 14px;
   }
   .card-title {
-    font-size: 14px; font-weight: 800; text-transform: uppercase;
+    font-size: 13px; font-weight: 800; text-transform: uppercase;
     letter-spacing: 0.5px; color: var(--gold); margin: 0 0 12px 0;
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
   /* Allergy Alert Banner */
@@ -84,10 +102,10 @@
   }
 
   /* Timer */
-  .timer-box { text-align: center; padding: 10px 0; }
+  .timer-box { text-align: center; padding: 6px 0; }
   .timer-display {
-    font-size: 54px; font-weight: 900; font-variant-numeric: tabular-nums;
-    letter-spacing: 2px; color: #fff; margin: 6px 0;
+    font-size: 56px; font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; color: #fff; margin: 4px 0 10px 0;
   }
   .timer-display.warn { color: var(--gold); }
   .timer-display.danger { color: var(--crimson); }
@@ -103,8 +121,12 @@
   .btn-primary { background: var(--crimson); color: #fff; }
   .btn-emerald { background: var(--emerald); color: #052e16; }
   .btn-gold { background: var(--gold); color: #1e1b18; }
+  .btn-sky { background: var(--sky); color: #082f49; }
+  .btn-violet { background: var(--violet); color: #1e1b4b; }
   .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger-outline { background: rgba(225, 29, 72, 0.14); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.4); }
   .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
   .btn-block { width: 100%; padding: 13px; font-size: 15px; }
 
   /* Pipeline */
@@ -116,13 +138,28 @@
     flex-direction: column; text-align: center;
   }
   .stage-btn.active {
-    background: rgba(225, 29, 72, 0.2); border-color: var(--crimson); color: #fff;
+    background: rgba(225, 29, 72, 0.22); border-color: var(--crimson); color: #fff;
+  }
+
+  /* Live Hints & Walkie-Talkie Notes */
+  .hint-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .hint-banner {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 13px;
   }
 
   /* Form Controls */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
   label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
   input, select, textarea {
     width: 100%; background: var(--surface-2); border: 1px solid var(--border);
@@ -132,7 +169,7 @@
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--crimson); border-color: transparent; }
 
   .player-row {
-    display: grid; grid-template-columns: 28px 1fr 115px; gap: 8px; align-items: center;
+    display: grid; grid-template-columns: 28px 1fr 118px; gap: 8px; align-items: center;
     margin-bottom: 8px;
   }
   .player-num {
@@ -167,41 +204,62 @@
   /* Bookings List */
   .booking-card {
     background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px; margin-bottom: 10px;
-    display: flex; flex-direction: column; gap: 8px;
+    border-radius: 12px; padding: 13px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 9px;
   }
   .booking-card.checked-in { border-left: 4px solid var(--emerald); }
+  .booking-card.cancelled { opacity: 0.6; border-left: 4px solid var(--crimson); }
   .booking-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .badge {
     padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
-    background: rgba(245, 158, 11, 0.2); color: var(--gold);
+    background: rgba(245, 158, 11, 0.2); color: var(--gold); white-space: nowrap;
   }
   .badge.done { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+  .badge.cancel { background: rgba(225, 29, 72, 0.2); color: #fda4af; }
+
+  /* Log & Reset Checklist */
+  .log-item {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  /* Page Footer Badge on Every View */
+  .page-footer-bar {
+    margin-top: 18px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 11px; color: var(--muted);
+  }
+  .page-footer-bar strong { color: var(--text); }
 
   /* Bottom Nav */
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-    background: rgba(19, 28, 49, 0.96); backdrop-filter: blur(12px);
+    background: rgba(19, 28, 49, 0.97); backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     padding: 6px 4px env(safe-area-inset-bottom);
   }
   .nav-btn {
-    background: transparent; color: var(--muted); flex-direction: column; gap: 3px;
-    padding: 6px 4px; font-size: 11px; border-radius: 8px;
+    background: transparent; color: var(--muted); flex-direction: column; gap: 2px;
+    padding: 6px 2px; font-size: 10px; border-radius: 8px;
   }
-  .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.1); }
-  .nav-icon { font-size: 18px; }
+  .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+  .nav-icon { font-size: 17px; }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
-    display: none; align-items: center; justify-content: center; padding: 16px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 14px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    max-width: 460px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    max-width: 520px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
 
   /* Receipt */
@@ -218,7 +276,7 @@
 <header>
   <div class="brand">
     <h1>Κως 1933 — Xmas Escape</h1>
-    <span>1ο Γυμνάσιο Κω • Live Sync</span>
+    <span>1ο Γυμνάσιο Κω • Multi-Device Live Sync</span>
   </div>
   <div class="sync-pill" onclick="openSyncModal()">
     <span class="dot" id="syncDot"></span>
@@ -226,8 +284,16 @@
   </div>
 </header>
 
+<div class="route-bar">
+  <div>Ενεργή Σελίδα: <span class="route-tag" id="currentRouteTag">/live</span></div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span id="pageIndicatorText">Σελίδα 1 / 5</span>
+    <button class="btn-secondary btn-xs" onclick="copyPageLink()">🔗 Link Σελίδας</button>
+  </div>
+</div>
+
 <main>
-  <!-- TAB 1: LIVE OPERATIONS -->
+  <!-- PAGE 1 (/live): LIVE OPERATIONS -->
   <section id="view-live" class="view active">
     <div id="allergyBanner" class="allergy-banner">
       <div style="font-weight:900;font-size:15px;">⚠️ ΠΡΟΣΟΧΗ ΝΟΣΟΚΟΜΑ — ΔΗΛΩΜΕΝΗ ΑΛΛΕΡΓΙΑ!</div>
@@ -261,27 +327,54 @@
       </div>
     </div>
 
-    <div class="grid-3">
-      <div class="card" style="text-align:center;margin-bottom:0;">
-        <div style="font-size:11px;color:var(--muted);">ΚΡΑΤΗΣΕΙΣ</div>
-        <div id="kpiBookings" style="font-size:22px;font-weight:900;color:var(--gold);">0</div>
+    <div class="card">
+      <div class="card-title">
+        <span>💬 Live Μήνυμα / Βοήθεια (Hint) προς Σταθμούς</span>
+        <button class="btn-secondary btn-xs" onclick="clearLiveHint()">Καθαρισμός</button>
       </div>
-      <div class="card" style="text-align:center;margin-bottom:0;">
-        <div style="font-size:11px;color:var(--muted);">CHECK-INS</div>
-        <div id="kpiCheckins" style="font-size:22px;font-weight:900;color:var(--emerald);">0</div>
+      <div class="hint-presets">
+        <span class="chip" onclick="sendPresetHint('💡 Δώστε 1η βοήθεια στο Δωμάτιο 1')">💡 Hint Δωμ. 1</span>
+        <span class="chip" onclick="sendPresetHint('💡 Δώστε 1η βοήθεια στο Δωμάτιο 2')">💡 Hint Δωμ. 2</span>
+        <span class="chip" onclick="sendPresetHint('⏳ Απομένουν 10 λεπτά!')">⏳ 10 Λεπτά</span>
+        <span class="chip" onclick="sendPresetHint('📸 Ετοιμάστε το Photobooth!')">📸 Photobooth Ready</span>
       </div>
-      <div class="card" style="text-align:center;margin-bottom:0;">
-        <div style="font-size:11px;color:var(--muted);">ΕΣΟΔΑ (€)</div>
-        <div id="kpiRevenue" style="font-size:22px;font-weight:900;color:var(--sky);">0€</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="liveHintInput" placeholder="Γράψτε μήνυμα για όλες τις συσκευές..." />
+        <button class="btn-sky" onclick="sendCustomHint()">Αποστολή</button>
       </div>
+      <div id="activeHintBanner" class="hint-banner" style="display:none;"></div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card" style="text-align:center;margin-bottom:0;padding:12px 8px;">
+        <div style="font-size:10px;color:var(--muted);">ΚΡΑΤΗΣΕΙΣ</div>
+        <div id="kpiBookings" style="font-size:20px;font-weight:900;color:var(--gold);">0</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;padding:12px 8px;">
+        <div style="font-size:10px;color:var(--muted);">CHECK-INS</div>
+        <div id="kpiCheckins" style="font-size:20px;font-weight:900;color:var(--emerald);">0</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;padding:12px 8px;">
+        <div style="font-size:10px;color:var(--muted);">ΠΑΙΚΤΕΣ</div>
+        <div id="kpiPlayers" style="font-size:20px;font-weight:900;color:var(--violet);">0</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;padding:12px 8px;">
+        <div style="font-size:10px;color:var(--muted);">ΕΣΟΔΑ (€)</div>
+        <div id="kpiRevenue" style="font-size:20px;font-weight:900;color:var(--sky);">0€</div>
+      </div>
+    </div>
+
+    <div class="page-footer-bar">
+      <span>📍 Διαδρομή: <strong>/live</strong> • Κέντρο Ελέγχου</span>
+      <span>Σελίδα <strong>1 / 5</strong> • Κως 1933 Xmas</span>
     </div>
   </section>
 
-  <!-- TAB 2: CHECK-IN & SIGNATURE -->
+  <!-- PAGE 2 (/checkin): CHECK-IN & SIGNATURE -->
   <section id="view-checkin" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📝 Νέο Check-In Ομάδας</span>
+        <span>📝 Check-In Ομάδας &amp; Ψηφιακή Υπογραφή</span>
         <button class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
       </div>
 
@@ -298,7 +391,7 @@
 
       <div class="grid-2" style="margin-bottom:12px;">
         <div>
-          <label>Ημερομηνία & Ώρα</label>
+          <label>Ημερομηνία &amp; Ώρα</label>
           <input type="text" id="ciDateTime" value="2026-12-12 17:00" />
         </div>
         <div>
@@ -307,7 +400,13 @@
         </div>
       </div>
 
-      <label>Παίκτες (έως 6) & Τιμολόγηση (&lt;15: 3€ | 15+: 5€ | Εκπ/κός: 0€)</label>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <label style="margin:0;">Παίκτες (έως 6) &amp; Κατηγορία</label>
+        <div style="display:flex;gap:5px;">
+          <button class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('u15')">Όλοι &lt;15 (3€)</button>
+          <button class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('o15')">Όλοι 15+ (5€)</button>
+        </div>
+      </div>
       <div id="playersContainer"></div>
 
       <div style="margin-top:12px;">
@@ -333,7 +432,7 @@
       </div>
 
       <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
-        <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
+        <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής &amp; Ασφάλειας:</strong>
         • Απαγορεύονται κινητά, φακοί, smartwatches &amp; ηλεκτρονικές συσκευές.<br>
         • Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
         • Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
@@ -356,9 +455,14 @@
 
       <button class="btn-primary btn-block" onclick="completeCheckIn()">✅ Ολοκλήρωση Check-In &amp; Έκδοση Απόδειξης</button>
     </div>
+
+    <div class="page-footer-bar">
+      <span>📍 Διαδρομή: <strong>/checkin</strong> • Υποδοχή &amp; Υπογραφή</span>
+      <span>Σελίδα <strong>2 / 5</strong> • Κως 1933 Xmas</span>
+    </div>
   </section>
 
-  <!-- TAB 3: BOOKINGS MANAGER -->
+  <!-- PAGE 3 (/bookings): BOOKINGS MANAGER + FULL EDITING -->
   <section id="view-bookings" class="view">
     <div class="card">
       <div class="card-title">
@@ -371,7 +475,7 @@
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:12px;">
+      <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label>Φίλτρο Ημερομηνίας</label>
           <select id="filterDate" onchange="renderBookings()">
@@ -383,33 +487,49 @@
           </select>
         </div>
         <div>
-          <label>Αναζήτηση Ονόματος / Τηλεφώνου</label>
-          <input type="text" id="searchBooking" placeholder="Αναζήτηση..." oninput="renderBookings()" />
+          <label>Αναζήτηση Ονόματος / Τηλεφώνου / Ώρας</label>
+          <input type="text" id="searchBooking" placeholder="π.χ. Ντάνιελ, 17:00, 6944..." oninput="renderBookings()" />
         </div>
       </div>
 
-      <details style="margin-bottom:12px;background:var(--surface-2);padding:10px;border-radius:10px;">
-        <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--sky);">+ Προσθήκη Νέας Κράτησης Χειροκίνητα</summary>
+      <div class="chip-group" style="margin-bottom:12px;">
+        <span class="chip selected" data-status="ALL" onclick="setStatusFilter(this)">Όλες</span>
+        <span class="chip" data-status="pending" onclick="setStatusFilter(this)">Εκκρεμείς</span>
+        <span class="chip" data-status="checked-in" onclick="setStatusFilter(this)">Checked-In</span>
+        <span class="chip" data-status="cancelled" onclick="setStatusFilter(this)">Ακυρωμένες</span>
+      </div>
+
+      <details style="margin-bottom:12px;background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:800;font-size:13px;color:var(--sky);">+ Προσθήκη Νέας Κράτησης Χειροκίνητα</summary>
         <div style="margin-top:10px;" class="grid-2">
           <div><label>Ημερομηνία</label><input type="date" id="newBkDate" value="2026-12-12" /></div>
           <div><label>Ώρα</label><input type="time" id="newBkTime" value="17:00" /></div>
-          <div><label>Όνομα Ομάδας / Υπευθύνου</label><input type="text" id="newBkName" placeholder="Όνομα" /></div>
+          <div><label>Όνομα Ομάδας / Υπευθύνου</label><input type="text" id="newBkName" placeholder="Όνομα υπευθύνου" /></div>
           <div><label>Τηλέφωνο</label><input type="tel" id="newBkPhone" placeholder="69..." /></div>
           <div><label>Παίκτες (&lt;15 - 3€)</label><input type="number" id="newBkU15" value="4" min="0" max="6" /></div>
           <div><label>Παίκτες (15+ - 5€)</label><input type="number" id="newBkO15" value="0" min="0" max="6" /></div>
         </div>
         <div style="margin-top:8px;">
-          <label>Σημειώσεις / Ονόματα Παικτών</label>
-          <input type="text" id="newBkNotes" placeholder="Ονόματα παικτών..." />
+          <label>Ονόματα Παικτών (χωρισμένα με κόμμα)</label>
+          <input type="text" id="newBkPlayers" placeholder="π.χ. Μαρία, Νίκος, Ελένη, Γιώργος" />
         </div>
-        <button class="btn-emerald btn-sm" style="margin-top:10px;width:100%;" onclick="addManualBooking()">Αποθήκευση Κράτησης</button>
+        <div style="margin-top:8px;">
+          <label>Σημειώσεις</label>
+          <input type="text" id="newBkNotes" placeholder="Σχόλια κράτησης..." />
+        </div>
+        <button class="btn-emerald btn-sm" style="margin-top:10px;width:100%;" onclick="addManualBooking()">Αποθήκευση Νέας Κράτησης</button>
       </details>
 
       <div id="bookingsList"></div>
     </div>
+
+    <div class="page-footer-bar">
+      <span>📍 Διαδρομή: <strong>/bookings</strong> • Διαχείριση &amp; Επεξεργασία Κρατήσεων</span>
+      <span>Σελίδα <strong>3 / 5</strong> • Κως 1933 Xmas</span>
+    </div>
   </section>
 
-  <!-- TAB 4: DIGITAL RECEIPT -->
+  <!-- PAGE 4 (/receipt): DIGITAL RECEIPT & HISTORY -->
   <section id="view-receipt" class="view">
     <div class="card">
       <div class="card-title">
@@ -420,8 +540,120 @@
         <p style="color:#64748b;text-align:center;">Δεν έχει ολοκληρωθεί ακόμα κάποιο Check-In. Επιλέξτε μια κράτηση ή συμπληρώστε τη φόρμα Check-In.</p>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🗂️ Ιστορικό Ολοκληρωμένων Check-Ins (<span id="historyCountLabel">0</span>)</span>
+        <button class="btn-secondary btn-xs" onclick="exportCheckinsCSV()">📥 CSV Εσόδων</button>
+      </div>
+      <div id="checkinsHistoryList"></div>
+    </div>
+
+    <div class="page-footer-bar">
+      <span>📍 Διαδρομή: <strong>/receipt</strong> • Αποδείξεις &amp; Ιστορικό</span>
+      <span>Σελίδα <strong>4 / 5</strong> • Κως 1933 Xmas</span>
+    </div>
+  </section>
+
+  <!-- PAGE 5 (/reset): ROOM RESET CHECKLIST & SHIFT HANDOVER -->
+  <section id="view-reset" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>🔄 Γρήγορο Reset Δωματίων (Μεταξύ Ομάδων)</span>
+        <button class="btn-gold btn-xs" onclick="resetChecklistItems()">↺ Επαναφορά Όλων</button>
+      </div>
+      <div id="resetChecklistContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋 Σημειώσεις Βάρδιας / Εξοπλισμού (Synced)</span></div>
+      <textarea id="shiftNotesArea" rows="3" placeholder="Γράψτε εδώ παρατηρήσεις για μπαταρίες, λουκέτα, ελιξίριο ή επόμενη βάρδια..."></textarea>
+      <button class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="saveShiftNotes()">💾 Αποθήκευση &amp; Συγχρονισμός Σημειώσεων</button>
+    </div>
+
+    <div class="page-footer-bar">
+      <span>📍 Διαδρομή: <strong>/reset</strong> • Προετοιμασία &amp; Βάρδια</span>
+      <span>Σελίδα <strong>5 / 5</strong> • Κως 1933 Xmas</span>
+    </div>
   </section>
 </main>
+
+<!-- EDIT BOOKING MODAL -->
+<div id="editBookingModal" class="modal-backdrop" onclick="if(event.target===this) closeEditBookingModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--gold);">✏️ Επεξεργασία Κράτησης</strong>
+      <button class="btn-secondary btn-sm" onclick="closeEditBookingModal()">✕</button>
+    </div>
+    <input type="hidden" id="editBkId" />
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label>Ημερομηνία</label>
+        <input type="date" id="editBkDate" />
+      </div>
+      <div>
+        <label>Ώρα</label>
+        <input type="time" id="editBkTime" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label>Όνομα Υπευθύνου</label>
+        <input type="text" id="editBkContact" />
+      </div>
+      <div>
+        <label>Όνομα Ομάδας</label>
+        <input type="text" id="editBkTeam" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label>Τηλέφωνο</label>
+        <input type="tel" id="editBkPhone" />
+      </div>
+      <div>
+        <label>Κατάσταση Κράτησης</label>
+        <select id="editBkStatus">
+          <option value="pending">Εκκρεμεί (Pending)</option>
+          <option value="checked-in">Checked-In</option>
+          <option value="cancelled">Ακυρωμένη (Cancelled)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div>
+        <label>&lt;15 ετών (3€)</label>
+        <input type="number" id="editBkU15" min="0" max="6" />
+      </div>
+      <div>
+        <label>15+ ετών (5€)</label>
+        <input type="number" id="editBkO15" min="0" max="6" />
+      </div>
+      <div>
+        <label>Εκπ/κοί (0€)</label>
+        <input type="number" id="editBkTeacher" min="0" max="6" />
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Ονόματα Παικτών (χωρισμένα με κόμμα)</label>
+      <input type="text" id="editBkPlayers" placeholder="Παίκτης 1, Παίκτης 2..." />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="toggle-box" style="margin-bottom:0;">
+        <span>📸 Προεπιλογή Photobooth (+1€)</span>
+        <input type="checkbox" id="editBkPhotobooth" />
+      </label>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>Σχόλια / Σημειώσεις</label>
+      <textarea id="editBkNotes" rows="2"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" style="flex:1;" onclick="closeEditBookingModal()">Ακύρωση</button>
+      <button class="btn-emerald" style="flex:2;" onclick="saveEditedBooking()">💾 Αποθήκευση Αλλαγών</button>
+    </div>
+  </div>
+</div>
 
 <!-- SYNC & DIAGNOSTICS MODAL -->
 <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this) closeSyncModal()">
@@ -445,21 +677,41 @@
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
-  <button class="nav-btn" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
-  <button class="nav-btn" onclick="switchTab('bookings', this)"><span class="nav-icon">📅</span>Κρατήσεις</button>
-  <button class="nav-btn" onclick="switchTab('receipt', this)"><span class="nav-icon">🧾</span>Απόδειξη</button>
+  <button class="nav-btn active" data-route="live" onclick="navigateToPage('live')"><span class="nav-icon">⏱️</span>/live</button>
+  <button class="nav-btn" data-route="checkin" onclick="navigateToPage('checkin')"><span class="nav-icon">✍️</span>/checkin</button>
+  <button class="nav-btn" data-route="bookings" onclick="navigateToPage('bookings')"><span class="nav-icon">📅</span>/bookings</button>
+  <button class="nav-btn" data-route="receipt" onclick="navigateToPage('receipt')"><span class="nav-icon">🧾</span>/receipt</button>
+  <button class="nav-btn" data-route="reset" onclick="navigateToPage('reset')"><span class="nav-icon">🔄</span>/reset</button>
 </nav>
 
 <script>
 const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
 const PRELOADED_BOOKINGS = [{"id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1735", "date": "2026-12-12", "time": "17:35", "teamName": "Ομάδα Παναγιώτης", "contactName": "Παναγιώτης Καραμαγκιολας", "phone": "6986657195", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"], "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1810", "date": "2026-12-12", "time": "18:10", "teamName": "Ομάδα Αγάπη", "contactName": "Αγάπη Κοντογιαννη", "phone": "6970025694", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"], "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1845", "date": "2026-12-12", "time": "18:45", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Σανούλη", "phone": "6938245024", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"], "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1920", "date": "2026-12-12", "time": "19:20", "teamName": "Ομάδα Χρυσώ", "contactName": "Χρυσώ Καλλούδη", "phone": "6999614444", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"], "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1955", "date": "2026-12-12", "time": "19:55", "teamName": "Ομάδα Ευφροσύνη", "contactName": "Ευφροσύνη Κατσαμούντι", "phone": "6943894373", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"], "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Ανθή", "contactName": "Ανθή Χρυδίδη", "phone": "6988655428", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"], "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2105", "date": "2026-12-12", "time": "21:05", "teamName": "Ομάδα Ντίνος", "contactName": "Ντίνος Τσάππος", "phone": "6944334615", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"], "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2140", "date": "2026-12-12", "time": "21:40", "teamName": "Ομάδα Νίκος", "contactName": "Νίκος Μπραέσσας", "phone": "6932281758", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"], "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2215", "date": "2026-12-12", "time": "22:15", "teamName": "Ομάδα Τάνια", "contactName": "Τάνια Νικόλοβα", "phone": "6993520617", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"], "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2250", "date": "2026-12-12", "time": "22:50", "teamName": "Ομάδα Διαμαντής", "contactName": "Διαμαντής", "phone": "6936981599", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"], "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης | SMS: Εστάλη", "status": "pending"}];
 
+const PAGES_META = {
+  live: { num: 1, title: "Κέντρο Ελέγχου", path: "/live" },
+  checkin: { num: 2, title: "Check-In & Υπογραφή", path: "/checkin" },
+  bookings: { num: 3, title: "Διαχείριση Κρατήσεων", path: "/bookings" },
+  receipt: { num: 4, title: "Απόδειξη & Ιστορικό", path: "/receipt" },
+  reset: { num: 5, title: "Reset Δωματίων", path: "/reset" }
+};
+
+const DEFAULT_RESET_TASKS = [
+  { id: "r1", text: "🧪 Ελιξίριο: Καθαρά σφηνάκια, γέμισμα λεμόνι/ρόδι, έλεγχος αλλεργιών", done: false },
+  { id: "r2", text: "🔒 Δωμάτιο 1 (Κατακόμβη): Κλείδωμα λουκέτων & επαναφορά γρίφων", done: false },
+  { id: "r3", text: "🩺 Δωμάτιο 2 (Χειρουργείο): Τοποθέτηση στοιχείων & έλεγχος «ΜΗΝ ΑΓΓΙΖΕΤΕ»", done: false },
+  { id: "r4", text: "💡 Φωτισμός & Props: Έλεγχος LED κεριών/φακών & Props", done: false },
+  { id: "r5", text: "🎒 Υποδοχή: Επιστροφή κινητών/αντικειμένων & έλεγχος αριθμού φύλαξης", done: false }
+];
+
 let appState = {
   bookings: [],
   checkins: [],
   activeTeam: null,
   stage: 0,
+  liveHint: "",
+  shiftNotes: "",
+  resetTasks: DEFAULT_RESET_TASKS,
   timer: {
     remainingSec: 2700,
     running: false,
@@ -471,8 +723,55 @@ let appState = {
 let dbUrl = localStorage.getItem("kos1933_dbUrl") || DEFAULT_DB_URL;
 let roomCode = localStorage.getItem("kos1933_roomCode") || "KOS1933-XMAS";
 let currentEditingBookingId = null;
-let lastCompletedCheckin = null;
+let statusFilter = "ALL";
 let isSyncing = false;
+let currentPageKey = "live";
+
+// URL Path / Hash Routing (/live, /checkin, /bookings, /receipt, /reset)
+function resolveInitialPage() {
+  const hash = (window.location.hash || "").replace(/^#\/?/, "").toLowerCase();
+  const pathSeg = (window.location.pathname || "").split("/").filter(Boolean).pop()?.toLowerCase() || "";
+  if (PAGES_META[hash]) return hash;
+  if (PAGES_META[pathSeg]) return pathSeg;
+  return "live";
+}
+
+function navigateToPage(pageKey, pushRoute = true) {
+  if (!PAGES_META[pageKey]) pageKey = "live";
+  currentPageKey = pageKey;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + pageKey).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.route === pageKey);
+  });
+  const meta = PAGES_META[pageKey];
+  document.getElementById("currentRouteTag").textContent = meta.path;
+  document.getElementById("pageIndicatorText").textContent = `Σελίδα ${meta.num} / 5`;
+
+  if (pushRoute) {
+    try {
+      window.history.replaceState(null, "", "#" + meta.path);
+    } catch (e) {}
+  }
+  if (pageKey === "checkin") resizeSignatureCanvas();
+}
+
+window.addEventListener("hashchange", () => {
+  const p = resolveInitialPage();
+  if (p !== currentPageKey) navigateToPage(p, false);
+});
+
+function copyPageLink() {
+  const url = window.location.origin + window.location.pathname + "#/" + currentPageKey;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => {
+      alert("Αντιγράφηκε το link της σελίδας /" + currentPageKey + ":
+" + url);
+    });
+  } else {
+    prompt("Αντιγράψτε το link της σελίδας:", url);
+  }
+}
 
 // Initialize Players Inputs (6 slots)
 function buildPlayerInputs() {
@@ -495,38 +794,45 @@ function buildPlayerInputs() {
   }
 }
 
+function bulkSetPlayerCategory(cat) {
+  for (let i = 1; i <= 6; i++) {
+    const nameVal = document.getElementById(`pName_${i}`).value.trim();
+    const sel = document.getElementById(`pType_${i}`);
+    if (nameVal || sel.value !== "none") {
+      sel.value = cat;
+    }
+  }
+  recalcTotal();
+}
+
 function mergeBookings(existingList, incomingList) {
   const map = new Map();
   (existingList || []).forEach(b => { if (b && b.id) map.set(b.id, b); });
   (incomingList || []).forEach(b => {
     if (!b || !b.id) return;
-    const prev = map.get(b.id);
-    if (prev && prev.status === "checked-in" && b.status !== "checked-in") {
-      // Keep checked-in status if already checked in
-      map.set(b.id, { ...b, status: "checked-in" });
-    } else {
-      map.set(b.id, b);
-    }
+    map.set(b.id, b);
   });
   return Array.from(map.values()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v3"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v4"));
     if (saved && typeof saved === "object") {
       appState = { ...appState, ...saved };
     }
   } catch (e) {}
-  // Always ensure preloaded 12/12 bookings exist if bookings list is empty
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
     appState.bookings = mergeBookings([], PRELOADED_BOOKINGS);
     saveLocalState();
   }
+  if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) {
+    appState.resetTasks = DEFAULT_RESET_TASKS;
+  }
 }
 
 function saveLocalState() {
-  localStorage.setItem("kos1933_state_v3", JSON.stringify(appState));
+  localStorage.setItem("kos1933_state_v4", JSON.stringify(appState));
 }
 
 async function pushToCloud() {
@@ -567,17 +873,16 @@ async function pullFromCloud() {
     setSyncStatus("ok", `Cloud Synced • ${roomCode}`);
     if (remote && typeof remote === "object") {
       if ((remote.updatedAt || 0) > (appState.updatedAt || 0)) {
-        const mergedBk = mergeBookings(appState.bookings, remote.bookings || []);
         appState = {
           ...appState,
           ...remote,
-          bookings: mergedBk,
-          checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins
+          bookings: Array.isArray(remote.bookings) ? remote.bookings : appState.bookings,
+          checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins,
+          resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks
         };
         saveLocalState();
         renderAll();
       } else if ((!remote.bookings || remote.bookings.length === 0) && appState.bookings.length > 0) {
-        // Push our preloaded bookings up to empty cloud room
         await pushToCloud();
       }
     } else if (appState.bookings.length > 0) {
@@ -594,15 +899,6 @@ function setSyncStatus(type, label) {
   const txt = document.getElementById("syncText");
   dot.className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
   txt.textContent = label;
-}
-
-// Navigation
-function switchTab(tab, btn) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.getElementById("view-" + tab).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  if (tab === "checkin") resizeSignatureCanvas();
 }
 
 // Timer
@@ -656,6 +952,23 @@ function setStage(idx) {
   pushToCloud();
 }
 
+// Live Hint Broadcast
+function sendPresetHint(text) {
+  appState.liveHint = `${text} (${new Date().toLocaleTimeString("el-GR", {hour:"2-digit", minute:"2-digit"})})`;
+  pushToCloud();
+}
+function sendCustomHint() {
+  const val = document.getElementById("liveHintInput").value.trim();
+  if (!val) return;
+  appState.liveHint = `${val} (${new Date().toLocaleTimeString("el-GR", {hour:"2-digit", minute:"2-digit"})})`;
+  document.getElementById("liveHintInput").value = "";
+  pushToCloud();
+}
+function clearLiveHint() {
+  appState.liveHint = "";
+  pushToCloud();
+}
+
 // Check-in Logic
 function toggleAllergyChip(el) {
   document.querySelectorAll("#allergyChips .chip").forEach(c => c.classList.remove("selected"));
@@ -684,7 +997,6 @@ function loadBookingIntoCheckin(id) {
   document.getElementById("ciPhone").value = bk.phone || "";
   document.getElementById("ciPhotobooth").checked = !!bk.photobooth;
 
-  // Populate players
   const names = Array.isArray(bk.playerNames) ? bk.playerNames : [];
   let u15Left = Number(bk.u15Count || 0);
   let o15Left = Number(bk.o15Count || 0);
@@ -705,8 +1017,7 @@ function loadBookingIntoCheckin(id) {
     }
   }
   recalcTotal();
-  const checkinNavBtn = document.querySelectorAll(".nav-btn")[1];
-  switchTab("checkin", checkinNavBtn);
+  navigateToPage("checkin");
 }
 
 function clearCheckinForm() {
@@ -770,7 +1081,7 @@ function completeCheckIn() {
 
   appState.checkins = [record, ...(appState.checkins || [])];
   appState.activeTeam = record;
-  appState.stage = 1; // Move to Nurse Elixir Room
+  appState.stage = 1;
 
   if (currentEditingBookingId) {
     appState.bookings = appState.bookings.map(b =>
@@ -778,11 +1089,9 @@ function completeCheckIn() {
     );
   }
 
-  lastCompletedCheckin = record;
   renderReceipt(record);
   pushToCloud();
-  const receiptNavBtn = document.querySelectorAll(".nav-btn")[3];
-  switchTab("receipt", receiptNavBtn);
+  navigateToPage("receipt");
 }
 
 function renderReceipt(rec) {
@@ -838,7 +1147,63 @@ function renderReceipt(rec) {
   `;
 }
 
-// Bookings Rendering & Import
+function renderCheckinsHistory() {
+  const list = appState.checkins || [];
+  document.getElementById("historyCountLabel").textContent = list.length;
+  const el = document.getElementById("checkinsHistoryList");
+  if (list.length === 0) {
+    el.innerHTML = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px;">Δεν υπάρχουν ακόμα καταχωρημένα Check-Ins.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div class="log-item">
+      <div>
+        <div style="font-weight:800;font-size:13px;">${c.teamName} <span style="color:var(--gold);">(Φύλαξη: ${c.locker})</span></div>
+        <div style="font-size:11px;color:var(--muted);">🕒 ${c.createdAt} • 👥 ${c.players?.length || 0} παίκτες • 💶 ${c.total}€</div>
+      </div>
+      <button class="btn-secondary btn-xs" onclick='viewSavedReceipt("${c.id}")'>👁️ Προβολή</button>
+    </div>
+  `).join("");
+}
+
+function viewSavedReceipt(id) {
+  const rec = (appState.checkins || []).find(c => c.id === id);
+  if (rec) {
+    renderReceipt(rec);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function exportCheckinsCSV() {
+  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)"]];
+  (appState.checkins || []).forEach(c => {
+    rows.push([
+      c.dateTime || c.createdAt,
+      c.teamName,
+      c.locker,
+      (c.players || []).map(p => `${p.name} (${p.type})`).join("; "),
+      c.allergies,
+      c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
+      c.social ? "ΝΑΙ" : "ΟΧΙ",
+      c.total
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kos1933_checkins_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// Bookings Rendering, Editing & Import
+function setStatusFilter(el) {
+  document.querySelectorAll("#view-bookings .chip").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  statusFilter = el.dataset.status;
+  renderBookings();
+}
+
 function renderBookings() {
   const filterDate = document.getElementById("filterDate").value;
   const query = document.getElementById("searchBooking").value.trim().toLowerCase();
@@ -846,8 +1211,9 @@ function renderBookings() {
 
   const filtered = (appState.bookings || []).filter(b => {
     if (filterDate !== "ALL" && b.date !== filterDate) return false;
+    if (statusFilter !== "ALL" && (b.status || "pending") !== statusFilter) return false;
     if (query) {
-      const hay = `${b.teamName} ${b.contactName} ${b.phone} ${b.notes}`.toLowerCase();
+      const hay = `${b.time} ${b.teamName} ${b.contactName} ${b.phone} ${b.notes} ${(b.playerNames||[]).join(" ")}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -856,30 +1222,91 @@ function renderBookings() {
   document.getElementById("bookingsCountLabel").textContent = filtered.length;
 
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο. Πατήστε <strong>«↻ 12/12 (11)»</strong> για φόρτωση των κρατήσεων 12/12.</div>`;
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο.</div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map(b => {
     const count = (Number(b.u15Count||0) + Number(b.o15Count||0) + Number(b.teacherCount||0)) || (b.playerNames?.length || 0);
-    const isDone = b.status === "checked-in";
+    const estPrice = (Number(b.u15Count||0)*3) + (Number(b.o15Count||0)*5) + (b.photobooth ? 1 : 0);
+    const st = b.status || "pending";
+    const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
+    const badgeTxt = st === "checked-in" ? "✓ CHECKED IN" : st === "cancelled" ? "✕ ΑΚΥΡΩΜΕΝΗ" : "ΕΚΚΡΕΜΕΙ";
+    const cleanPhone = (b.phone || "").replace(/[^0-9+]/g, "");
+
     return `
-      <div class="booking-card ${isDone ? "checked-in" : ""}">
+      <div class="booking-card ${st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : ""}">
         <div class="booking-top">
           <div>
             <div style="font-weight:800;font-size:15px;">${b.time} — ${b.contactName || b.teamName}</div>
-            <div style="font-size:12px;color:var(--muted);">📅 ${b.date} • 👥 ${count} παίκτες • 📞 ${b.phone || "—"}</div>
+            <div style="font-size:12px;color:var(--muted);">📅 ${b.date} • 👥 ${count} παίκτες (~${estPrice}€) • 📞 ${b.phone || "—"}</div>
           </div>
-          <span class="badge ${isDone ? "done" : ""}">${isDone ? "✓ CHECKED IN" : "ΕΚΚΡΕΜΕΙ"}</span>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
         </div>
-        ${b.notes ? `<div style="font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.2);padding:6px 8px;border-radius:6px;">${b.notes}</div>` : ""}
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn-secondary btn-sm" onclick="deleteBooking('${b.id}')">🗑️ Διαγραφή</button>
-          <button class="btn-emerald btn-sm" onclick="loadBookingIntoCheckin('${b.id}')">✍️ Άνοιγμα σε Check-In</button>
+        ${Array.isArray(b.playerNames) && b.playerNames.length ? `<div style="font-size:12px;color:var(--sky);">👤 Παίκτες: ${b.playerNames.join(", ")}</div>` : ""}
+        ${b.notes ? `<div style="font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;">${b.notes}</div>` : ""}
+        <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+          ${cleanPhone ? `<a class="btn btn-secondary btn-xs" href="tel:${cleanPhone}" style="text-decoration:none;">📞 Κλήση</a>` : ""}
+          <button class="btn-gold btn-xs" onclick="openEditBookingModal('${b.id}')">✏️ Επεξεργασία</button>
+          <button class="btn-danger-outline btn-xs" onclick="deleteBooking('${b.id}')">🗑️</button>
+          <button class="btn-emerald btn-xs" onclick="loadBookingIntoCheckin('${b.id}')">✍️ Check-In</button>
         </div>
       </div>
     `;
   }).join("");
+}
+
+function openEditBookingModal(id) {
+  const bk = (appState.bookings || []).find(b => b.id === id);
+  if (!bk) return;
+  document.getElementById("editBkId").value = bk.id;
+  document.getElementById("editBkDate").value = bk.date || "2026-12-12";
+  document.getElementById("editBkTime").value = bk.time || "17:00";
+  document.getElementById("editBkContact").value = bk.contactName || "";
+  document.getElementById("editBkTeam").value = bk.teamName || "";
+  document.getElementById("editBkPhone").value = bk.phone || "";
+  document.getElementById("editBkStatus").value = bk.status || "pending";
+  document.getElementById("editBkU15").value = Number(bk.u15Count || 0);
+  document.getElementById("editBkO15").value = Number(bk.o15Count || 0);
+  document.getElementById("editBkTeacher").value = Number(bk.teacherCount || 0);
+  document.getElementById("editBkPlayers").value = Array.isArray(bk.playerNames) ? bk.playerNames.join(", ") : "";
+  document.getElementById("editBkPhotobooth").checked = !!bk.photobooth;
+  document.getElementById("editBkNotes").value = bk.notes || "";
+  document.getElementById("editBookingModal").classList.add("show");
+}
+
+function closeEditBookingModal() {
+  document.getElementById("editBookingModal").classList.remove("show");
+}
+
+function saveEditedBooking() {
+  const id = document.getElementById("editBkId").value;
+  const playersRaw = document.getElementById("editBkPlayers").value;
+  const playerNames = playersRaw.split(",").map(s => s.trim()).filter(Boolean);
+  const contactName = document.getElementById("editBkContact").value.trim() || "Ομάδα";
+  const teamName = document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + contactName.split(" ")[0]);
+
+  appState.bookings = (appState.bookings || []).map(b => {
+    if (b.id !== id) return b;
+    return {
+      ...b,
+      date: document.getElementById("editBkDate").value || b.date,
+      time: document.getElementById("editBkTime").value || b.time,
+      contactName,
+      teamName,
+      phone: document.getElementById("editBkPhone").value.trim(),
+      status: document.getElementById("editBkStatus").value,
+      u15Count: Number(document.getElementById("editBkU15").value || 0),
+      o15Count: Number(document.getElementById("editBkO15").value || 0),
+      teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
+      playerNames,
+      photobooth: document.getElementById("editBkPhotobooth").checked,
+      notes: document.getElementById("editBkNotes").value.trim()
+    };
+  }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+  closeEditBookingModal();
+  pushToCloud();
 }
 
 function addManualBooking() {
@@ -889,6 +1316,7 @@ function addManualBooking() {
   const phone = document.getElementById("newBkPhone").value.trim();
   const u15 = Number(document.getElementById("newBkU15").value || 0);
   const o15 = Number(document.getElementById("newBkO15").value || 0);
+  const playerNames = document.getElementById("newBkPlayers").value.split(",").map(s => s.trim()).filter(Boolean);
   const notes = document.getElementById("newBkNotes").value.trim();
 
   const newBk = {
@@ -901,11 +1329,16 @@ function addManualBooking() {
     o15Count: o15,
     teacherCount: 0,
     photobooth: false,
+    playerNames,
     notes,
     status: "pending"
   };
   appState.bookings = mergeBookings(appState.bookings, [newBk]);
   document.getElementById("filterDate").value = date;
+  document.getElementById("newBkName").value = "";
+  document.getElementById("newBkPhone").value = "";
+  document.getElementById("newBkPlayers").value = "";
+  document.getElementById("newBkNotes").value = "";
   pushToCloud();
 }
 
@@ -934,7 +1367,6 @@ function handleFileImport(event) {
         const parsed = JSON.parse(text);
         imported = Array.isArray(parsed) ? parsed : (parsed.bookings || []);
       } else {
-        // Parse CSV (supports both standard export CSV and Greek raw CSV)
         const lines = text.split(/\r?\n/).filter(l => l.trim());
         const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
         for (let i = 1; i < lines.length; i++) {
@@ -945,6 +1377,7 @@ function handleFileImport(event) {
             const time = clean[0];
             const contact = clean[1];
             if (!time || !contact) continue;
+            const pList = (clean[4] || "").split(/[,.]/).map(s => s.trim()).filter(Boolean);
             imported.push({
               id: "bk_csv_" + time.replace(":", "") + "_" + i,
               date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
@@ -956,7 +1389,8 @@ function handleFileImport(event) {
               o15Count: 0,
               teacherCount: 0,
               photobooth: false,
-              notes: clean[4] ? "Παίκτες: " + clean[4] : "",
+              playerNames: pList,
+              notes: clean[5] || "",
               status: "pending"
             });
           } else {
@@ -999,6 +1433,38 @@ function exportAllData() {
   a.href = URL.createObjectURL(blob);
   a.download = `kos1933_backup_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
+}
+
+// Reset Checklist & Shift Notes (/reset)
+function renderResetPage() {
+  const container = document.getElementById("resetChecklistContainer");
+  const tasks = appState.resetTasks || DEFAULT_RESET_TASKS;
+  container.innerHTML = tasks.map((t, idx) => `
+    <label class="toggle-box" style="margin-bottom:8px;">
+      <span style="text-decoration:${t.done ? "line-through" : "none"};color:${t.done ? "var(--muted)" : "var(--text)"};font-size:13px;">${t.text}</span>
+      <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleResetTask(${idx})" />
+    </label>
+  `).join("");
+  const notesEl = document.getElementById("shiftNotesArea");
+  if (document.activeElement !== notesEl) {
+    notesEl.value = appState.shiftNotes || "";
+  }
+}
+
+function toggleResetTask(idx) {
+  appState.resetTasks[idx].done = !appState.resetTasks[idx].done;
+  pushToCloud();
+}
+
+function resetChecklistItems() {
+  appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => ({ ...t, done: false }));
+  pushToCloud();
+}
+
+function saveShiftNotes() {
+  appState.shiftNotes = document.getElementById("shiftNotesArea").value;
+  pushToCloud();
+  alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!");
 }
 
 // Signature Pad
@@ -1085,19 +1551,30 @@ async function testFirebaseConnection() {
       out.innerHTML = `<span style="color:#f59e0b;font-weight:800;">⚠️ Απάντηση HTTP ${res.status}</span>`;
     }
   } catch (err) {
-    out.innerHTML = `<span style="color:#f43f5e;font-weight:800;">❌ Αποτυχία Δικτύου:</span> ${err.message} (Βεβαιωθείτε ότι ανοίγετε τη σελίδα από HTTPS link και έχετε ίντερνετ).`;
+    out.innerHTML = `<span style="color:#f43f5e;font-weight:800;">❌ Αποτυχία Δικτύου:</span> ${err.message}`;
   }
 }
 
 // Master UI Render
 function renderAll() {
   renderBookings();
+  renderCheckinsHistory();
+  renderResetPage();
   updateTimerUI();
 
   // Pipeline
   document.querySelectorAll(".stage-btn").forEach(btn => {
     btn.classList.toggle("active", Number(btn.dataset.stage) === Number(appState.stage || 0));
   });
+
+  // Live Hint Banner
+  const hintEl = document.getElementById("activeHintBanner");
+  if (appState.liveHint) {
+    hintEl.style.display = "block";
+    hintEl.innerHTML = `<strong>📢 Live Μήνυμα Σταθμών:</strong> ${appState.liveHint}`;
+  } else {
+    hintEl.style.display = "none";
+  }
 
   // Active Team & Allergy Banner
   const active = appState.activeTeam;
@@ -1120,6 +1597,8 @@ function renderAll() {
   document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
   const cis = appState.checkins || [];
   document.getElementById("kpiCheckins").textContent = cis.length;
+  const totalPlayers = cis.reduce((acc, c) => acc + (c.players?.length || 0), 0);
+  document.getElementById("kpiPlayers").textContent = totalPlayers;
   const rev = cis.reduce((acc, c) => acc + Number(c.total || 0), 0);
   document.getElementById("kpiRevenue").textContent = rev + "€";
 }
@@ -1128,6 +1607,7 @@ function renderAll() {
 buildPlayerInputs();
 setupSignaturePad();
 loadLocalState();
+navigateToPage(resolveInitialPage(), true);
 renderAll();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
