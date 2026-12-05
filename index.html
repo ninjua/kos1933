@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Live Control &amp; Check-In</title>
+<title>Κως 1933: Xmas Escape — Live Control, PIN Login &amp; Check-In</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -35,17 +35,19 @@
     background: rgba(11, 17, 32, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
   .brand span { font-size: 11px; color: var(--gold); font-weight: 600; display: block; }
-  .sync-pill {
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .sync-pill, .user-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
     color: var(--text); white-space: nowrap;
   }
+  .user-pill { border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
   .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
@@ -67,7 +69,6 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
-  /* Allergy Alert Banner */
   .allergy-banner {
     background: linear-gradient(135deg, #991b1b, #dc2626);
     border: 2px solid #fca5a5;
@@ -83,11 +84,10 @@
     50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
   }
 
-  /* Timer */
   .timer-box { text-align: center; padding: 6px 0; }
   .timer-display {
-    font-size: 56px; font-weight: 900; font-variant-numeric: tabular-nums;
-    letter-spacing: 2px; color: #fff; margin: 4px 0 10px 0;
+    font-size: 62px; font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; color: #fff; margin: 4px 0 6px 0;
   }
   .timer-display.warn { color: var(--gold); }
   .timer-display.danger { color: var(--crimson); }
@@ -104,13 +104,13 @@
   .btn-emerald { background: var(--emerald); color: #052e16; }
   .btn-gold { background: var(--gold); color: #1e1b18; }
   .btn-sky { background: var(--sky); color: #082f49; }
+  .btn-violet { background: var(--violet); color: #1e1b4b; }
   .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn-danger-outline { background: rgba(225, 29, 72, 0.14); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.4); }
   .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
   .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
   .btn-block { width: 100%; padding: 13px; font-size: 15px; }
 
-  /* Pipeline */
   .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   @media (max-width: 600px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
   .stage-btn {
@@ -122,18 +122,17 @@
     background: rgba(225, 29, 72, 0.22); border-color: var(--crimson); color: #fff;
   }
 
-  /* Live Hints */
   .hint-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .hint-banner {
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.65);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     margin-top: 10px;
-    font-size: 13px;
+    font-size: 15px;
+    font-weight: 700;
   }
 
-  /* Form Controls */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -172,7 +171,6 @@
   }
   .toggle-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--crimson); }
 
-  /* Signature Pad */
   .sig-wrap {
     background: #ffffff; border-radius: 12px; border: 2px dashed #94a3b8;
     position: relative; overflow: hidden; touch-action: none;
@@ -182,7 +180,6 @@
     position: absolute; bottom: 6px; left: 10px; font-size: 11px; color: #64748b; pointer-events: none;
   }
 
-  /* Bookings List */
   .booking-card {
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 12px; padding: 13px; margin-bottom: 10px;
@@ -204,7 +201,65 @@
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
 
-  /* Bottom Nav */
+  /* PIN Pad Login Screen */
+  .pin-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle at top, #1e1b4b 0%, #0b1120 75%);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .pin-overlay.hidden { display: none; }
+  .pin-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 22px; max-width: 360px; width: 100%;
+    text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .pin-dots {
+    display: flex; justify-content: center; gap: 12px; margin: 16px 0;
+  }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--muted); background: transparent;
+    transition: all 0.15s;
+  }
+  .pin-dot.filled {
+    background: var(--gold); border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+  }
+  .keypad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 10px;
+  }
+  .key-btn {
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: #fff; font-size: 20px; font-weight: 800; padding: 14px 0;
+    border-radius: 12px;
+  }
+  .key-btn:active { background: var(--crimson); }
+
+  /* Fullscreen Room Display Mode */
+  .room-display-overlay {
+    position: fixed; inset: 0; z-index: 95;
+    background: #050811;
+    display: none; flex-direction: column; justify-content: space-between;
+    padding: 24px; text-align: center;
+  }
+  .room-display-overlay.show { display: flex; }
+  .rd-timer {
+    font-size: clamp(76px, 20vw, 180px);
+    font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 4px; line-height: 1; margin: auto 0;
+  }
+  .rd-hint-box {
+    background: rgba(56, 189, 248, 0.18);
+    border: 2px solid var(--sky);
+    border-radius: 18px;
+    padding: 22px;
+    font-size: clamp(20px, 4vw, 34px);
+    font-weight: 800;
+    color: #e0f2fe;
+    margin-bottom: 16px;
+  }
+
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
     background: rgba(19, 28, 49, 0.97); backdrop-filter: blur(12px);
@@ -219,7 +274,6 @@
   .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.12); }
   .nav-icon { font-size: 17px; }
 
-  /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -230,7 +284,6 @@
     max-width: 520px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
 
-  /* Receipt */
   .receipt-paper {
     background: #fff; color: #0f172a; border-radius: 12px; padding: 18px;
     font-size: 13px; line-height: 1.45;
@@ -241,19 +294,71 @@
 </head>
 <body>
 
+<!-- PIN LOGIN SCREEN -->
+<div id="pinLoginOverlay" class="pin-overlay">
+  <div class="pin-card">
+    <div style="font-size:28px;margin-bottom:4px;">🔐</div>
+    <h2 style="margin:0;font-size:18px;">Κως 1933 — Είσοδος Προσωπικού</h2>
+    <p style="margin:4px 0 0 0;font-size:12px;color:var(--muted);">Πληκτρολογήστε τον 4-ψήφιο κωδικό PIN σας</p>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div id="pinErrorMsg" style="color:#fda4af;font-size:12px;min-height:18px;font-weight:700;"></div>
+    <div class="keypad">
+      <button class="key-btn" onclick="pressPinDigit('1')">1</button>
+      <button class="key-btn" onclick="pressPinDigit('2')">2</button>
+      <button class="key-btn" onclick="pressPinDigit('3')">3</button>
+      <button class="key-btn" onclick="pressPinDigit('4')">4</button>
+      <button class="key-btn" onclick="pressPinDigit('5')">5</button>
+      <button class="key-btn" onclick="pressPinDigit('6')">6</button>
+      <button class="key-btn" onclick="pressPinDigit('7')">7</button>
+      <button class="key-btn" onclick="pressPinDigit('8')">8</button>
+      <button class="key-btn" onclick="pressPinDigit('9')">9</button>
+      <button class="key-btn" style="font-size:14px;color:var(--muted);" onclick="clearPinInput()">Καθαρ.</button>
+      <button class="key-btn" onclick="pressPinDigit('0')">0</button>
+      <button class="key-btn" style="font-size:16px;color:var(--gold);" onclick="backspacePin()">⌫</button>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--muted);">
+      Προεπιλεγμένα PIN: <strong>1933</strong> (Admin), <strong>1111</strong> (Υποδοχή), <strong>2222</strong> (Νοσοκόμα), <strong>3333</strong> (Game Master)
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN ROOM DISPLAY (FOR TABLET / BOARD INSIDE ESCAPE ROOM) -->
+<div id="roomDisplayOverlay" class="room-display-overlay">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="text-align:left;">
+      <div style="font-size:13px;color:var(--gold);font-weight:800;">ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ — ΚΩΣ 1933</div>
+      <div id="rdTeamTitle" style="font-size:18px;font-weight:800;color:#fff;">Ενεργή Ομάδα</div>
+    </div>
+    <button class="btn-secondary btn-sm" onclick="closeRoomDisplay()">✕ Έξοδος Οθόνης Δωματίου</button>
+  </div>
+  <div id="rdTimerBig" class="rd-timer">45:00</div>
+  <div id="rdHintBox" class="rd-hint-box" style="display:none;"></div>
+</div>
+
 <header>
   <div class="brand">
     <h1>Κως 1933 — Xmas Escape</h1>
     <span>1ο Γυμνάσιο Κω • Multi-Device Live Sync</span>
   </div>
-  <div class="sync-pill" onclick="openSyncModal()">
-    <span class="dot" id="syncDot"></span>
-    <span id="syncText">Σύνδεση...</span>
+  <div class="header-actions">
+    <div class="user-pill" onclick="openStaffModal()" title="Αλλαγή Χρήστη / Διαχείριση PIN">
+      <span>👤</span>
+      <span id="currentStaffBadge">Admin</span>
+    </div>
+    <div class="sync-pill" onclick="openSyncModal()">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncText">Σύνδεση...</span>
+    </div>
   </div>
 </header>
 
 <main>
-  <!-- TAB 1: LIVE OPERATIONS -->
+  <!-- TAB 1: LIVE OPERATIONS (ROOM TIMER & HINT SENDER) -->
   <section id="view-live" class="view active">
     <div id="allergyBanner" class="allergy-banner">
       <div style="font-weight:900;font-size:15px;">⚠️ ΠΡΟΣΟΧΗ ΝΟΣΟΚΟΜΑ — ΔΗΛΩΜΕΝΗ ΑΛΛΕΡΓΙΑ!</div>
@@ -262,16 +367,27 @@
 
     <div class="card">
       <div class="card-title">
-        <span>⏱️ Χρονόμετρο Δωματίου (45:00)</span>
-        <span id="activeTeamBadge" style="font-size:12px;color:#fff;">Καμία ενεργή ομάδα</span>
+        <span>⏱️ Χρονόμετρο Δωματίου (Room Timer)</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="activeTeamBadge" style="font-size:12px;color:#fff;">Καμία ενεργή ομάδα</span>
+          <button class="btn-sky btn-xs" onclick="openRoomDisplay()" title="Προβολή πλήρους οθόνης για tablet/οθόνη δωματίου">📺 Οθόνη Δωματίου</button>
+        </div>
       </div>
       <div class="timer-box">
+        <div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(45)">45:00</button>
+          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(35)">35:00</button>
+          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(30)">30:00</button>
+          <button class="btn-secondary btn-xs" onclick="addSeconds(-60)">-1 Λεπτό</button>
+          <button class="btn-secondary btn-xs" onclick="addSeconds(60)">+1 Λεπτό</button>
+        </div>
         <div id="timerDisplay" class="timer-display">45:00</div>
+        <div id="timerStatusLine" style="font-size:11px;color:var(--muted);margin-bottom:10px;">Σε αναμονή</div>
         <div class="btn-row">
           <button class="btn-emerald" onclick="startTimer()">▶ Έναρξη</button>
           <button class="btn-gold" onclick="pauseTimer()">⏸ Παύση</button>
-          <button class="btn-secondary" onclick="addFiveMinutes()">+5 Λεπτά</button>
-          <button class="btn-secondary" onclick="resetTimer()">↺ 45:00</button>
+          <button class="btn-secondary" onclick="addSeconds(300)">+5 Λεπτά</button>
+          <button class="btn-secondary" onclick="resetTimer()">↺ Reset</button>
         </div>
       </div>
     </div>
@@ -289,20 +405,33 @@
 
     <div class="card">
       <div class="card-title">
-        <span>💬 Live Μήνυμα / Βοήθεια (Hint) προς Σταθμούς</span>
-        <button class="btn-secondary btn-xs" onclick="clearLiveHint()">Καθαρισμός</button>
+        <span>💬 Αποστολή Βοήθειας (Hint Sender) &amp; Ειδοποιήσεις</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-secondary btn-xs" onclick="toggleHintSound()" id="hintSoundBtn">🔔 Ήχος: ON</button>
+          <button class="btn-secondary btn-xs" onclick="clearLiveHint()">Καθαρισμός</button>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <select id="hintTargetSelect" style="padding:8px 10px;font-size:12px;">
+          <option value="ΟΛΟΙ ΟΙ ΣΤΑΘΜΟΙ">🎯 Προς: Όλους τους Σταθμούς &amp; Οθόνες</option>
+          <option value="ΔΩΜΑΤΙΟ 1 (ΚΑΤΑΚΟΜΒΗ)">🎯 Προς: Δωμάτιο 1 (Κατακόμβη)</option>
+          <option value="ΔΩΜΑΤΙΟ 2 (ΧΕΙΡΟΥΡΓΕΙΟ)">🎯 Προς: Δωμάτιο 2 (Χειρουργείο)</option>
+          <option value="ΝΟΣΟΚΟΜΑ / ΕΛΙΞΙΡΙΟ">🎯 Προς: Νοσοκόμα / Ελιξίριο</option>
+          <option value="ΥΠΟΔΟΧΗ / PHOTOBOOTH">🎯 Προς: Υποδοχή / Photobooth</option>
+        </select>
       </div>
       <div class="hint-presets">
-        <span class="chip" onclick="sendPresetHint('💡 Δώστε 1η βοήθεια στο Δωμάτιο 1')">💡 Hint Δωμ. 1</span>
-        <span class="chip" onclick="sendPresetHint('💡 Δώστε 1η βοήθεια στο Δωμάτιο 2')">💡 Hint Δωμ. 2</span>
+        <span class="chip" onclick="sendPresetHint('💡 Δώστε 1η βοήθεια στον γρίφο!')">💡 1η Βοήθεια</span>
+        <span class="chip" onclick="sendPresetHint('🔑 Κοιτάξτε προσεκτικά το κλειδί / λουκέτο!')">🔑 Υπόδειξη Κλειδιού</span>
         <span class="chip" onclick="sendPresetHint('⏳ Απομένουν 10 λεπτά!')">⏳ 10 Λεπτά</span>
-        <span class="chip" onclick="sendPresetHint('📸 Ετοιμάστε το Photobooth!')">📸 Photobooth Ready</span>
+        <span class="chip" onclick="sendPresetHint('📸 Ετοιμάστε το Photobooth — βγαίνουν!')">📸 Photobooth Ready</span>
       </div>
       <div style="display:flex;gap:8px;">
-        <input type="text" id="liveHintInput" placeholder="Γράψτε μήνυμα για όλες τις συσκευές..." />
+        <input type="text" id="liveHintInput" placeholder="Γράψτε hint ή οδηγία για τις οθόνες/τα κινητά..." onkeydown="if(event.key==='Enter') sendCustomHint()" />
         <button class="btn-sky" onclick="sendCustomHint()">Αποστολή</button>
       </div>
       <div id="activeHintBanner" class="hint-banner" style="display:none;"></div>
+      <div id="hintHistoryBox" style="margin-top:10px;"></div>
     </div>
 
     <div class="grid-4">
@@ -412,12 +541,13 @@
     </div>
   </section>
 
-  <!-- TAB 3: BOOKINGS MANAGER + FULL EDITING -->
+  <!-- TAB 3: BOOKINGS MANAGER + SWAP HOURS + FULL EDITING -->
   <section id="view-bookings" class="view">
     <div class="card">
       <div class="card-title">
         <span>📅 Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
           <button class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
           <button class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
           <button class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
@@ -513,6 +643,48 @@
   </section>
 </main>
 
+<!-- SWAP HOURS MODAL -->
+<div id="swapModal" class="modal-backdrop" onclick="if(event.target===this) closeSwapModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--violet);">⇄ Ανταλλαγή / Μεταφορά Ώρας Κρατήσεων</strong>
+      <button class="btn-secondary btn-sm" onclick="closeSwapModal()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">
+      Επιλέξτε την 1η κράτηση και είτε ανταλλάξτε την ώρα της με μια 2η κράτηση είτε μετακινήστε την σε νέα ελεύθερη ώρα.
+    </p>
+    <div style="margin-bottom:10px;">
+      <label>1η Κράτηση (Ομάδα Α)</label>
+      <select id="swapBkA"></select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Ενέργεια</label>
+      <select id="swapMode" onchange="toggleSwapModeUI()">
+        <option value="swap">⇄ Ανταλλαγή ώρας &amp; ημερομηνίας με 2η κράτηση</option>
+        <option value="move">🕒 Μεταφορά 1ης κράτησης σε νέα ελεύθερη ώρα</option>
+      </select>
+    </div>
+    <div id="swapTargetBookingWrap" style="margin-bottom:12px;">
+      <label>2η Κράτηση (Ομάδα Β — θα πάρει την ώρα της Ομάδας Α)</label>
+      <select id="swapBkB"></select>
+    </div>
+    <div id="swapNewSlotWrap" style="display:none;margin-bottom:12px;" class="grid-2">
+      <div>
+        <label>Νέα Ημερομηνία</label>
+        <input type="date" id="swapNewDate" value="2026-12-12" />
+      </div>
+      <div>
+        <label>Νέα Ώρα</label>
+        <input type="time" id="swapNewTime" value="17:00" />
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" style="flex:1;" onclick="closeSwapModal()">Ακύρωση</button>
+      <button class="btn-violet" style="flex:2;" onclick="executeBookingSwap()">✅ Εκτέλεση Αλλαγής Ώρας</button>
+    </div>
+  </div>
+</div>
+
 <!-- EDIT BOOKING MODAL -->
 <div id="editBookingModal" class="modal-backdrop" onclick="if(event.target===this) closeEditBookingModal()">
   <div class="modal">
@@ -590,6 +762,36 @@
   </div>
 </div>
 
+<!-- STAFF PIN & USER MANAGEMENT MODAL -->
+<div id="staffModal" class="modal-backdrop" onclick="if(event.target===this) closeStaffModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--violet);">👤 Χρήστες &amp; Κωδικοί PIN Προσωπικού</strong>
+      <button class="btn-secondary btn-sm" onclick="closeStaffModal()">✕</button>
+    </div>
+    <div style="background:var(--surface-2);padding:10px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);">Συνδεδεμένος Χρήστης:</div>
+        <strong id="modalCurrentStaffName" style="font-size:14px;">Admin</strong>
+      </div>
+      <button class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Κλείδωμα / Αλλαγή PIN</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">Λίστα Χρηστών &amp; PIN (Synced)</div>
+    <div id="staffUsersList" style="margin-bottom:12px;"></div>
+
+    <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">+ Προσθήκη Νέου Χρήστη / PIN</div>
+      <div class="grid-3">
+        <input type="text" id="newStaffName" placeholder="Όνομα (π.χ. Άννα)" />
+        <input type="text" id="newStaffRole" placeholder="Ρόλος (π.χ. Δωμ. 1)" />
+        <input type="text" id="newStaffPin" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="4-ψήφιο PIN" />
+      </div>
+      <button class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="addStaffUser()">Προσθήκη Χρήστη</button>
+    </div>
+  </div>
+</div>
+
 <!-- SYNC & DIAGNOSTICS MODAL -->
 <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this) closeSyncModal()">
   <div class="modal">
@@ -621,7 +823,235 @@
 
 <script>
 const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
-const PRELOADED_BOOKINGS = [{"id": "bk_1212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ Αζιζάι", "phone": "6944732849", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ Αζιζάι", "Αγγελική Σουλιώτη", "Στέλιος Δαμασκηνός", "Στέργος Πέτρου", "Σάββας Μοσχού", "Ελένη Κασσιώτη"], "notes": "Θα πληρώσουν στην είσοδο. Επιβεβαίωση με 6 άτομα.", "status": "pending"}, {"id": "bk_1212_1730", "date": "2026-12-12", "time": "17:30", "teamName": "Ομάδα Κωνσταντίνα", "contactName": "Κωνσταντίνα Ήλιου", "phone": "6949226681", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Κωνσταντίνα Ήλιου", "Χαρά Κομνηνού", "Αρετή Πιτταρά", "Παντελεήμων Παπαβασιλείου", "Ιωάννης Μόσχος"], "notes": "Πιθανώς 5-6 άτομα.", "status": "pending"}, {"id": "bk_1212_1800", "date": "2026-12-12", "time": "18:00", "teamName": "Ομάδα Μιχάλης", "contactName": "Μιχάλης Μακρής", "phone": "6972226681", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μιχάλης Μακρής", "Αναστασία", "Χρυσή", "Φωτεινή", "Νίκος", "Σταύρος"], "notes": "6 άτομα.", "status": "pending"}, {"id": "bk_1212_1830", "date": "2026-12-12", "time": "18:30", "teamName": "Ομάδα Χαρά", "contactName": "Χαρά", "phone": "6948511920", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Χαρά", "Ειρήνη", "Δήμητρα", "Γιώργος", "Άγγελος"], "notes": "5 άτομα.", "status": "pending"}, {"id": "bk_1212_1900", "date": "2026-12-12", "time": "19:00", "teamName": "Ομάδα Αγγελική", "contactName": "Αγγελική Κουρούνη", "phone": "6946308812", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Αγγελική Κουρούνη", "Μαρία", "Ελένη", "Κατερίνα", "Δέσποινα", "Σοφία"], "notes": "6 άτομα.", "status": "pending"}, {"id": "bk_1212_1930", "date": "2026-12-12", "time": "19:30", "teamName": "Ομάδα Γιώργος", "contactName": "Γιώργος Παπαδόπουλος", "phone": "6981122334", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Γιώργος Παπαδόπουλος", "Κώστας", "Θάνος", "Αλέξανδρος", "Πέτρος"], "notes": "5 άτομα.", "status": "pending"}, {"id": "bk_1212_2000", "date": "2026-12-12", "time": "20:00", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Νικολάου", "phone": "6974455667", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μαρία Νικολάου", "Άννα", "Βασιλική", "Γεωργία", "Ιωάννα", "Χριστίνα"], "notes": "6 άτομα.", "status": "pending"}, {"id": "bk_1212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Στέφανος", "contactName": "Στέφανος Κ.", "phone": "6939988776", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Στέφανος Κ.", "Δημήτρης", "Παναγιώτης", "Λευτέρης"], "notes": "4 άτομα.", "status": "pending"}, {"id": "bk_1212_2100", "date": "2026-12-12", "time": "21:00", "teamName": "Ομάδα Ελένη", "contactName": "Ελένη Μ.", "phone": "6951234567", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ελένη Μ.", "Κατερίνα", "Μαρίνα", "Νικολέτα", "Αθηνά", "Ραφαέλα"], "notes": "6 άτομα.", "status": "pending"}, {"id": "bk_1212_2130", "date": "2026-12-12", "time": "21:30", "teamName": "Ομάδα Αντώνης", "contactName": "Αντώνης Β.", "phone": "6947654321", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Αντώνης Β.", "Χρήστος", "Μάριος", "Βασίλης", "Κυριάκος"], "notes": "5 άτομα.", "status": "pending"}, {"id": "bk_1212_2200", "date": "2026-12-12", "time": "22:00", "teamName": "Ομάδα Σοφία", "contactName": "Σοφία Τ.", "phone": "6987654321", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Σοφία Τ.", "Αλεξάνδρα", "Ευαγγελία", "Θεοδώρα", "Μυρτώ", "Νεφέλη"], "notes": "Τελευταία ομάδα Σαββάτου 12/12.", "status": "pending"}];
+const PRELOADED_BOOKINGS = [
+  {
+    "id": "bk_20261212_1700",
+    "date": "2026-12-12",
+    "time": "17:00",
+    "teamName": "Ομάδα Ντάνιελ",
+    "contactName": "Ντάνιελ",
+    "phone": "6944684837",
+    "u15Count": 5,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Ντάνιελ",
+      "Ανκέλο",
+      "Σόνια",
+      "Αλίσια",
+      "Γκέρτα"
+    ],
+    "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_1735",
+    "date": "2026-12-12",
+    "time": "17:35",
+    "teamName": "Ομάδα Παναγιώτης",
+    "contactName": "Παναγιώτης Καραμαγκιολας",
+    "phone": "6986657195",
+    "u15Count": 6,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Παναγιώτης Καραμαγκιολας",
+      "Μιχαήλ Χατζηστρατης",
+      "Βασίλης Αρχοντάκης",
+      "Γιώργης Γαρεφαλακης",
+      "Ιπποκράτης Ριτσιαρδης"
+    ],
+    "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_1810",
+    "date": "2026-12-12",
+    "time": "18:10",
+    "teamName": "Ομάδα Αγάπη",
+    "contactName": "Αγάπη Κοντογιαννη",
+    "phone": "6970025694",
+    "u15Count": 3,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Μιχαελα κουλιανου",
+      "μαριλενα μάρκου",
+      "Αγάπη Κοντογιαννη"
+    ],
+    "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_1845",
+    "date": "2026-12-12",
+    "time": "18:45",
+    "teamName": "Ομάδα Μαρία",
+    "contactName": "Μαρία Σανούλη",
+    "phone": "6938245024",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Ιλάιντα Παπουτσαλάκη",
+      "Χατιτζέ Παπουτσαλάκη",
+      "Μαρία Σανούλη"
+    ],
+    "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_1920",
+    "date": "2026-12-12",
+    "time": "19:20",
+    "teamName": "Ομάδα Χρυσώ",
+    "contactName": "Χρυσώ Καλλούδη",
+    "phone": "6999614444",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Χρυσώ",
+      "Μαργαρίτα",
+      "Χριστιάνα",
+      "Αλεξάνδρα"
+    ],
+    "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_1955",
+    "date": "2026-12-12",
+    "time": "19:55",
+    "teamName": "Ομάδα Ευφροσύνη",
+    "contactName": "Ευφροσύνη Κατσαμούντι",
+    "phone": "6943894373",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Ευφροσύνη",
+      "Νίκος",
+      "Κλεϊντι",
+      "Αρντά"
+    ],
+    "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_2030",
+    "date": "2026-12-12",
+    "time": "20:30",
+    "teamName": "Ομάδα Ανθή",
+    "contactName": "Ανθή Χρυδίδη",
+    "phone": "6988655428",
+    "u15Count": 3,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Ανθή",
+      "Αγγελική",
+      "Νεφέλη"
+    ],
+    "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_2105",
+    "date": "2026-12-12",
+    "time": "21:05",
+    "teamName": "Ομάδα Ντίνος",
+    "contactName": "Ντίνος Τσάππος",
+    "phone": "6944334615",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Καραγκιοζης Μιχαηλ",
+      "Κωνσταντίνος Τσαππος",
+      "Μακρή Στεφάνια",
+      "Λυσγαρη Ευαγγελία"
+    ],
+    "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_2140",
+    "date": "2026-12-12",
+    "time": "21:40",
+    "teamName": "Ομάδα Νίκος",
+    "contactName": "Νίκος Μπραέσσας",
+    "phone": "6932281758",
+    "u15Count": 5,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "ΝΙΚΟΣ",
+      "ΜΑΡΙΟΣ",
+      "ΧΑΡΗΣ",
+      "ΛΟΥΚΑΣ",
+      "ΓΙΩΡΓΟΣ"
+    ],
+    "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_2215",
+    "date": "2026-12-12",
+    "time": "22:15",
+    "teamName": "Ομάδα Τάνια",
+    "contactName": "Τάνια Νικόλοβα",
+    "phone": "6993520617",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "ΤΑΝΙΑ",
+      "ΚΕΊΣΙ",
+      "ΔΙΟΝΥΣΙΑ",
+      "ΙΩΑΝΝΑ"
+    ],
+    "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ | SMS: Εστάλη",
+    "status": "pending"
+  },
+  {
+    "id": "bk_20261212_2250",
+    "date": "2026-12-12",
+    "time": "22:50",
+    "teamName": "Ομάδα Διαμαντής",
+    "contactName": "Διαμαντής",
+    "phone": "6936981599",
+    "u15Count": 4,
+    "o15Count": 0,
+    "teacherCount": 0,
+    "photobooth": false,
+    "playerNames": [
+      "Κλεα",
+      "Σακης",
+      "Διαμαντης",
+      "Ερμης"
+    ],
+    "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης | SMS: Εστάλη",
+    "status": "pending"
+  }
+];
+
+const DEFAULT_STAFF_USERS = [
+  { id: "u_admin", name: "Admin", role: "Διαχειριστής", pin: "1933" },
+  { id: "u_rec", name: "Υποδοχή", role: "Check-In & Ταμείο", pin: "1111" },
+  { id: "u_nurse", name: "Νοσοκόμα", role: "Ελιξίριο & Εισαγωγή", pin: "2222" },
+  { id: "u_gm", name: "Game Master", role: "Δωμάτια & Hints", pin: "3333" }
+];
 
 const DEFAULT_RESET_TASKS = [
   { id: "r1", text: "🧪 Ελιξίριο: Καθαρά σφηνάκια, γέμισμα λεμόνι/ρόδι, έλεγχος αλλεργιών", done: false },
@@ -634,12 +1064,15 @@ const DEFAULT_RESET_TASKS = [
 let appState = {
   bookings: [],
   checkins: [],
+  staffUsers: DEFAULT_STAFF_USERS,
   activeTeam: null,
   stage: 0,
   liveHint: "",
+  hintHistory: [],
   shiftNotes: "",
   resetTasks: DEFAULT_RESET_TASKS,
   timer: {
+    durationSec: 2700,
     remainingSec: 2700,
     running: false,
     lastTick: Date.now()
@@ -652,7 +1085,151 @@ let roomCode = localStorage.getItem("kos1933_roomCode") || "KOS1933-XMAS";
 let currentEditingBookingId = null;
 let statusFilter = "ALL";
 let isSyncing = false;
+let pinBuffer = "";
+let hintSoundEnabled = true;
+let lastSeenHintText = "";
 
+// ================= PIN LOGIN SYSTEM =================
+function getLoggedStaff() {
+  try {
+    return JSON.parse(sessionStorage.getItem("kos1933_logged_staff"));
+  } catch (e) {
+    return null;
+  }
+}
+
+function updatePinDotsUI() {
+  const dots = document.querySelectorAll("#pinDots .pin-dot");
+  dots.forEach((d, idx) => d.classList.toggle("filled", idx < pinBuffer.length));
+}
+
+function pressPinDigit(digit) {
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  document.getElementById("pinErrorMsg").textContent = "";
+  updatePinDotsUI();
+  if (pinBuffer.length === 4) {
+    setTimeout(verifyPinCode, 120);
+  }
+}
+
+function backspacePin() {
+  pinBuffer = pinBuffer.slice(0, -1);
+  updatePinDotsUI();
+}
+
+function clearPinInput() {
+  pinBuffer = "";
+  document.getElementById("pinErrorMsg").textContent = "";
+  updatePinDotsUI();
+}
+
+function verifyPinCode() {
+  const users = (Array.isArray(appState.staffUsers) && appState.staffUsers.length)
+    ? appState.staffUsers
+    : DEFAULT_STAFF_USERS;
+  const matched = users.find(u => String(u.pin) === String(pinBuffer));
+  if (matched) {
+    sessionStorage.setItem("kos1933_logged_staff", JSON.stringify(matched));
+    pinBuffer = "";
+    updatePinDotsUI();
+    document.getElementById("pinLoginOverlay").classList.add("hidden");
+    updateStaffUI();
+  } else {
+    document.getElementById("pinErrorMsg").textContent = "❌ Λάθος κωδικός PIN. Δοκιμάστε ξανά.";
+    pinBuffer = "";
+    updatePinDotsUI();
+  }
+}
+
+function logoutStaff() {
+  sessionStorage.removeItem("kos1933_logged_staff");
+  closeStaffModal();
+  pinBuffer = "";
+  updatePinDotsUI();
+  document.getElementById("pinLoginOverlay").classList.remove("hidden");
+}
+
+function updateStaffUI() {
+  const staff = getLoggedStaff();
+  const overlay = document.getElementById("pinLoginOverlay");
+  if (staff) {
+    overlay.classList.add("hidden");
+    document.getElementById("currentStaffBadge").textContent = staff.name;
+    document.getElementById("modalCurrentStaffName").textContent = staff.name + " (" + (staff.role || "Staff") + ")";
+  } else {
+    overlay.classList.remove("hidden");
+  }
+  renderStaffUsersList();
+}
+
+function openStaffModal() {
+  renderStaffUsersList();
+  document.getElementById("staffModal").classList.add("show");
+}
+
+function closeStaffModal() {
+  document.getElementById("staffModal").classList.remove("show");
+}
+
+function renderStaffUsersList() {
+  const el = document.getElementById("staffUsersList");
+  if (!el) return;
+  const users = appState.staffUsers || DEFAULT_STAFF_USERS;
+  el.innerHTML = users.map(u =>
+    "<div class='log-item' style='padding:8px 10px;'>" +
+      "<div><strong>" + u.name + "</strong> <span style='font-size:11px;color:var(--muted);'>(" + (u.role || "") + ")</span></div>" +
+      "<div style='display:flex;align-items:center;gap:6px;'>" +
+        "<span class='badge'>PIN: " + u.pin + "</span>" +
+        (u.id !== "u_admin" ? "<button class='btn-danger-outline btn-xs' onclick='deleteStaffUser(\"" + u.id + "\")'>✕</button>" : "") +
+      "</div>" +
+    "</div>"
+  ).join("");
+}
+
+function addStaffUser() {
+  const name = document.getElementById("newStaffName").value.trim();
+  const role = document.getElementById("newStaffRole").value.trim() || "Προσωπικό";
+  const pin = document.getElementById("newStaffPin").value.trim();
+  if (!name || !/^\d{4}$/.test(pin)) {
+    alert("Συμπληρώστε όνομα και έναν 4-ψήφιο αριθμητικό κωδικό PIN.");
+    return;
+  }
+  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).concat([{
+    id: "u_" + Date.now(),
+    name: name,
+    role: role,
+    pin: pin
+  }]);
+  document.getElementById("newStaffName").value = "";
+  document.getElementById("newStaffRole").value = "";
+  document.getElementById("newStaffPin").value = "";
+  pushToCloud();
+}
+
+function deleteStaffUser(id) {
+  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).filter(u => u.id !== id);
+  pushToCloud();
+}
+
+window.addEventListener("keydown", function(e) {
+  const overlay = document.getElementById("pinLoginOverlay");
+  if (overlay && !overlay.classList.contains("hidden")) {
+    if (/^[0-9]$/.test(e.key)) pressPinDigit(e.key);
+    else if (e.key === "Backspace") backspacePin();
+  }
+});
+
+// ================= FULLSCREEN ROOM DISPLAY =================
+function openRoomDisplay() {
+  document.getElementById("roomDisplayOverlay").classList.add("show");
+  updateTimerUI();
+}
+function closeRoomDisplay() {
+  document.getElementById("roomDisplayOverlay").classList.remove("show");
+}
+
+// ================= TAB NAVIGATION =================
 function switchTab(tab, btn) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById("view-" + tab);
@@ -707,7 +1284,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v5"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v6"));
     if (saved && typeof saved === "object") {
       appState = Object.assign({}, appState, saved);
     }
@@ -716,13 +1293,16 @@ function loadLocalState() {
     appState.bookings = mergeBookings([], PRELOADED_BOOKINGS);
     saveLocalState();
   }
+  if (!Array.isArray(appState.staffUsers) || appState.staffUsers.length === 0) {
+    appState.staffUsers = DEFAULT_STAFF_USERS;
+  }
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) {
     appState.resetTasks = DEFAULT_RESET_TASKS;
   }
 }
 
 function saveLocalState() {
-  localStorage.setItem("kos1933_state_v5", JSON.stringify(appState));
+  localStorage.setItem("kos1933_state_v6", JSON.stringify(appState));
 }
 
 async function pushToCloud() {
@@ -766,6 +1346,8 @@ async function pullFromCloud() {
         appState = Object.assign({}, appState, remote, {
           bookings: Array.isArray(remote.bookings) ? remote.bookings : appState.bookings,
           checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins,
+          staffUsers: Array.isArray(remote.staffUsers) && remote.staffUsers.length ? remote.staffUsers : appState.staffUsers,
+          hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks
         });
         saveLocalState();
@@ -789,7 +1371,7 @@ function setSyncStatus(type, label) {
   txt.textContent = label;
 }
 
-// Timer
+// ================= ROOM TIMER =================
 function getEffectiveRemaining() {
   let rem = (appState.timer && typeof appState.timer.remainingSec === "number") ? appState.timer.remainingSec : 2700;
   if (appState.timer && appState.timer.running && appState.timer.lastTick) {
@@ -802,10 +1384,30 @@ function getEffectiveRemaining() {
 function updateTimerUI() {
   const rem = getEffectiveRemaining();
   const mins = String(Math.floor(rem / 60)).padStart(2, "0");
-  const secs = String(rem % 60).padStart(2, "0");
+  const secs = String(rem % 60)).padStart(2, "0");
+  const timeStr = mins + ":" + secs;
+
   const el = document.getElementById("timerDisplay");
-  el.textContent = mins + ":" + secs;
+  el.textContent = timeStr;
   el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : "");
+
+  const bigEl = document.getElementById("rdTimerBig");
+  if (bigEl) {
+    bigEl.textContent = timeStr;
+    bigEl.style.color = rem <= 300 ? "var(--crimson)" : rem <= 600 ? "var(--gold)" : "#ffffff";
+  }
+
+  const statusLine = document.getElementById("timerStatusLine");
+  if (rem === 0 && appState.timer && appState.timer.running) {
+    statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!";
+    statusLine.style.color = "var(--crimson)";
+  } else if (appState.timer && appState.timer.running) {
+    statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)";
+    statusLine.style.color = "var(--emerald)";
+  } else {
+    statusLine.textContent = "⏸ Σε παύση / αναμονή";
+    statusLine.style.color = "var(--muted)";
+  }
 }
 
 function startTimer() {
@@ -824,14 +1426,26 @@ function pauseTimer() {
   pushToCloud();
 }
 
-function addFiveMinutes() {
-  appState.timer.remainingSec = getEffectiveRemaining() + 300;
+function addSeconds(deltaSec) {
+  const next = Math.max(0, getEffectiveRemaining() + deltaSec);
+  appState.timer.remainingSec = next;
   appState.timer.lastTick = Date.now();
   pushToCloud();
 }
 
+function setCustomTimerMinutes(mins) {
+  appState.timer = {
+    durationSec: mins * 60,
+    remainingSec: mins * 60,
+    running: false,
+    lastTick: Date.now()
+  };
+  pushToCloud();
+}
+
 function resetTimer() {
-  appState.timer = { remainingSec: 2700, running: false, lastTick: Date.now() };
+  const dur = (appState.timer && appState.timer.durationSec) ? appState.timer.durationSec : 2700;
+  appState.timer = { durationSec: dur, remainingSec: dur, running: false, lastTick: Date.now() };
   pushToCloud();
 }
 
@@ -840,26 +1454,152 @@ function setStage(idx) {
   pushToCloud();
 }
 
-// Live Hint Broadcast
-function sendPresetHint(text) {
-  const t = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
-  appState.liveHint = text + " (" + t + ")";
+// ================= HINT SENDER =================
+function toggleHintSound() {
+  hintSoundEnabled = !hintSoundEnabled;
+  document.getElementById("hintSoundBtn").textContent = hintSoundEnabled ? "🔔 Ήχος: ON" : "🔕 Ήχος: OFF";
+}
+
+function playHintChime() {
+  if (!hintSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch (e) {}
+}
+
+function broadcastHint(msgText) {
+  const target = document.getElementById("hintTargetSelect").value;
+  const staff = getLoggedStaff();
+  const sender = staff ? staff.name : "Staff";
+  const timeStr = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
+  const fullText = "[" + target + "] " + msgText + " — " + sender + " (" + timeStr + ")";
+  appState.liveHint = fullText;
+  appState.hintHistory = [{ text: fullText, id: Date.now() }].concat(appState.hintHistory || []).slice(0, 8);
+  lastSeenHintText = fullText;
+  playHintChime();
   pushToCloud();
 }
+
+function sendPresetHint(text) {
+  broadcastHint(text);
+}
+
 function sendCustomHint() {
   const val = document.getElementById("liveHintInput").value.trim();
   if (!val) return;
-  const t = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
-  appState.liveHint = val + " (" + t + ")";
   document.getElementById("liveHintInput").value = "";
-  pushToCloud();
+  broadcastHint(val);
 }
+
 function clearLiveHint() {
   appState.liveHint = "";
   pushToCloud();
 }
 
-// Check-in Logic
+// ================= SWAP / EXCHANGE BOOKING HOURS =================
+function openSwapModal() {
+  const bks = (appState.bookings || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (bks.length === 0) {
+    alert("Δεν υπάρχουν κρατήσεις για αλλαγή ώρας.");
+    return;
+  }
+  const opts = bks.map(b =>
+    "<option value='" + b.id + "'>" + b.date + " " + b.time + " — " + (b.contactName || b.teamName) + "</option>"
+  ).join("");
+  document.getElementById("swapBkA").innerHTML = opts;
+  document.getElementById("swapBkB").innerHTML = opts;
+  if (bks.length > 1) {
+    document.getElementById("swapBkB").selectedIndex = 1;
+  }
+  document.getElementById("swapNewDate").value = bks[0].date || "2026-12-12";
+  document.getElementById("swapNewTime").value = bks[0].time || "17:00";
+  toggleSwapModeUI();
+  document.getElementById("swapModal").classList.add("show");
+}
+
+function closeSwapModal() {
+  document.getElementById("swapModal").classList.remove("show");
+}
+
+function toggleSwapModeUI() {
+  const mode = document.getElementById("swapMode").value;
+  document.getElementById("swapTargetBookingWrap").style.display = mode === "swap" ? "block" : "none";
+  document.getElementById("swapNewSlotWrap").style.display = mode === "move" ? "grid" : "none";
+}
+
+function executeBookingSwap() {
+  const mode = document.getElementById("swapMode").value;
+  const idA = document.getElementById("swapBkA").value;
+  const bkA = (appState.bookings || []).find(b => b.id === idA);
+  if (!bkA) return;
+
+  if (mode === "swap") {
+    const idB = document.getElementById("swapBkB").value;
+    if (idA === idB) {
+      alert("Επιλέξτε δύο διαφορετικές κρατήσεις για ανταλλαγή ώρας.");
+      return;
+    }
+    const bkB = (appState.bookings || []).find(b => b.id === idB);
+    if (!bkB) return;
+
+    const dateA = bkA.date, timeA = bkA.time;
+    const dateB = bkB.date, timeB = bkB.time;
+
+    appState.bookings = appState.bookings.map(b => {
+      if (b.id === idA) {
+        return Object.assign({}, b, {
+          date: dateB,
+          time: timeB,
+          notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας από " + timeA + " → " + timeB
+        });
+      }
+      if (b.id === idB) {
+        return Object.assign({}, b, {
+          date: dateA,
+          time: timeA,
+          notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας από " + timeB + " → " + timeA
+        });
+      }
+      return b;
+    }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+    closeSwapModal();
+    pushToCloud();
+    alert("✅ Έγινε ανταλλαγή ώρας: " + (bkA.contactName || bkA.teamName) + " (" + timeB + ") ⇄ " + (bkB.contactName || bkB.teamName) + " (" + timeA + ")");
+  } else {
+    const newDate = document.getElementById("swapNewDate").value || bkA.date;
+    const newTime = document.getElementById("swapNewTime").value || bkA.time;
+    const oldTime = bkA.time;
+    appState.bookings = appState.bookings.map(b => {
+      if (b.id === idA) {
+        return Object.assign({}, b, {
+          date: newDate,
+          time: newTime,
+          notes: (b.notes ? b.notes + " | " : "") + "Μεταφορά από " + oldTime + " → " + newTime
+        });
+      }
+      return b;
+    }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+    closeSwapModal();
+    pushToCloud();
+    alert("✅ Η κράτηση μεταφέρθηκε στις " + newDate + " " + newTime);
+  }
+}
+
+// ================= CHECK-IN LOGIC =================
 function toggleAllergyChip(el) {
   document.querySelectorAll("#allergyChips .chip").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
@@ -952,6 +1692,7 @@ function completeCheckIn() {
 
   const total = recalcTotal();
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
+  const staff = getLoggedStaff();
 
   const record = {
     id: "ci_" + Date.now(),
@@ -966,6 +1707,7 @@ function completeCheckIn() {
     social: social,
     total: total,
     sigData: sigData,
+    checkedInBy: staff ? staff.name : "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
   };
 
@@ -995,7 +1737,7 @@ function renderReceipt(rec) {
     "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη &amp; Όροι Συμμετοχής</div>" +
     "<div class='receipt-divider'></div>" +
     "<div style='display:flex;justify-content:space-between;align-items:center;background:#fef2f2;padding:10px;border-radius:8px;border:1px solid #fecaca;'>" +
-      "<div><strong>Ομάδα:</strong> " + rec.teamName + "<br><strong>Ώρα:</strong> " + rec.dateTime + "</div>" +
+      "<div><strong>Ομάδα:</strong> " + rec.teamName + "<br><strong>Ώρα:</strong> " + rec.dateTime + "<br><small>Υπεύθυνος Υποδοχής: " + (rec.checkedInBy || "Staff") + "</small></div>" +
       "<div style='text-align:center;background:#991b1b;color:#fff;padding:6px 12px;border-radius:8px;'>" +
         "<div style='font-size:10px;'>ΑΡ. ΦΥΛΑΞΗΣ</div>" +
         "<div style='font-size:20px;font-weight:900;'>" + rec.locker + "</div>" +
@@ -1038,7 +1780,7 @@ function renderCheckinsHistory() {
     "<div class='log-item'>" +
       "<div>" +
         "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span style='color:var(--gold);'>(Φύλαξη: " + c.locker + ")</span></div>" +
-        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + c.total + "€</div>" +
+        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + c.total + "€ • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
       "</div>" +
       "<button class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Προβολή</button>" +
     "</div>"
@@ -1054,7 +1796,7 @@ function viewSavedReceipt(id) {
 }
 
 function exportCheckinsCSV() {
-  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)"]];
+  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)", "Χρήστης"]];
   (appState.checkins || []).forEach(c => {
     rows.push([
       c.dateTime || c.createdAt,
@@ -1064,7 +1806,8 @@ function exportCheckinsCSV() {
       c.allergies,
       c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
       c.social ? "ΝΑΙ" : "ΟΧΙ",
-      c.total
+      c.total,
+      c.checkedInBy || "Staff"
     ]);
   });
   const csv = rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
@@ -1075,7 +1818,7 @@ function exportCheckinsCSV() {
   a.click();
 }
 
-// Bookings Rendering, Editing & Import
+// ================= BOOKINGS RENDERING & EDITING =================
 function setStatusFilter(el) {
   document.querySelectorAll("#view-bookings .chip").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
@@ -1135,12 +1878,18 @@ function renderBookings() {
       notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
+        "<button class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
         "<button class='btn-gold btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
         "<button class='btn-danger-outline btn-xs' onclick='deleteBooking(\"" + b.id + "\")'>🗑️</button>" +
         "<button class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ Check-In</button>" +
       "</div>" +
     "</div>";
   }).join("");
+}
+
+function quickSwapFromBooking(id) {
+  openSwapModal();
+  document.getElementById("swapBkA").value = id;
 }
 
 function openEditBookingModal(id) {
@@ -1322,7 +2071,7 @@ function exportAllData() {
   a.click();
 }
 
-// Reset Checklist & Shift Notes
+// ================= RESET CHECKLIST & SHIFT NOTES =================
 function renderResetPage() {
   const container = document.getElementById("resetChecklistContainer");
   const tasks = appState.resetTasks || DEFAULT_RESET_TASKS;
@@ -1354,7 +2103,7 @@ function saveShiftNotes() {
   alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!");
 }
 
-// Signature Pad
+// ================= SIGNATURE PAD =================
 let drawing = false;
 function setupSignaturePad() {
   const canvas = document.getElementById("sigCanvas");
@@ -1406,7 +2155,7 @@ function clearSignature() {
   canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 }
 
-// Sync Modal & Diagnostics
+// ================= SYNC MODAL =================
 function openSyncModal() {
   document.getElementById("cfgDbUrl").value = dbUrl;
   document.getElementById("cfgRoomCode").value = roomCode;
@@ -1442,32 +2191,54 @@ async function testFirebaseConnection() {
   }
 }
 
-// Master UI Render
+// ================= MASTER UI RENDER =================
 function renderAll() {
   renderBookings();
   renderCheckinsHistory();
   renderResetPage();
+  renderStaffUsersList();
   updateTimerUI();
 
-  // Pipeline
   document.querySelectorAll(".stage-btn").forEach(btn => {
     btn.classList.toggle("active", Number(btn.dataset.stage) === Number(appState.stage || 0));
   });
 
-  // Live Hint Banner
   const hintEl = document.getElementById("activeHintBanner");
+  const rdHintEl = document.getElementById("rdHintBox");
   if (appState.liveHint) {
+    if (lastSeenHintText && lastSeenHintText !== appState.liveHint) {
+      playHintChime();
+    }
+    lastSeenHintText = appState.liveHint;
     hintEl.style.display = "block";
-    hintEl.innerHTML = "<strong>📢 Live Μήνυμα Σταθμών:</strong> " + appState.liveHint;
+    hintEl.innerHTML = "<strong>📢 Ενεργό Hint / Μήνυμα:</strong> " + appState.liveHint;
+    if (rdHintEl) {
+      rdHintEl.style.display = "block";
+      rdHintEl.textContent = "📢 " + appState.liveHint;
+    }
   } else {
+    lastSeenHintText = "";
     hintEl.style.display = "none";
+    if (rdHintEl) rdHintEl.style.display = "none";
   }
 
-  // Active Team & Allergy Banner
+  const histBox = document.getElementById("hintHistoryBox");
+  const hist = appState.hintHistory || [];
+  if (hist.length > 0) {
+    histBox.innerHTML = "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Πρόσφατα Hints:</div>" +
+      hist.slice(0, 3).map(h =>
+        "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-bottom:4px;'>" + h.text + "</div>"
+      ).join("");
+  } else {
+    histBox.innerHTML = "";
+  }
+
   const active = appState.activeTeam;
   const banner = document.getElementById("allergyBanner");
+  const rdTitle = document.getElementById("rdTeamTitle");
   if (active) {
     document.getElementById("activeTeamBadge").textContent = active.teamName + " (Φύλαξη: " + active.locker + ")";
+    if (rdTitle) rdTitle.textContent = active.teamName;
     const hasAllergy = active.allergies && !active.allergies.toLowerCase().includes("καμία");
     if (hasAllergy) {
       banner.classList.add("show");
@@ -1477,10 +2248,10 @@ function renderAll() {
     }
   } else {
     document.getElementById("activeTeamBadge").textContent = "Καμία ενεργή ομάδα";
+    if (rdTitle) rdTitle.textContent = "Αναμονή Ομάδας";
     banner.classList.remove("show");
   }
 
-  // KPIs
   document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
   const cis = appState.checkins || [];
   document.getElementById("kpiCheckins").textContent = cis.length;
@@ -1490,10 +2261,10 @@ function renderAll() {
   document.getElementById("kpiRevenue").textContent = rev + "€";
 }
 
-// Boot
 buildPlayerInputs();
 setupSignaturePad();
 loadLocalState();
+updateStaffUI();
 renderAll();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
