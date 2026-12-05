@@ -1,1752 +1,1137 @@
 <!DOCTYPE html>
-<html lang="el" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Κως 1933 Xmas — Live Sync &amp; Check-In App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #090d16;
-      color: #f8fafc;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .glass-crimson {
-      background: linear-gradient(135deg, rgba(136, 19, 55, 0.42), rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-    }
-    .sig-canvas {
-      touch-action: none;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
-</head>
-<body class="min-h-screen pb-16 selection:bg-rose-600 selection:text-white">
-
-  <!-- Toast Banner (Replaces alert) -->
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] rounded-2xl bg-slate-900/95 text-white px-4 py-3 shadow-2xl border border-amber-400/50 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3">
-    <span id="toastMsg">Ενημέρωση</span>
-    <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1.5">✕</button>
-  </div>
-
-  <!-- Top Header & Sync Status Bar -->
-  <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-xl border-b border-slate-800 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-700 to-rose-950 border border-amber-400/50 flex items-center justify-center font-black text-amber-300 text-xs shadow">
-          1933
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-sm sm:text-base text-white leading-tight">Κως 1933 — Xmas Edition</h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-rose-950 border border-rose-700/60 text-[10px] font-bold text-rose-200">1ο Γυμνάσιο Κω</span>
-          </div>
-          <p class="text-[11px] text-slate-400">Live Έλεγχος • Check-In • Ψηφιακές Υπογραφές</p>
-        </div>
-      </div>
-
-      <!-- Sync Status Pill (Opens Diagnostics & Room Modal) -->
-      <button
-        type="button"
-        onclick="openSyncModal()"
-        id="syncStatusPill"
-        class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs transition cursor-pointer"
-        title="Πατήστε για έλεγχο σύνδεσης & αλλαγή Room Code"
-      >
-        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="syncLabel" class="font-extrabold text-slate-200">Σύνδεση...</span>
-      </button>
-    </div>
-
-    <!-- 4 Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-3 sm:px-6 flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-0.5">
-      <button type="button" data-tab="live" onclick="switchTab('live')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-gradient-to-r from-rose-700 to-rose-800 text-white shadow border border-rose-500/40">
-        🎛️ Live Έλεγχος
-      </button>
-      <button type="button" data-tab="checkin" onclick="switchTab('checkin')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-        ✍️ Check-In &amp; Υπογραφή
-      </button>
-      <button type="button" data-tab="bookings" onclick="switchTab('bookings')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-        📅 Κρατήσεις (<span id="tabBookingsCount">0</span>)
-      </button>
-      <button type="button" data-tab="receipt" onclick="switchTab('receipt')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-        🧾 Απόδειξη &amp; Όροι
-      </button>
-    </nav>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: LIVE ΕΛΕΓΧΟΣ (TIMER, ALLERGY ALERT, PIPELINE, KPIs)            -->
-    <!-- ===================================================================== -->
-    <section id="panel-live" class="tab-panel space-y-5">
-
-      <!-- Flashing Red Allergy Alert Banner -->
-      <div id="liveAllergyBanner" class="hidden rounded-2xl bg-gradient-to-r from-red-950 via-red-900 to-rose-950 border-2 border-red-500 p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center text-xl font-black shrink-0 animate-bounce">⚠️</div>
-          <div>
-            <div class="text-xs font-black uppercase tracking-wider text-red-200">
-              ΠΡΟΣΟΧΗ ΝΟΣΟΚΟΜΑ — ΑΛΛΕΡΓΙΑ ΣΤΟ ΕΛΙΞΙΡΙΟ
-            </div>
-            <div class="text-sm sm:text-base font-extrabold text-white mt-0.5" id="liveAllergyText">—</div>
-            <div class="text-[11px] text-red-200 mt-0.5">
-              Ενεργή Ομάδα: <strong id="liveAllergyTeam">—</strong> • Ελέγξτε πριν σερβίρετε λεμόνι / ρόδι!
-            </div>
-          </div>
-        </div>
-        <span class="px-3 py-1 rounded-xl bg-red-600/40 border border-red-400 text-[11px] font-extrabold text-white self-start sm:self-center shrink-0">
-          LIVE ALERT
-        </span>
-      </div>
-
-      <!-- KPI Counters -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Σύνολο Ομάδων</div>
-          <div class="text-2xl sm:text-3xl font-black text-white mt-1" id="kpiTotalTeams">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Καταχωρημένες κρατήσεις</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Checked-In</div>
-          <div class="text-2xl sm:text-3xl font-black text-emerald-300 mt-1" id="kpiCheckedIn">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Υπογεγραμμένες ομάδες</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Photobooth (+1€)</div>
-          <div class="text-2xl sm:text-3xl font-black text-amber-300 mt-1" id="kpiPhotobooth">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Ομάδες με φωτογραφίες</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Συνολικά Έσοδα</div>
-          <div class="text-2xl sm:text-3xl font-black text-rose-300 mt-1" id="kpiRevenue">0 €</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Είσοδος + Photobooth</div>
-        </div>
-      </div>
-
-      <!-- Timer & Active Team Pipeline Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- Synchronized 45:00 Timer -->
-        <div class="lg:col-span-5 glass-crimson rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-950 border border-rose-600/50 text-[10px] font-extrabold uppercase text-rose-200">
-                ⏱️ ΧΡΟΝΟΜΕΤΡΟ 45:00
-              </span>
-              <h2 class="text-sm font-bold text-slate-300 mt-1.5">Συγχρονισμένος Χρόνος Παιχνιδιού</h2>
-            </div>
-            <span id="timerStatusBadge" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-extrabold text-amber-300">
-              ΠΑΥΣΗ
-            </span>
-          </div>
-
-          <div class="text-center py-4 rounded-2xl bg-slate-950/85 border border-slate-800 shadow-inner">
-            <div id="timerDisplay" class="text-6xl sm:text-7xl font-black tracking-tight text-amber-300 font-mono">45:00</div>
-            <div id="timerSubtext" class="text-xs text-slate-400 mt-1">Έτοιμο για εκκίνηση</div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" onclick="timerAction('START')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">▶ Έναρξη</button>
-            <button type="button" onclick="timerAction('PAUSE')" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow cursor-pointer">⏸ Παύση</button>
-            <button type="button" onclick="timerAction('ADD5')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-extrabold cursor-pointer">+5'</button>
-            <button type="button" onclick="timerAction('RESET')" class="py-2.5 px-3 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800 text-xs font-extrabold cursor-pointer">↺ 45:00</button>
-          </div>
-        </div>
-
-        <!-- Active Team & 5-Stage Pipeline -->
-        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Ενεργή Ομάδα (Live)</span>
-              <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5" id="activeTeamName">Καμία ενεργή ομάδα</h2>
-              <p class="text-xs text-slate-400 mt-0.5" id="activeTeamMeta">Επιλέξτε ομάδα ή ολοκληρώστε Check-In για εμφάνιση σε όλες τις συσκευές.</p>
-            </div>
-            <select
-              id="activeTeamSelect"
-              onchange="setActiveTeam(this.value)"
-              class="w-full sm:w-56 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-            >
-              <option value="">— Επιλογή Ομάδας —</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Αρ. Φύλαξης</div>
-              <div class="text-lg font-black text-rose-400 mt-0.5" id="activeLocker"># —</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Photobooth (+1€)</div>
-              <div class="text-sm font-extrabold text-white mt-1" id="activePb">—</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Social Media</div>
-              <div class="text-sm font-extrabold text-white mt-1" id="activeSocial">—</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Πληρωμή</div>
-              <div class="text-lg font-black text-emerald-400 mt-0.5" id="activeCash">0 €</div>
-            </div>
-          </div>
-
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">📍 Σταθμοί Παιχνιδιού (5 Στάδια)</span>
-              <span class="text-[11px] text-slate-400">Συγχρονίζεται ζωντανά</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <button type="button" data-stage="1" onclick="setStationStage(1)" class="stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-left cursor-pointer transition">
-                <div class="text-xs font-extrabold">1. Υποδοχή</div>
-                <div class="text-[10px] text-slate-400">Check-In &amp; Φύλαξη</div>
-              </button>
-              <button type="button" data-stage="2" onclick="setStationStage(2)" class="stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-left cursor-pointer transition">
-                <div class="text-xs font-extrabold">2. Ελιξίριο</div>
-                <div class="text-[10px] text-slate-400">Νοσοκόμα (Ξινό)</div>
-              </button>
-              <button type="button" data-stage="3" onclick="setStationStage(3)" class="stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-left cursor-pointer transition">
-                <div class="text-xs font-extrabold">3. Δωμάτιο 1</div>
-                <div class="text-[10px] text-slate-400">Κατακόμβη 1933</div>
-              </button>
-              <button type="button" data-stage="4" onclick="setStationStage(4)" class="stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-left cursor-pointer transition">
-                <div class="text-xs font-extrabold">4. Δωμάτιο 2</div>
-                <div class="text-[10px] text-slate-400">Χειρουργείο Xmas</div>
-              </button>
-              <button type="button" data-stage="5" onclick="setStationStage(5)" class="stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-left cursor-pointer transition col-span-2 sm:col-span-1">
-                <div class="text-xs font-extrabold">5. Photobooth</div>
-                <div class="text-[10px] text-slate-400">Έξοδος &amp; Φωτό</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-            <button type="button" onclick="switchTab('receipt')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold cursor-pointer">
-              🧾 Προβολή Απόδειξης
-            </button>
-            <button type="button" onclick="switchTab('checkin')" class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold cursor-pointer">
-              + Νέο Check-In
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: CHECK-IN & ΨΗΦΙΑΚΗ ΥΠΟΓΡΑΦΗ                                   -->
-    <!-- ===================================================================== -->
-    <section id="panel-checkin" class="tab-panel hidden space-y-5">
-
-      <!-- Load Existing Booking Bar -->
-      <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-300">Φόρτωση Κράτησης:</span>
-          <select id="ciBookingSelect" onchange="loadBookingToForm(this.value)" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300">
-            <option value="">— Νέα Ομάδα / Walk-In —</option>
-          </select>
-        </div>
-        <button type="button" onclick="resetCheckInForm(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-          Καθαρισμός Φόρμας
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Left Column -->
-        <div class="lg:col-span-7 space-y-4">
-
-          <!-- Team Info -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-2">
-              1. Στοιχεία Ομάδας &amp; Αρ. Φύλαξης
-            </h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-300 mb-1">Όνομα Ομάδας *</label>
-                <input type="text" id="ciTeamName" placeholder="π.χ. Οι Εξερευνητές του 1933" oninput="recalcForm()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-rose-300 mb-1">Αρ. Φύλαξης</label>
-                <input type="text" id="ciLocker" placeholder="π.χ. 05" oninput="recalcForm()" class="w-full rounded-xl bg-rose-950/50 border-2 border-rose-500/60 px-3.5 py-2.5 text-sm font-black text-amber-300" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Ημερομηνία Δεκεμβρίου 2026</label>
-              <div class="grid grid-cols-4 gap-2 mb-2.5">
-                <button type="button" onclick="pickCiDate('12 Δεκ 2026')" class="ci-date-pill py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 cursor-pointer">12 Δεκ 2026</button>
-                <button type="button" onclick="pickCiDate('13 Δεκ 2026')" class="ci-date-pill py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 cursor-pointer">13 Δεκ 2026</button>
-                <button type="button" onclick="pickCiDate('19 Δεκ 2026')" class="ci-date-pill py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 cursor-pointer">19 Δεκ 2026</button>
-                <button type="button" onclick="pickCiDate('20 Δεκ 2026')" class="ci-date-pill py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 cursor-pointer">20 Δεκ 2026</button>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Επιλεγμένη Ημερομηνία</label>
-                  <input type="text" id="ciDate" value="12 Δεκ 2026" oninput="recalcForm()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Ώρα Παιχνιδιού (Time Slot)</label>
-                  <input type="text" id="ciTime" placeholder="π.χ. 18:00" oninput="recalcForm()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 6 Players -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-              <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400">2. Παίκτες (Έως 6 Άτομα)</h2>
-              <span class="text-[11px] font-bold text-slate-300 bg-slate-900 border border-slate-700 px-2.5 py-0.5 rounded-lg">
-                &lt;15: <strong class="text-amber-300">3€</strong> • 15+: <strong class="text-amber-300">5€</strong> • Καθηγητής: <strong class="text-emerald-400">0€</strong>
-              </span>
-            </div>
-            <div id="ciPlayersContainer" class="space-y-2"></div>
-          </div>
-
-          <!-- Allergies, Photobooth & Social Media -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-2">
-              3. Αλλεργίες Ελιξιρίου, Photobooth &amp; Social Media
-            </h2>
-
-            <!-- Allergies -->
-            <div class="p-3.5 rounded-2xl bg-amber-950/35 border border-amber-500/40 space-y-2">
-              <label class="block text-xs font-extrabold text-amber-300">🍋 Δηλωμένες Αλλεργίες (Ελιξίριο Καλωσορίσματος: Ρόδι &amp; Λεμόνι)</label>
-              <input type="text" id="ciAllergies" placeholder="Πατήστε ετικέτα ή πληκτρολογήστε..." oninput="recalcForm()" class="w-full rounded-xl bg-slate-950 border border-amber-500/50 px-3 py-2 text-xs font-semibold text-white" />
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="addAllergyChip('Καμία')" class="px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-600/50 text-[11px] font-bold text-emerald-300 cursor-pointer">Καμία</button>
-                <button type="button" onclick="addAllergyChip('Ρόδι')" class="px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-[11px] font-bold text-red-200 cursor-pointer">Ρόδι</button>
-                <button type="button" onclick="addAllergyChip('Λεμόνι / Εσπεριδοειδή')" class="px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-[11px] font-bold text-red-200 cursor-pointer">Λεμόνι / Εσπεριδοειδή</button>
-                <button type="button" onclick="addAllergyChip('Άλλο')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 cursor-pointer">Άλλο</button>
-              </div>
-            </div>
-
-            <!-- Photobooth +1€ Toggle -->
-            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
-              <div>
-                <div class="text-xs sm:text-sm font-extrabold text-white">📸 Photobooth Photos (+1€ / ομάδα)</div>
-                <div class="text-[11px] text-slate-400">Προσθέτει αυτόματα +1€ στο σύνολο</div>
-              </div>
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-2 rounded-xl bg-emerald-950/80 border border-emerald-600/40">
-                <input type="checkbox" id="ciPhotobooth" onchange="recalcForm()" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
-                <span class="text-xs font-extrabold text-emerald-300">+1€ ΝΑΙ</span>
-              </label>
-            </div>
-
-            <!-- Social Media Consent Toggle -->
-            <div class="p-3.5 rounded-2xl bg-rose-950/30 border border-rose-500/30 space-y-2">
-              <div class="text-xs sm:text-sm font-extrabold text-rose-200">📱 Άδεια Ανάρτησης Φωτογραφιών στα Social Media</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" id="smBtnYes" onclick="setSocialConsent('YES')" class="py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-200 cursor-pointer">
-                  ✓ ΝΑΙ — Επιτρέπεται στα Social Media
-                </button>
-                <button type="button" id="smBtnNo" onclick="setSocialConsent('NO')" class="py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-200 cursor-pointer">
-                  ✕ ΟΧΙ — Μόνο ιδιωτική χρήση
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column: Live Total, Terms Accordion & Touch Signature Pad -->
-        <div class="lg:col-span-5 space-y-4">
-
-          <!-- Total Card -->
-          <div class="glass-crimson rounded-2xl p-5 shadow-lg space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold uppercase text-rose-200">Σύνολο Πληρωμής</span>
-              <span class="font-extrabold bg-rose-950 border border-rose-600/50 px-2.5 py-0.5 rounded-full text-amber-300" id="ciCountBadge">0 Παίκτες</span>
-            </div>
-            <div class="flex items-baseline justify-between border-t border-rose-500/20 pt-3">
-              <div class="text-xs text-rose-100">
-                Είσοδος: <strong id="ciEntrySub">0€</strong> + Photobooth: <strong id="ciPbSub">0€</strong>
-              </div>
-              <div class="text-4xl font-black text-amber-300" id="ciGrandTotal">0 €</div>
-            </div>
-          </div>
-
-          <!-- Expandable Greek Terms & Rules Box -->
-          <div class="glass-card rounded-2xl overflow-hidden">
-            <button type="button" onclick="toggleTermsBox()" class="w-full p-4 flex items-center justify-between text-left cursor-pointer hover:bg-slate-800/40">
-              <div>
-                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400">📜 Όροι &amp; Κανόνες Παιχνιδιού (5 Σημεία)</div>
-                <div class="text-[11px] text-slate-400">Πατήστε για ανάπτυξη / σύμπτυξη</div>
-              </div>
-              <span id="termsArrow" class="text-slate-400 font-bold">▲</span>
-            </button>
-            <div id="termsContent" class="px-4 pb-4 border-t border-slate-800 pt-3 text-xs text-slate-300 space-y-2 leading-relaxed">
-              <p><strong class="text-white">1. Καμία ηλεκτρονική συσκευή:</strong> Απαγορεύονται αυστηρά κινητά, smartwatches, φακοί, κάμερες και κάθε ηλεκτρονική συσκευή μέσα στα δωμάτια — μένουν στη φύλαξη.</p>
-              <p><strong class="text-white">2. Ειδικό ταμπελάκι «ΜΗΝ ΑΓΓΙΖΕΤΕ»:</strong> Ό,τι φέρει το ειδικό ταμπελάκι «ΜΗΝ ΑΓΓΙΖΕΤΕ» ή ανήκει στον σχολικό εξοπλισμό δεν αγγίζεται σε καμία περίπτωση.</p>
-              <p><strong class="text-white">3. Ευθύνη ζημιών:</strong> Σε περίπτωση ζημιάς ή φθοράς αντικειμένου/εξοπλισμού από απροσεξία, βία ή κακή χρήση, η ομάδα αναλαμβάνει το κόστος αποκατάστασης/αντικατάστασης.</p>
-              <p><strong class="text-white">4. Ελιξίριο καλωσορίσματος &amp; αλλεργίες:</strong> Προσφέρεται προαιρετικά μη αλκοολούχο ξινό ελιξίριο (λεμόνι &amp; ρόδι). Η ομάδα δηλώνει τυχόν αλλεργίες πριν την κατανάλωση.</p>
-              <p><strong class="text-white">5. Social Media &amp; Photobooth (+1€):</strong> Η επιλογή ανάρτησης φωτογραφιών στα Social Media και το Photobooth (+1€) καταγράφονται ψηφιακά.</p>
-            </div>
-          </div>
-
-          <!-- HTML5 Touch/Mouse Signature Pad -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 border-2 border-rose-600/60 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-extrabold text-white">✍️ Ψηφιακή Υπογραφή Εκπροσώπου</h2>
-                <p class="text-[11px] text-slate-400">Υπογράψτε αποδεχόμενοι τους παραπάνω όρους</p>
-              </div>
-              <button type="button" onclick="clearSigPad()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-                Καθαρισμός Υπογραφής
-              </button>
-            </div>
-
-            <div class="relative rounded-xl border-2 border-dashed border-slate-500 bg-white overflow-hidden">
-              <canvas id="sigCanvas" class="sig-canvas w-full h-44 block cursor-crosshair"></canvas>
-              <div id="sigHint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-400">
-                Υπογράψτε εδώ με το δάχτυλο ή το ποντίκι...
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onclick="completeCheckIn()"
-              class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer transition"
-            >
-              ✓ Ολοκλήρωση Check-In &amp; Αποθήκευση
-            </button>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: ΚΡΑΤΗΣΕΙΣ (BOOKINGS MANAGER)                                   -->
-    <!-- ===================================================================== -->
-    <section id="panel-bookings" class="tab-panel hidden space-y-5">
-
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">📅 Διαχείριση Κρατήσεων</h2>
-            <p class="text-xs text-slate-400">Προσθέστε κρατήσεις εκ των προτέρων για 12, 13, 19 &amp; 20 Δεκεμβρίου 2026</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportJsonBackup()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">⬇ Export JSON</button>
-            <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-              ⬆ Import JSON
-              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <!-- Quick New Booking Form -->
-        <form onsubmit="createBooking(event)" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-          <div class="lg:col-span-2">
-            <label class="block text-xs font-bold text-slate-300 mb-1">Όνομα Ομάδας *</label>
-            <input type="text" id="bkName" required placeholder="π.χ. Οι Φύλακες του 1933" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-semibold text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Ημερομηνία *</label>
-            <select id="bkDate" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm font-semibold text-white">
-              <option value="12 Δεκ 2026">12 Δεκ 2026</option>
-              <option value="13 Δεκ 2026">13 Δεκ 2026</option>
-              <option value="19 Δεκ 2026">19 Δεκ 2026</option>
-              <option value="20 Δεκ 2026">20 Δεκ 2026</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Ώρα *</label>
-            <input type="text" id="bkTime" required placeholder="17:30" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-semibold text-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Άτομα (1-6)</label>
-            <input type="number" id="bkCount" min="1" max="6" value="5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-semibold text-white" />
-          </div>
-          <div>
-            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs sm:text-sm font-extrabold shadow cursor-pointer">
-              + Νέα Κράτηση
-            </button>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap gap-4 pt-1 text-xs">
-            <label class="inline-flex items-center gap-2 font-bold text-emerald-300 cursor-pointer">
-              <input type="checkbox" id="bkPb" class="w-4 h-4 accent-emerald-500" />
-              <span>Photobooth (+1€)</span>
-            </label>
-            <label class="inline-flex items-center gap-2 font-bold text-amber-300 cursor-pointer">
-              <input type="checkbox" id="bkTeachers" class="w-4 h-4 accent-amber-500" />
-              <span>Καθηγητές (0€)</span>
-            </label>
-          </div>
-        </form>
-
-        <!-- Filter Pills + Search -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-filter="ALL" onclick="setFilterDate('ALL')" class="bk-filter-btn px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Όλες</button>
-            <button type="button" data-filter="12 Δεκ 2026" onclick="setFilterDate('12 Δεκ 2026')" class="bk-filter-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">12 Δεκ</button>
-            <button type="button" data-filter="13 Δεκ 2026" onclick="setFilterDate('13 Δεκ 2026')" class="bk-filter-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">13 Δεκ</button>
-            <button type="button" data-filter="19 Δεκ 2026" onclick="setFilterDate('19 Δεκ 2026')" class="bk-filter-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">19 Δεκ</button>
-            <button type="button" data-filter="20 Δεκ 2026" onclick="setFilterDate('20 Δεκ 2026')" class="bk-filter-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">20 Δεκ</button>
-          </div>
-          <input type="text" id="bkSearch" oninput="renderBookings()" placeholder="Αναζήτηση ομάδας..." class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500" />
-        </div>
-      </div>
-
-      <!-- Bookings Cards -->
-      <div id="bookingsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 4: ΑΠΟΔΕΙΞΗ & ΟΡΟΙ (DIGITAL PLAYER RECEIPT & A4 POPUP PRINT)      -->
-    <!-- ===================================================================== -->
-    <section id="panel-receipt" class="tab-panel hidden space-y-4">
-
-      <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-300">Επιλογή Ομάδας:</span>
-          <select id="rcTeamSelect" onchange="selectReceiptTeam(this.value)" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300">
-            <option value="">— Τρέχουσα / Ενεργή Ομάδα —</option>
-          </select>
-        </div>
-        <button
-          type="button"
-          onclick="openCleanPrintWindow()"
-          class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow cursor-pointer"
-        >
-          🖨 Εκτύπωση 2 Σελίδων (Α4)
-        </button>
-      </div>
-
-      <!-- Digital Receipt Card -->
-      <div class="bg-white text-slate-900 rounded-3xl border-2 border-emerald-700 p-5 sm:p-8 shadow-2xl space-y-5">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-200 pb-4">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-900 text-white text-[10px] font-extrabold uppercase">ΑΠΟΔΕΙΞΗ ΠΑΙΚΤΗ &amp; ΑΝΤΙΓΡΑΦΟ ΟΡΩΝ</span>
-            <h2 class="text-xl sm:text-2xl font-black text-rose-950 mt-1">Το Χειρουργείο των Σεισμών: Κως 1933 — Xmas Edition</h2>
-            <p class="text-xs font-semibold text-slate-600">1ο Γυμνάσιο Κω • Διάρκεια Παιχνιδιού: 45 λεπτά</p>
-          </div>
-          <div class="rounded-2xl border-2 border-rose-900 bg-rose-50 px-5 py-3 text-center">
-            <div class="text-[10px] font-extrabold uppercase text-rose-900">ΑΡ. ΦΥΛΑΞΗΣ</div>
-            <div class="text-3xl font-black text-rose-950" id="rcLocker"># —</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-slate-500 block">Όνομα Ομάδας</span>
-            <strong class="text-sm text-slate-900" id="rcTeamName">—</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-slate-500 block">Ημερομηνία &amp; Ώρα</span>
-            <strong class="text-sm text-slate-900" id="rcDateTime">—</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
-            <span class="text-rose-800 block font-bold">Σύνολο Μετρητά</span>
-            <strong class="text-xl font-black text-rose-950" id="rcTotal">0 €</strong>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <span class="text-amber-900 font-bold block">🍋 Δηλωμένες Αλλεργίες</span>
-            <span class="font-semibold text-slate-900" id="rcAllergies">Καμία</span>
-          </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-            <span class="text-emerald-900 font-bold block">📸 Photobooth (+1€)</span>
-            <span class="font-extrabold text-slate-900" id="rcPb">ΟΧΙ (0 €)</span>
-          </div>
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-            <span class="text-indigo-900 font-bold block">📱 Social Media</span>
-            <span class="font-extrabold text-slate-900" id="rcSocial">Δεν επιλέχθηκε</span>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-xs">
-            <thead>
-              <tr class="bg-emerald-900 text-white">
-                <th class="border border-emerald-900 px-3 py-2 text-left w-10">#</th>
-                <th class="border border-emerald-900 px-3 py-2 text-left">Ονοματεπώνυμο Παίκτη</th>
-                <th class="border border-emerald-900 px-3 py-2 text-left">Κατηγορία</th>
-                <th class="border border-emerald-900 px-3 py-2 text-right w-24">Ποσό</th>
-              </tr>
-            </thead>
-            <tbody id="rcPlayersBody"></tbody>
-          </table>
-        </div>
-
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs text-slate-800">
-          <h3 class="font-extrabold text-rose-950 uppercase tracking-wider">Όροι Συμμετοχής που Αποδεχτήκατε</h3>
-          <p><strong>1. Καμία ηλεκτρονική συσκευή:</strong> Κινητά, smartwatches, φακοί και κάμερες παραμένουν στη φύλαξη.</p>
-          <p><strong>2. Ειδικό ταμπελάκι «ΜΗΝ ΑΓΓΙΖΕΤΕ»:</strong> Ό,τι φέρει το ειδικό ταμπελάκι ή είναι σχολικός εξοπλισμός δεν αγγίζεται.</p>
-          <p><strong>3. Ευθύνη ζημιών:</strong> Τυχόν ζημιά από απροσεξία, βία ή κακή χρήση καλύπτεται από την ομάδα.</p>
-          <p><strong>4. Ελιξίριο &amp; αλλεργίες:</strong> Το ξινό ελιξίριο (λεμόνι &amp; ρόδι) είναι προαιρετικό και δηλώθηκαν τυχόν αλλεργίες.</p>
-          <p><strong>5. Social Media &amp; Photobooth:</strong> Η επιλογή ανάρτησης φωτογραφιών και Photobooth (+1€) καταγράφεται παραπάνω.</p>
-        </div>
-
-        <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Ψηφιακή Υπογραφή Εκπροσώπου Ομάδας</div>
-            <div class="text-[11px] text-slate-500">Επιβεβαίωση αποδοχής όρων</div>
-          </div>
-          <div class="w-full sm:w-64 h-24 rounded-xl border border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
-            <img id="rcSigImg" alt="Υπογραφή" class="max-h-20 hidden" />
-            <span id="rcSigEmpty" class="text-xs text-slate-400">Χωρίς υπογραφή</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Sync Diagnostics & Room Code Modal -->
-  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">☁️ Firebase Live Sync &amp; Διαγνωστικά</h3>
-        <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white font-bold px-2 py-1 cursor-pointer">✕</button>
-      </div>
-
-      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] space-y-1">
-        <div class="text-slate-400 font-bold">Database URL:</div>
-        <div class="font-mono text-emerald-400 break-all" id="modalDbUrlText">https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app</div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-amber-300 mb-1">Κωδικός Δωματίου (Room Code)</label>
-          <input type="text" id="modalRoomInput" value="KOS1933-XMAS" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono font-extrabold text-white uppercase" />
-        </div>
-        <div class="flex items-end">
-          <button type="button" onclick="saveRoomCode()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
-            ✓ Εφαρμογή Room Code
-          </button>
-        </div>
-      </div>
-
-      <!-- Live Connection Test -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-white">Έλεγχος Επικοινωνίας Firebase (GET / PUT)</span>
-          <button type="button" onclick="runConnectionDiagnostic()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-            🔍 Δοκιμή Σύνδεσης
-          </button>
-        </div>
-        <div id="diagResultBox" class="text-xs text-slate-300 bg-slate-950 rounded-xl p-3 border border-slate-800 font-mono leading-relaxed">
-          Πατήστε «Δοκιμή Σύνδεσης» για έλεγχο της βάσης δεδομένων.
-        </div>
-      </div>
-
-      <div id="rulesHelpBox" class="hidden rounded-2xl bg-red-950/50 border border-red-500/50 p-3.5 text-xs text-red-100 space-y-1.5">
-        <div class="font-extrabold text-red-300">⚠️ Η πρόσβαση (Rules) στο Firebase είναι κλειδωμένη (HTTP 401/403)!</div>
-        <p>Ανοίξτε το <strong>Firebase Console → Realtime Database → Rules</strong>, βάλτε τα παρακάτω και πατήστε <strong>Publish</strong>:</p>
-        <pre class="bg-slate-950 p-2 rounded-lg text-[11px] text-emerald-300 overflow-x-auto">{ "rules": { ".read": true, ".write": true } }</pre>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // CONFIGURATION & STATE
-    // =========================================================================
-    const DB_URL = 'https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app';
-    const STORAGE_KEY = 'kos1933_xmas_app_state_v4';
-    const ROOM_STORAGE_KEY = 'kos1933_xmas_room_v4';
-    const MAX_PLAYERS = 6;
-
-    let roomCode = (localStorage.getItem(ROOM_STORAGE_KEY) || 'KOS1933-XMAS').toUpperCase();
-    let appState = {
-      bookings: {},
-      activeTeamId: '',
-      stationStage: 1,
-      timerRunning: false,
-      timerRemainingSec: 2700,
-      timerEndAt: 0
-    };
-
-    let selectedReceiptId = '';
-    let bookingFilterDate = 'ALL';
-    let socialConsent = 'BLANK';
-    let currentSigDataUrl = '';
-    let isDrawing = false;
-    let termsVisible = true;
-    let lastServerJson = '';
-    let isPushing = false;
-
-    // =========================================================================
-    // TOAST & UTILITIES
-    // =========================================================================
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      document.getElementById('toastMsg').textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window.__tTimer);
-      window.__tTimer = setTimeout(() => el.classList.add('hidden'), 3500);
-    }
-
-    function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
-    }
-
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem(`${STORAGE_KEY}_${roomCode}`, JSON.stringify(appState));
-      } catch (e) {}
-    }
-
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(`${STORAGE_KEY}_${roomCode}`);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            bookings: parsed.bookings || {},
-            activeTeamId: parsed.activeTeamId || '',
-            stationStage: parsed.stationStage || 1,
-            timerRunning: !!parsed.timerRunning,
-            timerRemainingSec: Number(parsed.timerRemainingSec ?? 2700),
-            timerEndAt: Number(parsed.timerEndAt ?? 0)
-          };
-        }
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // FIREBASE REALTIME DATABASE REST SYNC ENGINE
-    // =========================================================================
-    function getRoomUrl() {
-      return `${DB_URL}/rooms/${encodeURIComponent(roomCode)}.json`;
-    }
-
-    function setSyncPill(status, text) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      label.textContent = text;
-      if (status === 'OK') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-        label.className = 'font-extrabold text-emerald-300';
-      } else if (status === 'ERR') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-        label.className = 'font-extrabold text-red-300';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-        label.className = 'font-extrabold text-amber-300';
-      }
-    }
-
-    async function pushStateToFirebase() {
-      saveLocal();
-      isPushing = true;
-      try {
-        const res = await fetch(getRoomUrl(), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(appState)
-        });
-        if (res.status === 401 || res.status === 403) {
-          setSyncPill('ERR', `HTTP ${res.status}: Rules Locked`);
-          return;
-        }
-        if (!res.ok) {
-          setSyncPill('ERR', `HTTP ${res.status} Error`);
-          return;
-        }
-        lastServerJson = JSON.stringify(appState);
-        setSyncPill('OK', `Cloud Synced • ${roomCode}`);
-      } catch (err) {
-        setSyncPill('ERR', 'Offline / Local Mode');
-      } finally {
-        isPushing = false;
-      }
-    }
-
-    async function pullStateFromFirebase() {
-      if (isPushing) return;
-      try {
-        const res = await fetch(`${getRoomUrl()}?nocache=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (res.status === 401 || res.status === 403) {
-          setSyncPill('ERR', `HTTP ${res.status}: Rules Locked`);
-          return;
-        }
-        if (!res.ok) {
-          setSyncPill('ERR', `HTTP ${res.status} Error`);
-          return;
-        }
-        const remoteData = await res.json();
-        setSyncPill('OK', `Cloud Synced • ${roomCode}`);
-
-        if (!remoteData) {
-          // Initialize room node if empty on server
-          await pushStateToFirebase();
-          return;
-        }
-
-        const normalized = {
-          bookings: remoteData.bookings || {},
-          activeTeamId: remoteData.activeTeamId || '',
-          stationStage: Number(remoteData.stationStage || 1),
-          timerRunning: !!remoteData.timerRunning,
-          timerRemainingSec: Number(remoteData.timerRemainingSec ?? 2700),
-          timerEndAt: Number(remoteData.timerEndAt ?? 0)
-        };
-
-        const rawStr = JSON.stringify(normalized);
-        if (rawStr !== lastServerJson) {
-          lastServerJson = rawStr;
-          appState = normalized;
-          saveLocal();
-          renderEverything();
-        }
-      } catch (err) {
-        setSyncPill('ERR', 'Offline / Local Mode');
-      }
-    }
-
-    function startSyncLoop() {
-      loadLocal();
-      renderEverything();
-      pullStateFromFirebase();
-      setInterval(pullStateFromFirebase, 2000);
-    }
-
-    // =========================================================================
-    // SYNC MODAL & DIAGNOSTICS
-    // =========================================================================
-    function openSyncModal() {
-      document.getElementById('modalRoomInput').value = roomCode;
-      document.getElementById('syncModal').classList.remove('hidden');
-      runConnectionDiagnostic();
-    }
-
-    function closeSyncModal() {
-      document.getElementById('syncModal').classList.add('hidden');
-    }
-
-    function saveRoomCode() {
-      const val = document.getElementById('modalRoomInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-      if (!val) {
-        showToast('Εισάγετε έγκυρο Room Code.');
-        return;
-      }
-      roomCode = val;
-      localStorage.setItem(ROOM_STORAGE_KEY, roomCode);
-      lastServerJson = '';
-      loadLocal();
-      renderEverything();
-      pullStateFromFirebase();
-      runConnectionDiagnostic();
-      showToast(`Αλλαγή σε δωμάτιο: ${roomCode}`);
-    }
-
-    async function runConnectionDiagnostic() {
-      const box = document.getElementById('diagResultBox');
-      const rulesHelp = document.getElementById('rulesHelpBox');
-      rulesHelp.classList.add('hidden');
-      box.textContent = 'Εκτέλεση ελέγχου GET & PUT στο Firebase...';
-
-      try {
-        const getRes = await fetch(`${getRoomUrl()}?t=${Date.now()}`, { cache: 'no-store' });
-        if (getRes.status === 401 || getRes.status === 403) {
-          box.innerHTML = `<span class="text-red-400 font-bold">HTTP ${getRes.status} (Permission Denied)</span>\nΤα Firebase Security Rules μπλοκάρουν την ανάγνωση/εγγραφή.`;
-          rulesHelp.classList.remove('hidden');
-          setSyncPill('ERR', `HTTP ${getRes.status}: Rules Locked`);
-          return;
-        }
-        if (!getRes.ok) {
-          box.innerHTML = `<span class="text-red-400 font-bold">HTTP ${getRes.status}</span>\nΑποτυχία σύνδεσης στον server.`;
-          return;
-        }
-
-        const pingUrl = `${DB_URL}/rooms/${encodeURIComponent(roomCode)}/_ping.json`;
-        const putRes = await fetch(pingUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Date.now())
-        });
-
-        if (putRes.status === 401 || putRes.status === 403) {
-          box.innerHTML = `<span class="text-red-400 font-bold">GET: 200 OK | PUT: HTTP ${putRes.status}</span>\nΕπιτρέπεται η ανάγνωση αλλά ΟΧΙ η εγγραφή (.write: false).`;
-          rulesHelp.classList.remove('hidden');
-          setSyncPill('ERR', `HTTP ${putRes.status}: Rules Locked`);
-          return;
-        }
-
-        if (putRes.ok) {
-          box.innerHTML = `<span class="text-emerald-400 font-bold">✓ GET: 200 OK | PUT: 200 OK</span>\nΗ σύνδεση με το Firebase λειτουργεί άψογα για το δωμάτιο <strong>${esc(roomCode)}</strong>!`;
-          setSyncPill('OK', `Cloud Synced • ${roomCode}`);
-        } else {
-          box.innerHTML = `<span class="text-amber-400 font-bold">PUT HTTP ${putRes.status}</span>`;
-        }
-      } catch (e) {
-        box.innerHTML = `<span class="text-red-400 font-bold">Network Error / Offline</span>\nΒεβαιωθείτε ότι έχετε internet και ανοίξατε το app από https:// link (όχι τοπικό file://).`;
-        setSyncPill('ERR', 'Offline / Network Error');
-      }
-    }
-
-    // =========================================================================
-    // TABS NAVIGATION
-    // =========================================================================
-    function switchTab(tabKey) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`panel-${tabKey}`).classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === tabKey) {
-          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-gradient-to-r from-rose-700 to-rose-800 text-white shadow border border-rose-500/40';
-        } else {
-          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
-        }
-      });
-
-      if (tabKey === 'checkin') {
-        setTimeout(resizeSigCanvas, 40);
-      } else if (tabKey === 'receipt') {
-        renderReceiptTab();
-      }
-    }
-
-    // =========================================================================
-    // SYNCHRONIZED 45:00 TIMER (TIMESTAMP-BASED)
-    // =========================================================================
-    function getRemainingSeconds() {
-      if (appState.timerRunning && appState.timerEndAt > 0) {
-        return Math.round((appState.timerEndAt - Date.now()) / 1000);
-      }
-      return Number(appState.timerRemainingSec ?? 2700);
-    }
-
-    function formatTime(sec) {
-      const neg = sec < 0;
-      const abs = Math.abs(sec);
-      const m = Math.floor(abs / 60);
-      const s = abs % 60;
-      return `${neg ? '-' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function tickTimerUi() {
-      const rem = getRemainingSeconds();
-      const disp = document.getElementById('timerDisplay');
-      const badge = document.getElementById('timerStatusBadge');
-      const sub = document.getElementById('timerSubtext');
-
-      disp.textContent = formatTime(rem);
-      if (rem <= 0) {
-        disp.className = 'text-6xl sm:text-7xl font-black tracking-tight text-rose-500 font-mono animate-pulse';
-        sub.textContent = 'Ο χρόνος των 45 λεπτών έληξε!';
-      } else if (rem <= 300) {
-        disp.className = 'text-6xl sm:text-7xl font-black tracking-tight text-amber-400 font-mono';
-        sub.textContent = 'Λιγότερο από 5 λεπτά απομένουν!';
-      } else {
-        disp.className = 'text-6xl sm:text-7xl font-black tracking-tight text-amber-300 font-mono';
-        sub.textContent = appState.timerRunning ? 'Χρονόμετρο σε λειτουργία (Live)' : 'Σε παύση';
-      }
-
-      if (appState.timerRunning) {
-        badge.textContent = '▶ ΕΝΕΡΓΟ';
-        badge.className = 'px-2.5 py-1 rounded-xl bg-emerald-950 border border-emerald-500/50 text-[11px] font-extrabold text-emerald-300';
-      } else {
-        badge.textContent = '⏸ ΠΑΥΣΗ';
-        badge.className = 'px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-extrabold text-amber-300';
-      }
-    }
-
-    setInterval(tickTimerUi, 500);
-
-    async function timerAction(cmd) {
-      const currentRem = getRemainingSeconds();
-      if (cmd === 'START') {
-        appState.timerRunning = true;
-        appState.timerRemainingSec = currentRem;
-        appState.timerEndAt = Date.now() + currentRem * 1000;
-        showToast('▶ Το χρονόμετρο 45:00 ξεκίνησε!');
-      } else if (cmd === 'PAUSE') {
-        appState.timerRunning = false;
-        appState.timerRemainingSec = currentRem;
-        appState.timerEndAt = 0;
-        showToast('⏸ Παύση χρονομέτρου.');
-      } else if (cmd === 'ADD5') {
-        const nextRem = currentRem + 300;
-        appState.timerRemainingSec = nextRem;
-        if (appState.timerRunning) {
-          appState.timerEndAt = Date.now() + nextRem * 1000;
-        }
-        showToast('+5 λεπτά προστέθηκαν.');
-      } else if (cmd === 'RESET') {
-        appState.timerRunning = false;
-        appState.timerRemainingSec = 2700;
-        appState.timerEndAt = 0;
-        showToast('↺ Επαναφορά στο 45:00.');
-      }
-      tickTimerUi();
-      await pushStateToFirebase();
-    }
-
-    // =========================================================================
-    // LIVE CONTROL CENTER RENDERING
-    // =========================================================================
-    function getBookingsList() {
-      return Object.values(appState.bookings || {}).sort((a, b) => {
-        const d = String(a.date || '').localeCompare(String(b.date || ''));
-        return d !== 0 ? d : String(a.time || '').localeCompare(String(b.time || ''));
-      });
-    }
-
-    async function setActiveTeam(id) {
-      appState.activeTeamId = id || '';
-      renderLiveTab();
-      await pushStateToFirebase();
-    }
-
-    async function setStationStage(stageNum) {
-      appState.stationStage = stageNum;
-      renderLiveTab();
-      await pushStateToFirebase();
-      showToast(`Στάδιο ενημερώθηκε: Σταθμός ${stageNum}`);
-    }
-
-    function renderLiveTab() {
-      tickTimerUi();
-      const list = getBookingsList();
-      const checkedInList = list.filter(b => b.checkedIn);
-      const pbCount = list.filter(b => b.photobooth).length;
-      const totalRev = list.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
-
-      document.getElementById('kpiTotalTeams').textContent = list.length;
-      document.getElementById('kpiCheckedIn').textContent = checkedInList.length;
-      document.getElementById('kpiPhotobooth').textContent = pbCount;
-      document.getElementById('kpiRevenue').textContent = `${totalRev} €`;
-
-      const select = document.getElementById('activeTeamSelect');
-      select.innerHTML = '<option value="">— Επιλογή Ομάδας —</option>' +
-        list.map(b => `<option value="${esc(b.id)}" ${b.id === appState.activeTeamId ? 'selected' : ''}>${esc(b.time || '')} • ${esc(b.teamName)}</option>`).join('');
-
-      const active = appState.bookings[appState.activeTeamId];
-      const banner = document.getElementById('liveAllergyBanner');
-
-      if (active) {
-        document.getElementById('activeTeamName').textContent = active.teamName;
-        document.getElementById('activeTeamMeta').textContent = `${active.date || ''} • Ώρα ${active.time || '—'} • ${(active.players || []).length} Παίκτες`;
-        document.getElementById('activeLocker').textContent = active.locker ? `# ${active.locker}` : '# —';
-        document.getElementById('activePb').textContent = active.photobooth ? '✓ ΝΑΙ (+1€)' : 'ΟΧΙ';
-        document.getElementById('activeSocial').textContent = active.socialConsent === 'YES' ? '✓ ΝΑΙ' : (active.socialConsent === 'NO' ? '✕ ΟΧΙ' : '—');
-        document.getElementById('activeCash').textContent = `${active.total || 0} €`;
-
-        const allergy = (active.allergies || '').trim();
-        const hasAllergy = allergy && !/^καμ[ιί]α$/i.test(allergy) && allergy !== '-';
-        if (hasAllergy) {
-          banner.classList.remove('hidden');
-          document.getElementById('liveAllergyText').textContent = allergy;
-          document.getElementById('liveAllergyTeam').textContent = active.teamName;
-        } else {
-          banner.classList.add('hidden');
-        }
-      } else {
-        document.getElementById('activeTeamName').textContent = 'Καμία ενεργή ομάδα';
-        document.getElementById('activeTeamMeta').textContent = 'Επιλέξτε ομάδα ή ολοκληρώστε Check-In για εμφάνιση σε όλες τις συσκευές.';
-        document.getElementById('activeLocker').textContent = '# —';
-        document.getElementById('activePb').textContent = '—';
-        document.getElementById('activeSocial').textContent = '—';
-        document.getElementById('activeCash').textContent = '0 €';
-        banner.classList.add('hidden');
-      }
-
-      document.querySelectorAll('.stage-btn').forEach(btn => {
-        if (Number(btn.dataset.stage) === Number(appState.stationStage || 1)) {
-          btn.className = 'stage-btn p-2.5 rounded-xl border-2 border-amber-400 bg-rose-900/75 text-white text-left cursor-pointer transition shadow';
-        } else {
-          btn.className = 'stage-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 text-left cursor-pointer transition';
-        }
-      });
-    }
-
-    // =========================================================================
-    // CHECK-IN FORM & TOUCH SIGNATURE PAD
-    // =========================================================================
-    function buildPlayerInputs() {
-      const wrap = document.getElementById('ciPlayersContainer');
-      wrap.innerHTML = '';
-      for (let i = 1; i <= MAX_PLAYERS; i++) {
-        const div = document.createElement('div');
-        div.className = 'grid grid-cols-12 gap-2 items-center bg-slate-900/80 border border-slate-800 rounded-xl p-2';
-        div.innerHTML = `
-          <div class="col-span-1 text-center text-xs font-extrabold text-slate-400">${i}.</div>
-          <div class="col-span-6">
-            <input type="text" id="pName_${i}" placeholder="Ονοματεπώνυμο Παίκτη ${i}" oninput="recalcForm()" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-white" />
-          </div>
-          <div class="col-span-5">
-            <select id="pCat_${i}" onchange="recalcForm()" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs font-bold text-amber-300">
-              <option value="NONE">— Κατηγορία —</option>
-              <option value="UNDER15">&lt;15 ετών (3€)</option>
-              <option value="OVER15">15+ ετών (5€)</option>
-              <option value="TEACHER">Καθηγητής (0€)</option>
-            </select>
-          </div>
-        `;
-        wrap.appendChild(div);
-      }
-    }
-
-    function pickCiDate(dateStr) {
-      document.getElementById('ciDate').value = dateStr;
-      document.querySelectorAll('.ci-date-pill').forEach(btn => {
-        if (btn.textContent.trim() === dateStr) {
-          btn.className = 'ci-date-pill py-2 rounded-xl border border-rose-500 bg-rose-800 text-xs font-extrabold text-white cursor-pointer';
-        } else {
-          btn.className = 'ci-date-pill py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-200 cursor-pointer';
-        }
-      });
-      recalcForm();
-    }
-
-    function addAllergyChip(val) {
-      const inp = document.getElementById('ciAllergies');
-      if (val === 'Καμία') {
-        inp.value = 'Καμία';
-      } else {
-        const cur = inp.value.trim();
-        if (!cur || cur === 'Καμία') inp.value = val;
-        else if (!cur.includes(val)) inp.value = `${cur}, ${val}`;
-      }
-      recalcForm();
-    }
-
-    function setSocialConsent(val) {
-      socialConsent = val;
-      const y = document.getElementById('smBtnYes');
-      const n = document.getElementById('smBtnNo');
-      if (val === 'YES') {
-        y.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-400 bg-emerald-900/70 text-xs font-extrabold text-white cursor-pointer';
-        n.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-400 cursor-pointer';
-      } else if (val === 'NO') {
-        n.className = 'py-2.5 px-3 rounded-xl border-2 border-rose-400 bg-rose-900/70 text-xs font-extrabold text-white cursor-pointer';
-        y.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-400 cursor-pointer';
-      } else {
-        y.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-200 cursor-pointer';
-        n.className = 'py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900 text-xs font-extrabold text-slate-200 cursor-pointer';
-      }
-    }
-
-    function toggleTermsBox() {
-      termsVisible = !termsVisible;
-      document.getElementById('termsContent').classList.toggle('hidden', !termsVisible);
-      document.getElementById('termsArrow').textContent = termsVisible ? '▲' : '▼';
-    }
-
-    function getCatMeta(cat) {
-      if (cat === 'UNDER15') return { label: '<15 ετών (3€)', fee: 3, active: true };
-      if (cat === 'OVER15') return { label: '15+ ετών (5€)', fee: 5, active: true };
-      if (cat === 'TEACHER') return { label: 'Καθηγητής (0€)', fee: 0, active: true };
-      return { label: '', fee: 0, active: false };
-    }
-
-    function gatherFormObject() {
-      const existingId = document.getElementById('ciBookingSelect').value;
-      const players = [];
-      let entrySub = 0;
-
-      for (let i = 1; i <= MAX_PLAYERS; i++) {
-        const name = (document.getElementById(`pName_${i}`).value || '').trim();
-        const cat = document.getElementById(`pCat_${i}`).value;
-        const meta = getCatMeta(cat);
-        if (name || meta.active) {
-          const fee = meta.active ? meta.fee : 5;
-          players.push({
-            name: name || `Παίκτης ${i}`,
-            cat: meta.active ? cat : 'OVER15',
-            catLabel: meta.active ? meta.label : '15+ ετών (5€)',
-            fee
-          });
-          entrySub += fee;
-        }
-      }
-
-      const photobooth = document.getElementById('ciPhotobooth').checked;
-      const pbFee = photobooth ? 1 : 0;
-      const total = entrySub + pbFee;
-
-      return {
-        id: existingId || `team_${Date.now()}`,
-        teamName: (document.getElementById('ciTeamName').value || '').trim(),
-        locker: (document.getElementById('ciLocker').value || '').trim(),
-        date: (document.getElementById('ciDate').value || '').trim(),
-        time: (document.getElementById('ciTime').value || '').trim(),
-        allergies: (document.getElementById('ciAllergies').value || '').trim(),
-        photobooth,
-        pbFee,
-        entrySub,
-        total,
-        socialConsent,
-        players,
-        signature: currentSigDataUrl,
-        checkedIn: true,
-        updatedAt: Date.now()
-      };
-    }
-
-    function recalcForm() {
-      const obj = gatherFormObject();
-      document.getElementById('ciCountBadge').textContent = `${obj.players.length} Παίκτες`;
-      document.getElementById('ciEntrySub').textContent = `${obj.entrySub}€`;
-      document.getElementById('ciPbSub').textContent = `${obj.pbFee}€`;
-      document.getElementById('ciGrandTotal').textContent = `${obj.total} €`;
-    }
-
-    async function completeCheckIn() {
-      const obj = gatherFormObject();
-      if (!obj.teamName) {
-        showToast('Συμπληρώστε πρώτα το Όνομα Ομάδας!');
-        document.getElementById('ciTeamName').focus();
-        return;
-      }
-
-      appState.bookings[obj.id] = obj;
-      appState.activeTeamId = obj.id;
-      appState.stationStage = 1;
-      selectedReceiptId = obj.id;
-
-      renderEverything();
-      await pushStateToFirebase();
-      showToast(`✓ Ολοκληρώθηκε το Check-In για "${obj.teamName}"!`);
-      switchTab('receipt');
-    }
-
-    function resetCheckInForm(notify = false) {
-      document.getElementById('ciBookingSelect').value = '';
-      document.getElementById('ciTeamName').value = '';
-      document.getElementById('ciLocker').value = '';
-      document.getElementById('ciTime').value = '';
-      document.getElementById('ciAllergies').value = '';
-      document.getElementById('ciPhotobooth').checked = false;
-      for (let i = 1; i <= MAX_PLAYERS; i++) {
-        document.getElementById(`pName_${i}`).value = '';
-        document.getElementById(`pCat_${i}`).value = 'NONE';
-      }
-      setSocialConsent('BLANK');
-      clearSigPad();
-      recalcForm();
-      if (notify) showToast('Η φόρμα Check-In καθαρίστηκε.');
-    }
-
-    function loadBookingToForm(id) {
-      if (!id || !appState.bookings[id]) {
-        resetCheckInForm(false);
-        return;
-      }
-      const b = appState.bookings[id];
-      document.getElementById('ciBookingSelect').value = b.id;
-      document.getElementById('ciTeamName').value = b.teamName || '';
-      document.getElementById('ciLocker').value = b.locker || '';
-      document.getElementById('ciDate').value = b.date || '12 Δεκ 2026';
-      document.getElementById('ciTime').value = b.time || '';
-      document.getElementById('ciAllergies').value = b.allergies || '';
-      document.getElementById('ciPhotobooth').checked = !!b.photobooth;
-      setSocialConsent(b.socialConsent || 'BLANK');
-
-      for (let i = 1; i <= MAX_PLAYERS; i++) {
-        const p = (b.players || [])[i - 1];
-        document.getElementById(`pName_${i}`).value = p ? (p.name || '') : '';
-        document.getElementById(`pCat_${i}`).value = p ? (p.cat || 'OVER15') : 'NONE';
-      }
-
-      if (b.signature) {
-        currentSigDataUrl = b.signature;
-        document.getElementById('sigHint').classList.add('hidden');
-        const c = document.getElementById('sigCanvas');
-        const ctx = c.getContext('2d');
-        const img = new Image();
-        img.onload = () => {
-          ctx.clearRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-        };
-        img.src = b.signature;
-      } else {
-        clearSigPad();
-      }
-      recalcForm();
-    }
-
-    // HTML5 Canvas Signature Pad
-    function initSigPad() {
-      const canvas = document.getElementById('sigCanvas');
-      const ctx = canvas.getContext('2d');
-
-      function coords(e) {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: cx - rect.left, y: cy - rect.top };
-      }
-
-      function onDown(e) {
-        e.preventDefault();
-        isDrawing = true;
-        document.getElementById('sigHint').classList.add('hidden');
-        const p = coords(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      }
-
-      function onMove(e) {
-        if (!isDrawing) return;
-        e.preventDefault();
-        const p = coords(e);
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      }
-
-      function onUp() {
-        if (!isDrawing) return;
-        isDrawing = false;
-        currentSigDataUrl = canvas.toDataURL('image/png');
-      }
-
-      canvas.addEventListener('mousedown', onDown);
-      canvas.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-      canvas.addEventListener('touchstart', onDown, { passive: false });
-      canvas.addEventListener('touchmove', onMove, { passive: false });
-      canvas.addEventListener('touchend', onUp);
-      resizeSigCanvas();
-    }
-
-    function resizeSigCanvas() {
-      const canvas = document.getElementById('sigCanvas');
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      const saved = currentSigDataUrl;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      if (saved) {
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        img.src = saved;
-      }
-    }
-
-    function clearSigPad() {
-      const canvas = document.getElementById('sigCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      currentSigDataUrl = '';
-      document.getElementById('sigHint').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // BOOKINGS MANAGER
-    // =========================================================================
-    async function createBooking(e) {
-      e.preventDefault();
-      const teamName = document.getElementById('bkName').value.trim();
-      const date = document.getElementById('bkDate').value;
-      const time = document.getElementById('bkTime').value.trim();
-      const count = Math.min(6, Math.max(1, parseInt(document.getElementById('bkCount').value, 10) || 4));
-      const photobooth = document.getElementById('bkPb').checked;
-      const isTeachers = document.getElementById('bkTeachers').checked;
-
-      const players = [];
-      for (let i = 1; i <= count; i++) {
-        players.push({
-          name: `Παίκτης ${i}`,
-          cat: isTeachers ? 'TEACHER' : 'OVER15',
-          catLabel: isTeachers ? 'Καθηγητής (0€)' : '15+ ετών (5€)',
-          fee: isTeachers ? 0 : 5
-        });
-      }
-      const entrySub = players.reduce((s, p) => s + p.fee, 0);
-      const pbFee = photobooth ? 1 : 0;
-      const id = `team_${Date.now()}`;
-
-      appState.bookings[id] = {
-        id,
-        teamName,
-        locker: '',
-        date,
-        time,
-        allergies: '',
-        photobooth,
-        pbFee,
-        entrySub,
-        total: entrySub + pbFee,
-        socialConsent: 'BLANK',
-        players,
-        signature: '',
-        checkedIn: false,
-        updatedAt: Date.now()
-      };
-
-      document.getElementById('bkName').value = '';
-      document.getElementById('bkPb').checked = false;
-      document.getElementById('bkTeachers').checked = false;
-
-      renderEverything();
-      await pushStateToFirebase();
-      showToast(`✓ Προστέθηκε η κράτηση "${teamName}"!`);
-    }
-
-    function setFilterDate(d) {
-      bookingFilterDate = d;
-      document.querySelectorAll('.bk-filter-btn').forEach(btn => {
-        if (btn.dataset.filter === d) {
-          btn.className = 'bk-filter-btn px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-extrabold cursor-pointer';
-        } else {
-          btn.className = 'bk-filter-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer';
-        }
-      });
-      renderBookings();
-    }
-
-    async function deleteBooking(id) {
-      delete appState.bookings[id];
-      if (appState.activeTeamId === id) appState.activeTeamId = '';
-      renderEverything();
-      await pushStateToFirebase();
-      showToast('Η κράτηση διαγράφηκε.');
-    }
-
-    function renderBookings() {
-      const all = getBookingsList();
-      document.getElementById('tabBookingsCount').textContent = all.length;
-
-      // Sync dropdowns in Check-in and Receipt tabs
-      const optsHtml = all.map(b => `<option value="${esc(b.id)}">${esc(b.date)} ${esc(b.time)} — ${esc(b.teamName)}</option>`).join('');
-      const ciSel = document.getElementById('ciBookingSelect');
-      const curCi = ciSel.value;
-      ciSel.innerHTML = '<option value="">— Νέα Ομάδα / Walk-In —</option>' + optsHtml;
-      if (curCi && appState.bookings[curCi]) ciSel.value = curCi;
-
-      const rcSel = document.getElementById('rcTeamSelect');
-      rcSel.innerHTML = '<option value="">— Τρέχουσα / Ενεργή Ομάδα —</option>' + optsHtml;
-      if (selectedReceiptId && appState.bookings[selectedReceiptId]) rcSel.value = selectedReceiptId;
-
-      const q = (document.getElementById('bkSearch').value || '').toLowerCase().trim();
-      const filtered = all.filter(b => {
-        if (bookingFilterDate !== 'ALL' && b.date !== bookingFilterDate) return false;
-        if (q && !(b.teamName || '').toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const grid = document.getElementById('bookingsCardsGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-slate-400">Δεν υπάρχουν κρατήσεις για αυτή την επιλογή.</div>';
-        return;
-      }
-
-      grid.innerHTML = filtered.map(b => `
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 border border-slate-800">
-          <div class="space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-xs font-extrabold text-amber-400">${esc(b.date)} • ${esc(b.time || '—')}</div>
-                <h3 class="text-base font-black text-white">${esc(b.teamName)}</h3>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.checkedIn ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' : 'bg-amber-950 text-amber-300 border border-amber-500/40'}">
-                ${b.checkedIn ? 'CHECKED-IN' : 'ΑΝΑΜΟΝΗ'}
-              </span>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">👥 ${(b.players || []).length} παίκτες</span>
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-300 font-bold">💶 ${b.total || 0} €</span>
-              ${b.photobooth ? '<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 font-bold">📸 +1€</span>' : ''}
-              ${b.signature ? '<span class="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 font-bold">✍️ Υπογραφή</span>' : ''}
-            </div>
-
-            ${b.allergies ? `<div class="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2.5 py-1">🍋 Αλλεργίες: ${esc(b.allergies)}</div>` : ''}
-          </div>
-
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
-            <button type="button" onclick="openCheckInTab('${esc(b.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold cursor-pointer">
-              ✍️ Check-In
-            </button>
-            <button type="button" onclick="openReceiptTab('${esc(b.id)}')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-extrabold cursor-pointer">
-              🧾 Απόδειξη
-            </button>
-            <button type="button" onclick="deleteBooking('${esc(b.id)}')" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 text-xs font-bold cursor-pointer">
-              🗑
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openCheckInTab(id) {
-      loadBookingToForm(id);
-      switchTab('checkin');
-    }
-
-    function openReceiptTab(id) {
-      selectedReceiptId = id;
-      switchTab('receipt');
-    }
-
-    function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `kos1933_backup_${roomCode}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Εξαγωγή JSON ολοκληρώθηκε.');
-    }
-
-    function importJsonBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (parsed && parsed.bookings) {
-            appState = parsed;
-            renderEverything();
-            await pushStateToFirebase();
-            showToast('✓ Εισαγωγή & συγχρονισμός backup ολοκληρώθηκε!');
-          }
-        } catch (err) {
-          showToast('Μη έγκυρο αρχείο JSON.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // =========================================================================
-    // RECEIPT & CLEAN POPUP A4 PRINTING
-    // =========================================================================
-    function selectReceiptTeam(id) {
-      selectedReceiptId = id;
-      renderReceiptTab();
-    }
-
-    function getReceiptTeam() {
-      if (selectedReceiptId && appState.bookings[selectedReceiptId]) {
-        return appState.bookings[selectedReceiptId];
-      }
-      if (appState.activeTeamId && appState.bookings[appState.activeTeamId]) {
-        return appState.bookings[appState.activeTeamId];
-      }
-      return gatherFormObject();
-    }
-
-    function renderReceiptTab() {
-      const t = getReceiptTeam();
-      document.getElementById('rcLocker').textContent = t.locker ? `# ${t.locker}` : '# —';
-      document.getElementById('rcTeamName').textContent = t.teamName || '—';
-      document.getElementById('rcDateTime').textContent = `${t.date || '—'} • ${t.time || '—'}`;
-      document.getElementById('rcTotal').textContent = `${t.total || 0} €`;
-      document.getElementById('rcAllergies').textContent = t.allergies || 'Καμία';
-      document.getElementById('rcPb').textContent = t.photobooth ? '✓ ΝΑΙ (+1 €)' : 'ΟΧΙ (0 €)';
-      document.getElementById('rcSocial').textContent =
-        t.socialConsent === 'YES' ? '✓ ΝΑΙ (Επιτρέπεται)' :
-        (t.socialConsent === 'NO' ? '✕ ΟΧΙ (Ιδιωτική χρήση)' : 'Δεν επιλέχθηκε');
-
-      const tbody = document.getElementById('rcPlayersBody');
-      const list = t.players || [];
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="border border-slate-300 px-3 py-2 text-center text-slate-400">Δεν υπάρχουν παίκτες</td></tr>';
-      } else {
-        tbody.innerHTML = list.map((p, i) => `
-          <tr>
-            <td class="border border-slate-300 px-3 py-1.5 font-bold">${i + 1}</td>
-            <td class="border border-slate-300 px-3 py-1.5 font-semibold">${esc(p.name)}</td>
-            <td class="border border-slate-300 px-3 py-1.5">${esc(p.catLabel)}</td>
-            <td class="border border-slate-300 px-3 py-1.5 text-right font-bold">${p.fee} €</td>
-          </tr>
-        `).join('');
-      }
-
-      const img = document.getElementById('rcSigImg');
-      const empty = document.getElementById('rcSigEmpty');
-      if (t.signature) {
-        img.src = t.signature;
-        img.classList.remove('hidden');
-        empty.classList.add('hidden');
-      } else {
-        img.classList.add('hidden');
-        empty.classList.remove('hidden');
-      }
-    }
-
-    function openCleanPrintWindow() {
-      const t = getReceiptTeam();
-      const win = window.open('', '_blank', 'width=900,height=1100');
-      if (!win) {
-        showToast('Ο browser μπλόκαρε το παράθυρο εκτύπωσης. Επιτρέψτε τα pop-ups.');
-        return;
-      }
-
-      const rows = (t.players && t.players.length ? t.players : [{ name: '', catLabel: '', fee: '' }]).map((p, i) => `
-        <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${i + 1}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:600;">${esc(p.name)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${esc(p.catLabel)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-weight:700;">${p.fee !== '' ? p.fee + ' €' : ''}</td>
-        </tr>
-      `).join('');
-
-      const sigBlock = t.signature
-        ? `<img src="${t.signature}" style="max-height:75px;display:block;margin-top:6px;" />`
-        : `<div style="height:55px;border-bottom:1px solid #334155;margin-top:8px;"></div>`;
-
-      win.document.open();
-      win.document.write(`<!DOCTYPE html>
 <html lang="el">
 <head>
-  <meta charset="UTF-8" />
-  <title>Εκτύπωση 2 Σελίδων Α4 — ${esc(t.teamName || 'Κως 1933')}</title>
-  <style>
-    @page { size: A4 portrait; margin: 0; }
-    body { margin: 0; padding: 0; font-family: Arial, sans-serif; color: #0f172a; }
-    .page {
-      width: 210mm; height: 297mm; padding: 14mm 16mm; box-sizing: border-box;
-      display: flex; flex-direction: column; justify-content: space-between;
-      page-break-after: always; break-after: page;
-    }
-    .page:last-child { page-break-after: auto; break-after: auto; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Κως 1933: Xmas Escape — Sync & Check-In</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1c2742;
+    --border: rgba(255,255,255,0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --crimson: #e11d48;
+    --crimson-dark: #be123c;
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --sky: #38bdf8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 17, 32, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand span { font-size: 11px; color: var(--gold); font-weight: 600; display: block; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    color: var(--text);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+
+  main { max-width: 820px; margin: 0 auto; padding: 14px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--gold); margin: 0 0 12px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Allergy Alert Banner */
+  .allergy-banner {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    border: 2px solid #fca5a5;
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    display: none;
+    animation: pulseBorder 1.8s infinite;
+  }
+  .allergy-banner.show { display: block; }
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+
+  /* Timer */
+  .timer-box { text-align: center; padding: 10px 0; }
+  .timer-display {
+    font-size: 54px; font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 2px; color: #fff; margin: 6px 0;
+  }
+  .timer-display.warn { color: var(--gold); }
+  .timer-display.danger { color: var(--crimson); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+  button, .btn {
+    border: none; border-radius: 10px; padding: 10px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: var(--crimson); color: #fff; }
+  .btn-emerald { background: var(--emerald); color: #052e16; }
+  .btn-gold { background: var(--gold); color: #1e1b18; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-block { width: 100%; padding: 13px; font-size: 15px; }
+
+  /* Pipeline */
+  .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  @media (max-width: 600px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+  .stage-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 10px 8px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    flex-direction: column; text-align: center;
+  }
+  .stage-btn.active {
+    background: rgba(225, 29, 72, 0.2); border-color: var(--crimson); color: #fff;
+  }
+
+  /* Form Controls */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--crimson); border-color: transparent; }
+
+  .player-row {
+    display: grid; grid-template-columns: 28px 1fr 115px; gap: 8px; align-items: center;
+    margin-bottom: 8px;
+  }
+  .player-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.selected { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+
+  .toggle-box {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 11px 13px; border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+  }
+  .toggle-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--crimson); }
+
+  /* Signature Pad */
+  .sig-wrap {
+    background: #ffffff; border-radius: 12px; border: 2px dashed #94a3b8;
+    position: relative; overflow: hidden; touch-action: none;
+  }
+  canvas#sigCanvas { width: 100%; height: 150px; display: block; cursor: crosshair; }
+  .sig-hint {
+    position: absolute; bottom: 6px; left: 10px; font-size: 11px; color: #64748b; pointer-events: none;
+  }
+
+  /* Bookings List */
+  .booking-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .booking-card.checked-in { border-left: 4px solid var(--emerald); }
+  .booking-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .badge {
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    background: rgba(245, 158, 11, 0.2); color: var(--gold);
+  }
+  .badge.done { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+
+  /* Bottom Nav */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(19, 28, 49, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    background: transparent; color: var(--muted); flex-direction: column; gap: 3px;
+    padding: 6px 4px; font-size: 11px; border-radius: 8px;
+  }
+  .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.1); }
+  .nav-icon { font-size: 18px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 460px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+  }
+
+  /* Receipt */
+  .receipt-paper {
+    background: #fff; color: #0f172a; border-radius: 12px; padding: 18px;
+    font-size: 13px; line-height: 1.45;
+  }
+  .receipt-paper h2 { margin: 0 0 4px 0; font-size: 17px; color: #991b1b; }
+  .receipt-divider { border-top: 1px dashed #94a3b8; margin: 10px 0; }
+</style>
 </head>
 <body>
-  <div class="page">
-    <div>
-      <div style="border-bottom:2px solid #881337;padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:10px;font-weight:800;color:#881337;">ΑΝΤΙΓΡΑΦΟ ΔΙΟΡΓΑΝΩΣΗΣ • 1ο ΓΥΜΝΑΣΙΟ ΚΩ</div>
-          <h1 style="font-size:18px;margin:3px 0;">Το Χειρουργείο των Σεισμών: Κως 1933 — Xmas</h1>
-        </div>
-        <div style="border:2px solid #881337;padding:6px 14px;border-radius:8px;text-align:center;">
-          <div style="font-size:9px;font-weight:800;color:#881337;">ΑΡ. ΦΥΛΑΞΗΣ</div>
-          <div style="font-size:20px;font-weight:900;">#${esc(t.locker || '___')}</div>
-        </div>
+
+<header>
+  <div class="brand">
+    <h1>Κως 1933 — Xmas Escape</h1>
+    <span>1ο Γυμνάσιο Κω • Live Sync</span>
+  </div>
+  <div class="sync-pill" onclick="openSyncModal()">
+    <span class="dot" id="syncDot"></span>
+    <span id="syncText">Σύνδεση...</span>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: LIVE OPERATIONS -->
+  <section id="view-live" class="view active">
+    <div id="allergyBanner" class="allergy-banner">
+      <div style="font-weight:900;font-size:15px;">⚠️ ΠΡΟΣΟΧΗ ΝΟΣΟΚΟΜΑ — ΔΗΛΩΜΕΝΗ ΑΛΛΕΡΓΙΑ!</div>
+      <div id="allergyBannerText" style="font-size:13px;margin-top:4px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Χρονόμετρο Δωματίου (45:00)</span>
+        <span id="activeTeamBadge" style="font-size:12px;color:#fff;">Καμία ενεργή ομάδα</span>
       </div>
-      <p style="font-size:12px;margin:12px 0;">
-        <strong>Ομάδα:</strong> ${esc(t.teamName || '____________________')} &nbsp;|&nbsp;
-        <strong>Ημ/νία:</strong> ${esc(t.date || '___/12/2026')} &nbsp;|&nbsp;
-        <strong>Ώρα:</strong> ${esc(t.time || '___:___')}
-      </p>
-      <p style="font-size:12px;background:#fef3c7;padding:8px;border:1px solid #f59e0b;border-radius:6px;">
-        <strong>Δηλωμένες Αλλεργίες (Ελιξίριο):</strong> ${esc(t.allergies || 'Καμία')}
-      </p>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;">
-        <thead>
-          <tr style="background:#064e3b;color:#fff;">
-            <th style="border:1px solid #064e3b;padding:6px;width:36px;">#</th>
-            <th style="border:1px solid #064e3b;padding:6px;text-align:left;">Παίκτης</th>
-            <th style="border:1px solid #064e3b;padding:6px;text-align:left;">Κατηγορία</th>
-            <th style="border:1px solid #064e3b;padding:6px;text-align:right;width:80px;">Ποσό</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" style="border:1px solid #cbd5e1;padding:6px;font-weight:700;">
-              Photobooth (+1€): ${t.photobooth ? 'ΝΑΙ (+1€)' : 'ΟΧΙ'} | Social Media: ${t.socialConsent === 'YES' ? 'ΝΑΙ' : (t.socialConsent === 'NO' ? 'ΟΧΙ' : '—')}
-            </td>
-            <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:900;">Σύνολο: ${t.total || 0} €</td>
-          </tr>
-        </tfoot>
-      </table>
-      <div style="font-size:11px;line-height:1.45;margin-top:12px;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
-        <strong>Όροι Συμμετοχής:</strong> 1) Απαγορεύονται κινητά &amp; ηλεκτρονικές συσκευές. 2) Δεν αγγίζουμε ό,τι φέρει ταμπελάκι «ΜΗΝ ΑΓΓΙΖΕΤΕ» ή σχολικό εξοπλισμό. 3) Η ομάδα καλύπτει τυχόν ζημιές από κακή χρήση. 4) Το ελιξίριο (λεμόνι/ρόδι) είναι προαιρετικό. 5) Καταγράφηκε η επιλογή Social Media &amp; Photobooth.
-      </div>
-      <div style="margin-top:14px;">
-        <strong style="font-size:12px;">Υπογραφή Εκπροσώπου Ομάδας:</strong>
-        ${sigBlock}
+      <div class="timer-box">
+        <div id="timerDisplay" class="timer-display">45:00</div>
+        <div class="btn-row">
+          <button class="btn-emerald" onclick="startTimer()">▶ Έναρξη</button>
+          <button class="btn-gold" onclick="pauseTimer()">⏸ Παύση</button>
+          <button class="btn-secondary" onclick="addFiveMinutes()">+5 Λεπτά</button>
+          <button class="btn-secondary" onclick="resetTimer()">↺ 45:00</button>
+        </div>
       </div>
     </div>
-    <div style="border-top:1px solid #cbd5e1;padding-top:6px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;">
-      <span>Κως 1933 — Xmas Edition • 1ο Γυμνάσιο Κω</span>
-      <span>Σελίδα 1 από 2 (Αντίγραφο Διοργάνωσης)</span>
+
+    <div class="card">
+      <div class="card-title"><span>📍 Πορεία Ενεργής Ομάδας</span></div>
+      <div class="pipeline" id="pipelineGrid">
+        <button class="stage-btn active" data-stage="0" onclick="setStage(0)">1. Υποδοχή<br><small>Check-in</small></button>
+        <button class="stage-btn" data-stage="1" onclick="setStage(1)">2. Ελιξίριο<br><small>Νοσοκόμα</small></button>
+        <button class="stage-btn" data-stage="2" onclick="setStage(2)">3. Δωμάτιο 1<br><small>Κατακόμβη</small></button>
+        <button class="stage-btn" data-stage="3" onclick="setStage(3)">4. Δωμάτιο 2<br><small>Χειρουργείο</small></button>
+        <button class="stage-btn" data-stage="4" onclick="setStage(4)">5. Έξοδος<br><small>Photobooth</small></button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="text-align:center;margin-bottom:0;">
+        <div style="font-size:11px;color:var(--muted);">ΚΡΑΤΗΣΕΙΣ</div>
+        <div id="kpiBookings" style="font-size:22px;font-weight:900;color:var(--gold);">0</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;">
+        <div style="font-size:11px;color:var(--muted);">CHECK-INS</div>
+        <div id="kpiCheckins" style="font-size:22px;font-weight:900;color:var(--emerald);">0</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;">
+        <div style="font-size:11px;color:var(--muted);">ΕΣΟΔΑ (€)</div>
+        <div id="kpiRevenue" style="font-size:22px;font-weight:900;color:var(--sky);">0€</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CHECK-IN & SIGNATURE -->
+  <section id="view-checkin" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>📝 Νέο Check-In Ομάδας</span>
+        <button class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Όνομα Ομάδας / Υπευθύνου</label>
+          <input type="text" id="ciTeamName" placeholder="π.χ. Ομάδα Ντάνιελ" />
+        </div>
+        <div>
+          <label>Αριθμός Φύλαξης (Ντουλαπάκι / Σακούλα)</label>
+          <input type="text" id="ciLocker" placeholder="π.χ. #04" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label>Ημερομηνία & Ώρα</label>
+          <input type="text" id="ciDateTime" value="2026-12-12 17:00" />
+        </div>
+        <div>
+          <label>Τηλέφωνο Επικοινωνίας</label>
+          <input type="tel" id="ciPhone" placeholder="69XXXXXXXX" />
+        </div>
+      </div>
+
+      <label>Παίκτες (έως 6) & Τιμολόγηση (&lt;15: 3€ | 15+: 5€ | Εκπ/κός: 0€)</label>
+      <div id="playersContainer"></div>
+
+      <div style="margin-top:12px;">
+        <label>🧪 Αλλεργίες για το Ξινό Ελιξίριο (Λεμόνι / Ρόδι)</label>
+        <div class="chip-group" id="allergyChips">
+          <span class="chip selected" data-val="Καμία αλλεργία" onclick="toggleAllergyChip(this)">Καμία</span>
+          <span class="chip" data-val="Λεμόνι / Εσπεριδοειδή" onclick="toggleAllergyChip(this)">Λεμόνι</span>
+          <span class="chip" data-val="Ρόδι" onclick="toggleAllergyChip(this)">Ρόδι</span>
+          <span class="chip" data-val="Άλλη τροφική αλλεργία" onclick="toggleAllergyChip(this)">Άλλη</span>
+        </div>
+        <input type="text" id="ciAllergies" value="Καμία αλλεργία" placeholder="Γράψτε τυχόν αλλεργίες..." />
+      </div>
+
+      <div style="margin-top:12px;">
+        <label class="toggle-box">
+          <span>📸 <strong>Photobooth Αναμνηστική Φωτογραφία (+1€)</strong></span>
+          <input type="checkbox" id="ciPhotobooth" onchange="recalcTotal()" />
+        </label>
+        <label class="toggle-box">
+          <span>📱 Άδεια ανάρτησης φωτογραφιών στα Social Media</span>
+          <input type="checkbox" id="ciSocial" checked />
+        </label>
+      </div>
+
+      <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
+        <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
+        • Απαγορεύονται κινητά, φακοί, smartwatches &amp; ηλεκτρονικές συσκευές.<br>
+        • Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
+        • Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
+        • Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
+      </div>
+
+      <label>✍️ Ψηφιακή Υπογραφή Εκπροσώπου Ομάδας</label>
+      <div class="sig-wrap">
+        <canvas id="sigCanvas"></canvas>
+        <span class="sig-hint">Υπογράψτε εδώ με το δάχτυλο</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+        <button class="btn-secondary btn-sm" onclick="clearSignature()">Καθαρισμός Υπογραφής</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;">
+        <span style="font-weight:700;">Σύνολο Πληρωμής:</span>
+        <span id="ciTotalPrice" style="font-size:22px;font-weight:900;color:var(--emerald);">0€</span>
+      </div>
+
+      <button class="btn-primary btn-block" onclick="completeCheckIn()">✅ Ολοκλήρωση Check-In &amp; Έκδοση Απόδειξης</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: BOOKINGS MANAGER -->
+  <section id="view-bookings" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>📅 Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
+          <button class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
+          <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" onchange="handleFileImport(event)" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label>Φίλτρο Ημερομηνίας</label>
+          <select id="filterDate" onchange="renderBookings()">
+            <option value="ALL">Όλες οι ημερομηνίες</option>
+            <option value="2026-12-12" selected>Σάββατο 12/12/2026</option>
+            <option value="2026-12-13">Κυριακή 13/12/2026</option>
+            <option value="2026-12-19">Σάββατο 19/12/2026</option>
+            <option value="2026-12-20">Κυριακή 20/12/2026</option>
+          </select>
+        </div>
+        <div>
+          <label>Αναζήτηση Ονόματος / Τηλεφώνου</label>
+          <input type="text" id="searchBooking" placeholder="Αναζήτηση..." oninput="renderBookings()" />
+        </div>
+      </div>
+
+      <details style="margin-bottom:12px;background:var(--surface-2);padding:10px;border-radius:10px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--sky);">+ Προσθήκη Νέας Κράτησης Χειροκίνητα</summary>
+        <div style="margin-top:10px;" class="grid-2">
+          <div><label>Ημερομηνία</label><input type="date" id="newBkDate" value="2026-12-12" /></div>
+          <div><label>Ώρα</label><input type="time" id="newBkTime" value="17:00" /></div>
+          <div><label>Όνομα Ομάδας / Υπευθύνου</label><input type="text" id="newBkName" placeholder="Όνομα" /></div>
+          <div><label>Τηλέφωνο</label><input type="tel" id="newBkPhone" placeholder="69..." /></div>
+          <div><label>Παίκτες (&lt;15 - 3€)</label><input type="number" id="newBkU15" value="4" min="0" max="6" /></div>
+          <div><label>Παίκτες (15+ - 5€)</label><input type="number" id="newBkO15" value="0" min="0" max="6" /></div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Σημειώσεις / Ονόματα Παικτών</label>
+          <input type="text" id="newBkNotes" placeholder="Ονόματα παικτών..." />
+        </div>
+        <button class="btn-emerald btn-sm" style="margin-top:10px;width:100%;" onclick="addManualBooking()">Αποθήκευση Κράτησης</button>
+      </details>
+
+      <div id="bookingsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DIGITAL RECEIPT -->
+  <section id="view-receipt" class="view">
+    <div class="card">
+      <div class="card-title">
+        <span>🧾 Ψηφιακή Απόδειξη &amp; Όροι Παίκτη</span>
+        <button class="btn-secondary btn-sm" onclick="window.print()">🖨️ Εκτύπωση</button>
+      </div>
+      <div id="receiptContent" class="receipt-paper">
+        <p style="color:#64748b;text-align:center;">Δεν έχει ολοκληρωθεί ακόμα κάποιο Check-In. Επιλέξτε μια κράτηση ή συμπληρώστε τη φόρμα Check-In.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SYNC & DIAGNOSTICS MODAL -->
+<div id="syncModal" class="modal-backdrop" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;">☁️ Συγχρονισμός &amp; Διάγνωση Firebase</strong>
+      <button class="btn-secondary btn-sm" onclick="closeSyncModal()">✕</button>
+    </div>
+    <label>Firebase Realtime Database URL</label>
+    <input type="text" id="cfgDbUrl" value="https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app" style="margin-bottom:10px;" />
+    <label>Κωδικός Δωματίου (Room Code — ίδιος σε όλες τις συσκευές)</label>
+    <input type="text" id="cfgRoomCode" value="KOS1933-XMAS" style="margin-bottom:12px;" />
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn-emerald" style="flex:1;" onclick="saveSyncSettings()">Αποθήκευση &amp; Σύνδεση</button>
+      <button class="btn-gold" onclick="testFirebaseConnection()">Δοκιμή</button>
+    </div>
+    <div id="diagOutput" style="background:var(--surface-2);padding:10px;border-radius:8px;font-size:12px;color:var(--muted);word-break:break-word;">
+      Πατήστε «Δοκιμή» για έλεγχο σύνδεσης με το Firebase.
     </div>
   </div>
+</div>
 
-  <div class="page">
-    <div>
-      <div style="border-bottom:2px solid #065f46;padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:10px;font-weight:800;color:#065f46;">ΑΠΟΔΕΙΞΗ ΟΜΑΔΑΣ &amp; ΚΟΥΠΟΝΙ ΦΥΛΑΞΗΣ</div>
-          <h1 style="font-size:18px;margin:3px 0;">Το Χειρουργείο των Σεισμών: Κως 1933 — Xmas</h1>
-        </div>
-        <div style="border:2px solid #881337;padding:8px 16px;border-radius:8px;text-align:center;">
-          <div style="font-size:9px;font-weight:800;color:#881337;">ΑΡ. ΦΥΛΑΞΗΣ</div>
-          <div style="font-size:24px;font-weight:900;">#${esc(t.locker || '___')}</div>
-        </div>
-      </div>
-      <p style="font-size:13px;margin:14px 0;">
-        <strong>Ομάδα:</strong> ${esc(t.teamName || '—')} &nbsp;|&nbsp;
-        <strong>Ημ/νία &amp; Ώρα:</strong> ${esc(t.date || '—')} • ${esc(t.time || '—')}<br/>
-        <strong>Photobooth (+1€):</strong> ${t.photobooth ? 'ΝΑΙ (+1€)' : 'ΟΧΙ'} &nbsp;|&nbsp;
-        <strong>Social Media:</strong> ${t.socialConsent === 'YES' ? 'ΝΑΙ' : (t.socialConsent === 'NO' ? 'ΟΧΙ' : '—')} &nbsp;|&nbsp;
-        <strong>Πληρωμή:</strong> ${t.total || 0} €
-      </p>
-      <div style="font-size:12px;line-height:1.5;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;">
-        <strong>Αντίγραφο Όρων Συμμετοχής:</strong><br/>
-        1. Καμία ηλεκτρονική συσκευή εντός των δωματίων.<br/>
-        2. Δεν αγγίζουμε αντικείμενα με ταμπελάκι «ΜΗΝ ΑΓΓΙΖΕΤΕ» ή σχολικό εξοπλισμό.<br/>
-        3. Ευθύνη ζημιών από απροσεξία ή κακή χρήση.<br/>
-        4. Ελιξίριο καλωσορίσματος (λεμόνι &amp; ρόδι) — Δηλωμένες αλλεργίες: ${esc(t.allergies || 'Καμία')}.<br/>
-        5. Επιλογή Social Media &amp; Photobooth καταγράφηκε.
-      </div>
-    </div>
-    <div style="border-top:1px solid #cbd5e1;padding-top:6px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;">
-      <span>Επιδείξτε αυτό το φύλλο για την παραλαβή των πραγμάτων σας</span>
-      <span>Σελίδα 2 από 2 (Απόδειξη Ομάδας)</span>
-    </div>
-  </div>
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.focus(); window.print(); }, 300);
-    };
-  <\/script>
-</body>
-</html>`);
-      win.document.close();
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
+  <button class="nav-btn" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
+  <button class="nav-btn" onclick="switchTab('bookings', this)"><span class="nav-icon">📅</span>Κρατήσεις</button>
+  <button class="nav-btn" onclick="switchTab('receipt', this)"><span class="nav-icon">🧾</span>Απόδειξη</button>
+</nav>
+
+<script>
+const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
+const PRELOADED_BOOKINGS = [{"id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1735", "date": "2026-12-12", "time": "17:35", "teamName": "Ομάδα Παναγιώτης", "contactName": "Παναγιώτης Καραμαγκιολας", "phone": "6986657195", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"], "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1810", "date": "2026-12-12", "time": "18:10", "teamName": "Ομάδα Αγάπη", "contactName": "Αγάπη Κοντογιαννη", "phone": "6970025694", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"], "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1845", "date": "2026-12-12", "time": "18:45", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Σανούλη", "phone": "6938245024", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"], "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1920", "date": "2026-12-12", "time": "19:20", "teamName": "Ομάδα Χρυσώ", "contactName": "Χρυσώ Καλλούδη", "phone": "6999614444", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"], "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_1955", "date": "2026-12-12", "time": "19:55", "teamName": "Ομάδα Ευφροσύνη", "contactName": "Ευφροσύνη Κατσαμούντι", "phone": "6943894373", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"], "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Ανθή", "contactName": "Ανθή Χρυδίδη", "phone": "6988655428", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"], "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2105", "date": "2026-12-12", "time": "21:05", "teamName": "Ομάδα Ντίνος", "contactName": "Ντίνος Τσάππος", "phone": "6944334615", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"], "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2140", "date": "2026-12-12", "time": "21:40", "teamName": "Ομάδα Νίκος", "contactName": "Νίκος Μπραέσσας", "phone": "6932281758", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"], "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2215", "date": "2026-12-12", "time": "22:15", "teamName": "Ομάδα Τάνια", "contactName": "Τάνια Νικόλοβα", "phone": "6993520617", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"], "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ | SMS: Εστάλη", "status": "pending"}, {"id": "bk_20261212_2250", "date": "2026-12-12", "time": "22:50", "teamName": "Ομάδα Διαμαντής", "contactName": "Διαμαντής", "phone": "6936981599", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"], "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης | SMS: Εστάλη", "status": "pending"}];
+
+let appState = {
+  bookings: [],
+  checkins: [],
+  activeTeam: null,
+  stage: 0,
+  timer: {
+    remainingSec: 2700,
+    running: false,
+    lastTick: Date.now()
+  },
+  updatedAt: 0
+};
+
+let dbUrl = localStorage.getItem("kos1933_dbUrl") || DEFAULT_DB_URL;
+let roomCode = localStorage.getItem("kos1933_roomCode") || "KOS1933-XMAS";
+let currentEditingBookingId = null;
+let lastCompletedCheckin = null;
+let isSyncing = false;
+
+// Initialize Players Inputs (6 slots)
+function buildPlayerInputs() {
+  const container = document.getElementById("playersContainer");
+  container.innerHTML = "";
+  for (let i = 1; i <= 6; i++) {
+    const row = document.createElement("div");
+    row.className = "player-row";
+    row.innerHTML = `
+      <div class="player-num">${i}</div>
+      <input type="text" id="pName_${i}" placeholder="Ονοματεπώνυμο παίκτη ${i}" oninput="recalcTotal()" />
+      <select id="pType_${i}" onchange="recalcTotal()">
+        <option value="none">— Κενό —</option>
+        <option value="u15">&lt;15 (3€)</option>
+        <option value="o15">15+ (5€)</option>
+        <option value="teacher">Εκπ/κός (0€)</option>
+      </select>
+    `;
+    container.appendChild(row);
+  }
+}
+
+function mergeBookings(existingList, incomingList) {
+  const map = new Map();
+  (existingList || []).forEach(b => { if (b && b.id) map.set(b.id, b); });
+  (incomingList || []).forEach(b => {
+    if (!b || !b.id) return;
+    const prev = map.get(b.id);
+    if (prev && prev.status === "checked-in" && b.status !== "checked-in") {
+      // Keep checked-in status if already checked in
+      map.set(b.id, { ...b, status: "checked-in" });
+    } else {
+      map.set(b.id, b);
     }
+  });
+  return Array.from(map.values()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
 
-    function renderEverything() {
-      renderLiveTab();
-      renderBookings();
-      renderReceiptTab();
+function loadLocalState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v3"));
+    if (saved && typeof saved === "object") {
+      appState = { ...appState, ...saved };
     }
+  } catch (e) {}
+  // Always ensure preloaded 12/12 bookings exist if bookings list is empty
+  if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
+    appState.bookings = mergeBookings([], PRELOADED_BOOKINGS);
+    saveLocalState();
+  }
+}
 
-    // Boot Application
-    window.addEventListener('DOMContentLoaded', () => {
-      buildPlayerInputs();
-      initSigPad();
-      recalcForm();
-      startSyncLoop();
+function saveLocalState() {
+  localStorage.setItem("kos1933_state_v3", JSON.stringify(appState));
+}
+
+async function pushToCloud() {
+  appState.updatedAt = Date.now();
+  saveLocalState();
+  renderAll();
+  const cleanUrl = dbUrl.replace(/\/+$/, "");
+  if (!cleanUrl) return;
+  try {
+    const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(roomCode)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appState)
     });
-  </script>
+    if (res.ok) {
+      setSyncStatus("ok", `Cloud Synced • ${roomCode}`);
+    } else {
+      setSyncStatus("err", `HTTP ${res.status} • Local`);
+    }
+  } catch (err) {
+    setSyncStatus("err", "Offline • Local Save");
+  }
+}
+
+async function pullFromCloud() {
+  if (isSyncing) return;
+  const cleanUrl = dbUrl.replace(/\/+$/, "");
+  if (!cleanUrl) return;
+  isSyncing = true;
+  try {
+    const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(roomCode)}.json`);
+    if (!res.ok) {
+      setSyncStatus("err", `HTTP ${res.status} • Local`);
+      isSyncing = false;
+      return;
+    }
+    const remote = await res.json();
+    setSyncStatus("ok", `Cloud Synced • ${roomCode}`);
+    if (remote && typeof remote === "object") {
+      if ((remote.updatedAt || 0) > (appState.updatedAt || 0)) {
+        const mergedBk = mergeBookings(appState.bookings, remote.bookings || []);
+        appState = {
+          ...appState,
+          ...remote,
+          bookings: mergedBk,
+          checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins
+        };
+        saveLocalState();
+        renderAll();
+      } else if ((!remote.bookings || remote.bookings.length === 0) && appState.bookings.length > 0) {
+        // Push our preloaded bookings up to empty cloud room
+        await pushToCloud();
+      }
+    } else if (appState.bookings.length > 0) {
+      await pushToCloud();
+    }
+  } catch (e) {
+    setSyncStatus("err", "Offline • Local Save");
+  }
+  isSyncing = false;
+}
+
+function setSyncStatus(type, label) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncText");
+  dot.className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
+  txt.textContent = label;
+}
+
+// Navigation
+function switchTab(tab, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + tab).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  if (tab === "checkin") resizeSignatureCanvas();
+}
+
+// Timer
+function getEffectiveRemaining() {
+  let rem = appState.timer?.remainingSec ?? 2700;
+  if (appState.timer?.running && appState.timer?.lastTick) {
+    const elapsed = Math.floor((Date.now() - appState.timer.lastTick) / 1000);
+    rem = Math.max(0, rem - elapsed);
+  }
+  return rem;
+}
+
+function updateTimerUI() {
+  const rem = getEffectiveRemaining();
+  const mins = String(Math.floor(rem / 60)).padStart(2, "0");
+  const secs = String(rem % 60).padStart(2, "0");
+  const el = document.getElementById("timerDisplay");
+  el.textContent = `${mins}:${secs}`;
+  el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : "");
+}
+
+function startTimer() {
+  if (appState.timer.running) return;
+  appState.timer.remainingSec = getEffectiveRemaining();
+  appState.timer.running = true;
+  appState.timer.lastTick = Date.now();
+  pushToCloud();
+}
+
+function pauseTimer() {
+  if (!appState.timer.running) return;
+  appState.timer.remainingSec = getEffectiveRemaining();
+  appState.timer.running = false;
+  appState.timer.lastTick = Date.now();
+  pushToCloud();
+}
+
+function addFiveMinutes() {
+  appState.timer.remainingSec = getEffectiveRemaining() + 300;
+  appState.timer.lastTick = Date.now();
+  pushToCloud();
+}
+
+function resetTimer() {
+  appState.timer = { remainingSec: 2700, running: false, lastTick: Date.now() };
+  pushToCloud();
+}
+
+function setStage(idx) {
+  appState.stage = idx;
+  pushToCloud();
+}
+
+// Check-in Logic
+function toggleAllergyChip(el) {
+  document.querySelectorAll("#allergyChips .chip").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("ciAllergies").value = el.dataset.val;
+}
+
+function recalcTotal() {
+  let total = 0;
+  for (let i = 1; i <= 6; i++) {
+    const type = document.getElementById(`pType_${i}`).value;
+    if (type === "u15") total += 3;
+    else if (type === "o15") total += 5;
+  }
+  if (document.getElementById("ciPhotobooth").checked) total += 1;
+  document.getElementById("ciTotalPrice").textContent = total + "€";
+  return total;
+}
+
+function loadBookingIntoCheckin(id) {
+  const bk = appState.bookings.find(b => b.id === id);
+  if (!bk) return;
+  currentEditingBookingId = bk.id;
+  document.getElementById("ciTeamName").value = bk.teamName || bk.contactName || "";
+  document.getElementById("ciDateTime").value = `${bk.date} ${bk.time}`;
+  document.getElementById("ciPhone").value = bk.phone || "";
+  document.getElementById("ciPhotobooth").checked = !!bk.photobooth;
+
+  // Populate players
+  const names = Array.isArray(bk.playerNames) ? bk.playerNames : [];
+  let u15Left = Number(bk.u15Count || 0);
+  let o15Left = Number(bk.o15Count || 0);
+  let tLeft = Number(bk.teacherCount || 0);
+  const totalSlots = Math.min(6, Math.max(names.length, u15Left + o15Left + tLeft));
+
+  for (let i = 1; i <= 6; i++) {
+    const nameInput = document.getElementById(`pName_${i}`);
+    const typeSelect = document.getElementById(`pType_${i}`);
+    nameInput.value = names[i - 1] || "";
+    if (i <= totalSlots) {
+      if (u15Left > 0) { typeSelect.value = "u15"; u15Left--; }
+      else if (o15Left > 0) { typeSelect.value = "o15"; o15Left--; }
+      else if (tLeft > 0) { typeSelect.value = "teacher"; tLeft--; }
+      else { typeSelect.value = "u15"; }
+    } else {
+      typeSelect.value = "none";
+    }
+  }
+  recalcTotal();
+  const checkinNavBtn = document.querySelectorAll(".nav-btn")[1];
+  switchTab("checkin", checkinNavBtn);
+}
+
+function clearCheckinForm() {
+  currentEditingBookingId = null;
+  document.getElementById("ciTeamName").value = "";
+  document.getElementById("ciLocker").value = "";
+  document.getElementById("ciPhone").value = "";
+  document.getElementById("ciAllergies").value = "Καμία αλλεργία";
+  document.getElementById("ciPhotobooth").checked = false;
+  for (let i = 1; i <= 6; i++) {
+    document.getElementById(`pName_${i}`).value = "";
+    document.getElementById(`pType_${i}`).value = "none";
+  }
+  clearSignature();
+  recalcTotal();
+}
+
+function completeCheckIn() {
+  const teamName = document.getElementById("ciTeamName").value.trim() || "Ομάδα";
+  const locker = document.getElementById("ciLocker").value.trim() || "—";
+  const dateTime = document.getElementById("ciDateTime").value.trim();
+  const phone = document.getElementById("ciPhone").value.trim();
+  const allergies = document.getElementById("ciAllergies").value.trim() || "Καμία αλλεργία";
+  const photobooth = document.getElementById("ciPhotobooth").checked;
+  const social = document.getElementById("ciSocial").checked;
+  const players = [];
+
+  for (let i = 1; i <= 6; i++) {
+    const pName = document.getElementById(`pName_${i}`).value.trim();
+    const pType = document.getElementById(`pType_${i}`).value;
+    if (pType !== "none" || pName) {
+      const price = pType === "o15" ? 5 : pType === "teacher" ? 0 : 3;
+      const label = pType === "o15" ? "15+" : pType === "teacher" ? "Εκπ/κός" : "<15";
+      players.push({ name: pName || `Παίκτης ${i}`, type: label, price });
+    }
+  }
+
+  if (players.length === 0) {
+    alert("Προσθέστε τουλάχιστον 1 παίκτη πριν ολοκληρώσετε το Check-In.");
+    return;
+  }
+
+  const total = recalcTotal();
+  const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
+
+  const record = {
+    id: "ci_" + Date.now(),
+    bookingId: currentEditingBookingId,
+    teamName,
+    locker,
+    dateTime,
+    phone,
+    players,
+    allergies,
+    photobooth,
+    social,
+    total,
+    sigData,
+    createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
+  };
+
+  appState.checkins = [record, ...(appState.checkins || [])];
+  appState.activeTeam = record;
+  appState.stage = 1; // Move to Nurse Elixir Room
+
+  if (currentEditingBookingId) {
+    appState.bookings = appState.bookings.map(b =>
+      b.id === currentEditingBookingId ? { ...b, status: "checked-in" } : b
+    );
+  }
+
+  lastCompletedCheckin = record;
+  renderReceipt(record);
+  pushToCloud();
+  const receiptNavBtn = document.querySelectorAll(".nav-btn")[3];
+  switchTab("receipt", receiptNavBtn);
+}
+
+function renderReceipt(rec) {
+  if (!rec) return;
+  const rowsHtml = rec.players.map((p, idx) =>
+    `<tr><td>${idx + 1}. ${p.name}</td><td>${p.type}</td><td style="text-align:right;">${p.price}€</td></tr>`
+  ).join("");
+  document.getElementById("receiptContent").innerHTML = `
+    <h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>
+    <div style="font-size:12px;color:#475569;">1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη &amp; Όροι Συμμετοχής</div>
+    <div class="receipt-divider"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#fef2f2;padding:10px;border-radius:8px;border:1px solid #fecaca;">
+      <div>
+        <strong>Ομάδα:</strong> ${rec.teamName}<br>
+        <strong>Ώρα:</strong> ${rec.dateTime}
+      </div>
+      <div style="text-align:center;background:#991b1b;color:#fff;padding:6px 12px;border-radius:8px;">
+        <div style="font-size:10px;">ΑΡ. ΦΥΛΑΞΗΣ</div>
+        <div style="font-size:20px;font-weight:900;">${rec.locker}</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;">
+      <thead><tr style="border-bottom:1px solid #cbd5e1;text-align:left;"><th>Παίκτης</th><th>Κατηγορία</th><th style="text-align:right;">Ποσό</th></tr></thead>
+      <tbody>
+        ${rowsHtml}
+        ${rec.photobooth ? `<tr><td colspan="2">📸 Photobooth Αναμνηστική Φωτογραφία</td><td style="text-align:right;">1€</td></tr>` : ""}
+      </tbody>
+      <tfoot>
+        <tr style="border-top:2px solid #0f172a;font-weight:900;font-size:15px;">
+          <td colspan="2">ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td>
+          <td style="text-align:right;">${rec.total}€</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="receipt-divider"></div>
+    <div style="font-size:12px;">
+      <strong>Δηλωμένες Αλλεργίες:</strong> ${rec.allergies}<br>
+      <strong>Photobooth (+1€):</strong> ${rec.photobooth ? "ΝΑΙ (Πληρωμένο)" : "ΟΧΙ"}<br>
+      <strong>Άδεια Social Media:</strong> ${rec.social ? "ΝΑΙ" : "ΟΧΙ"}
+    </div>
+    <div class="receipt-divider"></div>
+    <div style="font-size:11px;color:#334155;">
+      <strong>Συμφωνηθέντες Όροι:</strong>
+      1) Καμία ηλεκτρονική συσκευή εντός των δωματίων.
+      2) Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση «ΜΗΝ ΑΓΓΙΖΕΤΕ».
+      3) Ευθύνη κάλυψης κόστους σε περίπτωση φθοράς από απροσεξία.
+      4) Υπεύθυνη δήλωση αλλεργιών πριν την κατανάλωση του ελιξιρίου (λεμόνι/ρόδι).
+    </div>
+    <div style="margin-top:10px;">
+      <div style="font-size:11px;color:#64748b;">Υπογραφή Εκπροσώπου:</div>
+      <img src="${rec.sigData}" style="max-height:70px;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;" />
+    </div>
+  `;
+}
+
+// Bookings Rendering & Import
+function renderBookings() {
+  const filterDate = document.getElementById("filterDate").value;
+  const query = document.getElementById("searchBooking").value.trim().toLowerCase();
+  const listEl = document.getElementById("bookingsList");
+
+  const filtered = (appState.bookings || []).filter(b => {
+    if (filterDate !== "ALL" && b.date !== filterDate) return false;
+    if (query) {
+      const hay = `${b.teamName} ${b.contactName} ${b.phone} ${b.notes}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("bookingsCountLabel").textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;">Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο. Πατήστε <strong>«↻ 12/12 (11)»</strong> για φόρτωση των κρατήσεων 12/12.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(b => {
+    const count = (Number(b.u15Count||0) + Number(b.o15Count||0) + Number(b.teacherCount||0)) || (b.playerNames?.length || 0);
+    const isDone = b.status === "checked-in";
+    return `
+      <div class="booking-card ${isDone ? "checked-in" : ""}">
+        <div class="booking-top">
+          <div>
+            <div style="font-weight:800;font-size:15px;">${b.time} — ${b.contactName || b.teamName}</div>
+            <div style="font-size:12px;color:var(--muted);">📅 ${b.date} • 👥 ${count} παίκτες • 📞 ${b.phone || "—"}</div>
+          </div>
+          <span class="badge ${isDone ? "done" : ""}">${isDone ? "✓ CHECKED IN" : "ΕΚΚΡΕΜΕΙ"}</span>
+        </div>
+        ${b.notes ? `<div style="font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.2);padding:6px 8px;border-radius:6px;">${b.notes}</div>` : ""}
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn-secondary btn-sm" onclick="deleteBooking('${b.id}')">🗑️ Διαγραφή</button>
+          <button class="btn-emerald btn-sm" onclick="loadBookingIntoCheckin('${b.id}')">✍️ Άνοιγμα σε Check-In</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addManualBooking() {
+  const date = document.getElementById("newBkDate").value;
+  const time = document.getElementById("newBkTime").value;
+  const name = document.getElementById("newBkName").value.trim() || "Νέα Ομάδα";
+  const phone = document.getElementById("newBkPhone").value.trim();
+  const u15 = Number(document.getElementById("newBkU15").value || 0);
+  const o15 = Number(document.getElementById("newBkO15").value || 0);
+  const notes = document.getElementById("newBkNotes").value.trim();
+
+  const newBk = {
+    id: "bk_" + Date.now(),
+    date, time,
+    teamName: "Ομάδα " + name.split(" ")[0],
+    contactName: name,
+    phone,
+    u15Count: u15,
+    o15Count: o15,
+    teacherCount: 0,
+    photobooth: false,
+    notes,
+    status: "pending"
+  };
+  appState.bookings = mergeBookings(appState.bookings, [newBk]);
+  document.getElementById("filterDate").value = date;
+  pushToCloud();
+}
+
+function deleteBooking(id) {
+  if (!confirm("Διαγραφή αυτής της κράτησης;")) return;
+  appState.bookings = appState.bookings.filter(b => b.id !== id);
+  pushToCloud();
+}
+
+function reloadPreloaded1212() {
+  appState.bookings = mergeBookings(appState.bookings, PRELOADED_BOOKINGS);
+  document.getElementById("filterDate").value = "2026-12-12";
+  pushToCloud();
+  alert("Φορτώθηκαν και συγχρονίστηκαν οι 11 κρατήσεις για 12/12/2026!");
+}
+
+function handleFileImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result;
+    let imported = [];
+    try {
+      if (file.name.endsWith(".json")) {
+        const parsed = JSON.parse(text);
+        imported = Array.isArray(parsed) ? parsed : (parsed.bookings || []);
+      } else {
+        // Parse CSV (supports both standard export CSV and Greek raw CSV)
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+          const clean = cols.map(c => c.replace(/^"|"$/g, "").trim());
+          if (clean.length < 2) continue;
+          if (headers[0] === "ΩΡΑ") {
+            const time = clean[0];
+            const contact = clean[1];
+            if (!time || !contact) continue;
+            imported.push({
+              id: "bk_csv_" + time.replace(":", "") + "_" + i,
+              date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
+              time,
+              teamName: "Ομάδα " + contact.split(" ")[0],
+              contactName: contact,
+              phone: (clean[2] || "").replace(/^30/, ""),
+              u15Count: Number(clean[3] || 4),
+              o15Count: 0,
+              teacherCount: 0,
+              photobooth: false,
+              notes: clean[4] ? "Παίκτες: " + clean[4] : "",
+              status: "pending"
+            });
+          } else {
+            imported.push({
+              id: "bk_imp_" + Date.now() + "_" + i,
+              date: clean[0] || "2026-12-12",
+              time: clean[1] || "17:00",
+              teamName: clean[2] || "Ομάδα",
+              contactName: clean[3] || clean[2] || "Ομάδα",
+              phone: clean[4] || "",
+              u15Count: Number(clean[5] || 0),
+              o15Count: Number(clean[6] || 0),
+              teacherCount: Number(clean[7] || 0),
+              photobooth: ["yes","ναι","true","1"].includes((clean[8]||"").toLowerCase()),
+              notes: clean[9] || "",
+              status: "pending"
+            });
+          }
+        }
+      }
+      if (imported.length > 0) {
+        appState.bookings = mergeBookings(appState.bookings, imported);
+        document.getElementById("filterDate").value = "ALL";
+        pushToCloud();
+        alert(`Εισήχθησαν επιτυχώς ${imported.length} κρατήσεις!`);
+      } else {
+        alert("Δεν βρέθηκαν έγκυρες κρατήσεις στο αρχείο.");
+      }
+    } catch (err) {
+      alert("Σφάλμα ανάγνωσης αρχείου: " + err.message);
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+function exportAllData() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kos1933_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+// Signature Pad
+let drawing = false;
+function setupSignaturePad() {
+  const canvas = document.getElementById("sigCanvas");
+  const ctx = canvas.getContext("2d");
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+  }
+  function start(e) {
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function end() { drawing = false; }
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", move, { passive: false });
+  canvas.addEventListener("touchend", end);
+}
+
+function resizeSignatureCanvas() {
+  const canvas = document.getElementById("sigCanvas");
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const w = canvas.offsetWidth || 320;
+  const h = 150;
+  if (canvas.width !== w * ratio) {
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    canvas.getContext("2d").scale(ratio, ratio);
+  }
+}
+
+function clearSignature() {
+  const canvas = document.getElementById("sigCanvas");
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// Sync Modal & Diagnostics
+function openSyncModal() {
+  document.getElementById("cfgDbUrl").value = dbUrl;
+  document.getElementById("cfgRoomCode").value = roomCode;
+  document.getElementById("syncModal").classList.add("show");
+}
+function closeSyncModal() {
+  document.getElementById("syncModal").classList.remove("show");
+}
+function saveSyncSettings() {
+  dbUrl = document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL;
+  roomCode = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
+  localStorage.setItem("kos1933_dbUrl", dbUrl);
+  localStorage.setItem("kos1933_roomCode", roomCode);
+  closeSyncModal();
+  pushToCloud();
+}
+async function testFirebaseConnection() {
+  const out = document.getElementById("diagOutput");
+  const cleanUrl = (document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL).replace(/\/+$/, "");
+  const code = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
+  out.textContent = "Έλεγχος σύνδεσης...";
+  try {
+    const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(code)}.json`);
+    if (res.ok) {
+      out.innerHTML = `<span style="color:#10b981;font-weight:800;">✅ Επιτυχής σύνδεση (HTTP ${res.status} OK)!</span> Το Firebase λειτουργεί κανονικά.`;
+    } else if (res.status === 401 || res.status === 403) {
+      out.innerHTML = `<span style="color:#f43f5e;font-weight:800;">❌ Σφάλμα Δικαιωμάτων (HTTP ${res.status}):</span> Ανοίξτε Firebase Console → Realtime Database → Rules και θέστε <code>".read": true, ".write": true</code>.`;
+    } else {
+      out.innerHTML = `<span style="color:#f59e0b;font-weight:800;">⚠️ Απάντηση HTTP ${res.status}</span>`;
+    }
+  } catch (err) {
+    out.innerHTML = `<span style="color:#f43f5e;font-weight:800;">❌ Αποτυχία Δικτύου:</span> ${err.message} (Βεβαιωθείτε ότι ανοίγετε τη σελίδα από HTTPS link και έχετε ίντερνετ).`;
+  }
+}
+
+// Master UI Render
+function renderAll() {
+  renderBookings();
+  updateTimerUI();
+
+  // Pipeline
+  document.querySelectorAll(".stage-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.stage) === Number(appState.stage || 0));
+  });
+
+  // Active Team & Allergy Banner
+  const active = appState.activeTeam;
+  const banner = document.getElementById("allergyBanner");
+  if (active) {
+    document.getElementById("activeTeamBadge").textContent = `${active.teamName} (Φύλαξη: ${active.locker})`;
+    const hasAllergy = active.allergies && !active.allergies.toLowerCase().includes("καμία");
+    if (hasAllergy) {
+      banner.classList.add("show");
+      document.getElementById("allergyBannerText").textContent = `Ομάδα "${active.teamName}": ${active.allergies}`;
+    } else {
+      banner.classList.remove("show");
+    }
+  } else {
+    document.getElementById("activeTeamBadge").textContent = "Καμία ενεργή ομάδα";
+    banner.classList.remove("show");
+  }
+
+  // KPIs
+  document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
+  const cis = appState.checkins || [];
+  document.getElementById("kpiCheckins").textContent = cis.length;
+  const rev = cis.reduce((acc, c) => acc + Number(c.total || 0), 0);
+  document.getElementById("kpiRevenue").textContent = rev + "€";
+}
+
+// Boot
+buildPlayerInputs();
+setupSignaturePad();
+loadLocalState();
+renderAll();
+pullFromCloud();
+setInterval(updateTimerUI, 1000);
+setInterval(pullFromCloud, 3000);
+</script>
 </body>
 </html>
