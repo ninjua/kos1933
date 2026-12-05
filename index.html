@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Live Control, PIN Login &amp; Check-In</title>
+<title>Κως 1933: Xmas Escape — Live Control, PIN Login & Check-In</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -308,18 +308,18 @@
     </div>
     <div id="pinErrorMsg" style="color:#fda4af;font-size:12px;min-height:18px;font-weight:700;"></div>
     <div class="keypad">
-      <button class="key-btn" onclick="pressPinDigit('1')">1</button>
-      <button class="key-btn" onclick="pressPinDigit('2')">2</button>
-      <button class="key-btn" onclick="pressPinDigit('3')">3</button>
-      <button class="key-btn" onclick="pressPinDigit('4')">4</button>
-      <button class="key-btn" onclick="pressPinDigit('5')">5</button>
-      <button class="key-btn" onclick="pressPinDigit('6')">6</button>
-      <button class="key-btn" onclick="pressPinDigit('7')">7</button>
-      <button class="key-btn" onclick="pressPinDigit('8')">8</button>
-      <button class="key-btn" onclick="pressPinDigit('9')">9</button>
-      <button class="key-btn" style="font-size:14px;color:var(--muted);" onclick="clearPinInput()">Καθαρ.</button>
-      <button class="key-btn" onclick="pressPinDigit('0')">0</button>
-      <button class="key-btn" style="font-size:16px;color:var(--gold);" onclick="backspacePin()">⌫</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('9')">9</button>
+      <button type="button" class="key-btn" style="font-size:14px;color:var(--muted);" onclick="clearPinInput()">Καθαρ.</button>
+      <button type="button" class="key-btn" onclick="pressPinDigit('0')">0</button>
+      <button type="button" class="key-btn" style="font-size:16px;color:var(--gold);" onclick="backspacePin()">⌫</button>
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--muted);">
       Προεπιλεγμένα PIN: <strong>1933</strong> (Admin), <strong>1111</strong> (Υποδοχή), <strong>2222</strong> (Νοσοκόμα), <strong>3333</strong> (Game Master)
@@ -334,7 +334,7 @@
       <div style="font-size:13px;color:var(--gold);font-weight:800;">ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ — ΚΩΣ 1933</div>
       <div id="rdTeamTitle" style="font-size:18px;font-weight:800;color:#fff;">Ενεργή Ομάδα</div>
     </div>
-    <button class="btn-secondary btn-sm" onclick="closeRoomDisplay()">✕ Έξοδος Οθόνης Δωματίου</button>
+    <button type="button" class="btn-secondary btn-sm" onclick="closeRoomDisplay()">✕ Έξοδος Οθόνης Δωματίου</button>
   </div>
   <div id="rdTimerBig" class="rd-timer">45:00</div>
   <div id="rdHintBox" class="rd-hint-box" style="display:none;"></div>
@@ -370,24 +370,24 @@
         <span>⏱️ Χρονόμετρο Δωματίου (Room Timer)</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <span id="activeTeamBadge" style="font-size:12px;color:#fff;">Καμία ενεργή ομάδα</span>
-          <button class="btn-sky btn-xs" onclick="openRoomDisplay()" title="Προβολή πλήρους οθόνης για tablet/οθόνη δωματίου">📺 Οθόνη Δωματίου</button>
+          <button type="button" class="btn-sky btn-xs" onclick="openRoomDisplay()" title="Προβολή πλήρους οθόνης για tablet/οθόνη δωματίου">📺 Οθόνη Δωματίου</button>
         </div>
       </div>
       <div class="timer-box">
         <div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(45)">45:00</button>
-          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(35)">35:00</button>
-          <button class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(30)">30:00</button>
-          <button class="btn-secondary btn-xs" onclick="addSeconds(-60)">-1 Λεπτό</button>
-          <button class="btn-secondary btn-xs" onclick="addSeconds(60)">+1 Λεπτό</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(45)">45:00</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(35)">35:00</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(30)">30:00</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="addSeconds(-60)">-1 Λεπτό</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="addSeconds(60)">+1 Λεπτό</button>
         </div>
         <div id="timerDisplay" class="timer-display">45:00</div>
         <div id="timerStatusLine" style="font-size:11px;color:var(--muted);margin-bottom:10px;">Σε αναμονή</div>
         <div class="btn-row">
-          <button class="btn-emerald" onclick="startTimer()">▶ Έναρξη</button>
-          <button class="btn-gold" onclick="pauseTimer()">⏸ Παύση</button>
-          <button class="btn-secondary" onclick="addSeconds(300)">+5 Λεπτά</button>
-          <button class="btn-secondary" onclick="resetTimer()">↺ Reset</button>
+          <button type="button" class="btn-emerald" onclick="startTimer()">▶ Έναρξη</button>
+          <button type="button" class="btn-gold" onclick="pauseTimer()">⏸ Παύση</button>
+          <button type="button" class="btn-secondary" onclick="addSeconds(300)">+5 Λεπτά</button>
+          <button type="button" class="btn-secondary" onclick="resetTimer()">↺ Reset</button>
         </div>
       </div>
     </div>
@@ -395,25 +395,25 @@
     <div class="card">
       <div class="card-title"><span>📍 Πορεία Ενεργής Ομάδας</span></div>
       <div class="pipeline" id="pipelineGrid">
-        <button class="stage-btn active" data-stage="0" onclick="setStage(0)">1. Υποδοχή<br><small>Check-in</small></button>
-        <button class="stage-btn" data-stage="1" onclick="setStage(1)">2. Ελιξίριο<br><small>Νοσοκόμα</small></button>
-        <button class="stage-btn" data-stage="2" onclick="setStage(2)">3. Δωμάτιο 1<br><small>Κατακόμβη</small></button>
-        <button class="stage-btn" data-stage="3" onclick="setStage(3)">4. Δωμάτιο 2<br><small>Χειρουργείο</small></button>
-        <button class="stage-btn" data-stage="4" onclick="setStage(4)">5. Έξοδος<br><small>Photobooth</small></button>
+        <button type="button" class="stage-btn active" data-stage="0" onclick="setStage(0)">1. Υποδοχή<br><small>Check-in</small></button>
+        <button type="button" class="stage-btn" data-stage="1" onclick="setStage(1)">2. Ελιξίριο<br><small>Νοσοκόμα</small></button>
+        <button type="button" class="stage-btn" data-stage="2" onclick="setStage(2)">3. Δωμάτιο 1<br><small>Κατακόμβη</small></button>
+        <button type="button" class="stage-btn" data-stage="3" onclick="setStage(3)">4. Δωμάτιο 2<br><small>Χειρουργείο</small></button>
+        <button type="button" class="stage-btn" data-stage="4" onclick="setStage(4)">5. Έξοδος<br><small>Photobooth</small></button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>💬 Αποστολή Βοήθειας (Hint Sender) &amp; Ειδοποιήσεις</span>
+        <span>💬 Αποστολή Βοήθειας (Hint Sender) & Ειδοποιήσεις</span>
         <div style="display:flex;gap:6px;">
-          <button class="btn-secondary btn-xs" onclick="toggleHintSound()" id="hintSoundBtn">🔔 Ήχος: ON</button>
-          <button class="btn-secondary btn-xs" onclick="clearLiveHint()">Καθαρισμός</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="toggleHintSound()" id="hintSoundBtn">🔔 Ήχος: ON</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="clearLiveHint()">Καθαρισμός</button>
         </div>
       </div>
       <div style="margin-bottom:8px;">
         <select id="hintTargetSelect" style="padding:8px 10px;font-size:12px;">
-          <option value="ΟΛΟΙ ΟΙ ΣΤΑΘΜΟΙ">🎯 Προς: Όλους τους Σταθμούς &amp; Οθόνες</option>
+          <option value="ΟΛΟΙ ΟΙ ΣΤΑΘΜΟΙ">🎯 Προς: Όλους τους Σταθμούς & Οθόνες</option>
           <option value="ΔΩΜΑΤΙΟ 1 (ΚΑΤΑΚΟΜΒΗ)">🎯 Προς: Δωμάτιο 1 (Κατακόμβη)</option>
           <option value="ΔΩΜΑΤΙΟ 2 (ΧΕΙΡΟΥΡΓΕΙΟ)">🎯 Προς: Δωμάτιο 2 (Χειρουργείο)</option>
           <option value="ΝΟΣΟΚΟΜΑ / ΕΛΙΞΙΡΙΟ">🎯 Προς: Νοσοκόμα / Ελιξίριο</option>
@@ -428,7 +428,7 @@
       </div>
       <div style="display:flex;gap:8px;">
         <input type="text" id="liveHintInput" placeholder="Γράψτε hint ή οδηγία για τις οθόνες/τα κινητά..." onkeydown="if(event.key==='Enter') sendCustomHint()" />
-        <button class="btn-sky" onclick="sendCustomHint()">Αποστολή</button>
+        <button type="button" class="btn-sky" onclick="sendCustomHint()">Αποστολή</button>
       </div>
       <div id="activeHintBanner" class="hint-banner" style="display:none;"></div>
       <div id="hintHistoryBox" style="margin-top:10px;"></div>
@@ -458,8 +458,8 @@
   <section id="view-checkin" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📝 Check-In Ομάδας &amp; Ψηφιακή Υπογραφή</span>
-        <button class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
+        <span>📝 Check-In Ομάδας & Ψηφιακή Υπογραφή</span>
+        <button type="button" class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
       </div>
 
       <div class="grid-2" style="margin-bottom:10px;">
@@ -475,7 +475,7 @@
 
       <div class="grid-2" style="margin-bottom:12px;">
         <div>
-          <label>Ημερομηνία &amp; Ώρα</label>
+          <label>Ημερομηνία & Ώρα</label>
           <input type="text" id="ciDateTime" value="2026-12-12 17:00" />
         </div>
         <div>
@@ -485,10 +485,10 @@
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-        <label style="margin:0;">Παίκτες (έως 6) &amp; Κατηγορία</label>
+        <label style="margin:0;">Παίκτες (έως 6) & Κατηγορία</label>
         <div style="display:flex;gap:5px;">
-          <button class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('u15')">Όλοι &lt;15 (3€)</button>
-          <button class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('o15')">Όλοι 15+ (5€)</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('u15')">Όλοι <15 (3€)</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="bulkSetPlayerCategory('o15')">Όλοι 15+ (5€)</button>
         </div>
       </div>
       <div id="playersContainer"></div>
@@ -516,11 +516,11 @@
       </div>
 
       <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
-        <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής &amp; Ασφάλειας:</strong>
-        • Απαγορεύονται κινητά, φακοί, smartwatches &amp; ηλεκτρονικές συσκευές.<br>
-        • Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
-        • Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
-        • Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
+        <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
+        - Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
+        - Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
+        - Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
+        - Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
       </div>
 
       <label>✍️ Ψηφιακή Υπογραφή Εκπροσώπου Ομάδας</label>
@@ -529,7 +529,7 @@
         <span class="sig-hint">Υπογράψτε εδώ με το δάχτυλο</span>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:6px;">
-        <button class="btn-secondary btn-sm" onclick="clearSignature()">Καθαρισμός Υπογραφής</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="clearSignature()">Καθαρισμός Υπογραφής</button>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;">
@@ -537,7 +537,7 @@
         <span id="ciTotalPrice" style="font-size:22px;font-weight:900;color:var(--emerald);">0€</span>
       </div>
 
-      <button class="btn-primary btn-block" onclick="completeCheckIn()">✅ Ολοκλήρωση Check-In &amp; Έκδοση Απόδειξης</button>
+      <button type="button" class="btn-primary btn-block" onclick="completeCheckIn()">✅ Ολοκλήρωση Check-In & Έκδοση Απόδειξης</button>
     </div>
   </section>
 
@@ -547,10 +547,10 @@
       <div class="card-title">
         <span>📅 Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
-          <button class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
-          <button class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
-          <button class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
+          <button type="button" class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
+          <button type="button" class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
           <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" onchange="handleFileImport(event)" />
         </div>
       </div>
@@ -586,7 +586,7 @@
           <div><label>Ώρα</label><input type="time" id="newBkTime" value="17:00" /></div>
           <div><label>Όνομα Ομάδας / Υπευθύνου</label><input type="text" id="newBkName" placeholder="Όνομα υπευθύνου" /></div>
           <div><label>Τηλέφωνο</label><input type="tel" id="newBkPhone" placeholder="69..." /></div>
-          <div><label>Παίκτες (&lt;15 - 3€)</label><input type="number" id="newBkU15" value="4" min="0" max="6" /></div>
+          <div><label>Παίκτες (<15 - 3€)</label><input type="number" id="newBkU15" value="4" min="0" max="6" /></div>
           <div><label>Παίκτες (15+ - 5€)</label><input type="number" id="newBkO15" value="0" min="0" max="6" /></div>
         </div>
         <div style="margin-top:8px;">
@@ -597,7 +597,7 @@
           <label>Σημειώσεις</label>
           <input type="text" id="newBkNotes" placeholder="Σχόλια κράτησης..." />
         </div>
-        <button class="btn-emerald btn-sm" style="margin-top:10px;width:100%;" onclick="addManualBooking()">Αποθήκευση Νέας Κράτησης</button>
+        <button type="button" class="btn-emerald btn-sm" style="margin-top:10px;width:100%;" onclick="addManualBooking()">Αποθήκευση Νέας Κράτησης</button>
       </details>
 
       <div id="bookingsList"></div>
@@ -608,8 +608,8 @@
   <section id="view-receipt" class="view">
     <div class="card">
       <div class="card-title">
-        <span>🧾 Ψηφιακή Απόδειξη &amp; Όροι Παίκτη</span>
-        <button class="btn-secondary btn-sm" onclick="window.print()">🖨️ Εκτύπωση</button>
+        <span>🧾 Ψηφιακή Απόδειξη & Όροι Παίκτη</span>
+        <button type="button" class="btn-secondary btn-sm" onclick="window.print()">🖨️ Εκτύπωση</button>
       </div>
       <div id="receiptContent" class="receipt-paper">
         <p style="color:#64748b;text-align:center;">Δεν έχει ολοκληρωθεί ακόμα κάποιο Check-In. Επιλέξτε μια κράτηση ή συμπληρώστε τη φόρμα Check-In.</p>
@@ -619,7 +619,7 @@
     <div class="card">
       <div class="card-title">
         <span>🗂️ Ιστορικό Ολοκληρωμένων Check-Ins (<span id="historyCountLabel">0</span>)</span>
-        <button class="btn-secondary btn-xs" onclick="exportCheckinsCSV()">📥 CSV Εσόδων</button>
+        <button type="button" class="btn-secondary btn-xs" onclick="exportCheckinsCSV()">📥 CSV Εσόδων</button>
       </div>
       <div id="checkinsHistoryList"></div>
     </div>
@@ -630,7 +630,7 @@
     <div class="card">
       <div class="card-title">
         <span>🔄 Γρήγορο Reset Δωματίων (Μεταξύ Ομάδων)</span>
-        <button class="btn-gold btn-xs" onclick="resetChecklistItems()">↺ Επαναφορά Όλων</button>
+        <button type="button" class="btn-gold btn-xs" onclick="resetChecklistItems()">↺ Επαναφορά Όλων</button>
       </div>
       <div id="resetChecklistContainer"></div>
     </div>
@@ -638,7 +638,7 @@
     <div class="card">
       <div class="card-title"><span>📋 Σημειώσεις Βάρδιας / Εξοπλισμού (Synced)</span></div>
       <textarea id="shiftNotesArea" rows="3" placeholder="Γράψτε εδώ παρατηρήσεις για μπαταρίες, λουκέτα, ελιξίριο ή επόμενη βάρδια..."></textarea>
-      <button class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="saveShiftNotes()">💾 Αποθήκευση &amp; Συγχρονισμός Σημειώσεων</button>
+      <button type="button" class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="saveShiftNotes()">💾 Αποθήκευση & Συγχρονισμός Σημειώσεων</button>
     </div>
   </section>
 </main>
@@ -648,7 +648,7 @@
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <strong style="font-size:16px;color:var(--violet);">⇄ Ανταλλαγή / Μεταφορά Ώρας Κρατήσεων</strong>
-      <button class="btn-secondary btn-sm" onclick="closeSwapModal()">✕</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeSwapModal()">✕</button>
     </div>
     <p style="font-size:12px;color:var(--muted);margin-top:0;">
       Επιλέξτε την 1η κράτηση και είτε ανταλλάξτε την ώρα της με μια 2η κράτηση είτε μετακινήστε την σε νέα ελεύθερη ώρα.
@@ -660,7 +660,7 @@
     <div style="margin-bottom:10px;">
       <label>Ενέργεια</label>
       <select id="swapMode" onchange="toggleSwapModeUI()">
-        <option value="swap">⇄ Ανταλλαγή ώρας &amp; ημερομηνίας με 2η κράτηση</option>
+        <option value="swap">⇄ Ανταλλαγή ώρας & ημερομηνίας με 2η κράτηση</option>
         <option value="move">🕒 Μεταφορά 1ης κράτησης σε νέα ελεύθερη ώρα</option>
       </select>
     </div>
@@ -679,8 +679,8 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeSwapModal()">Ακύρωση</button>
-      <button class="btn-violet" style="flex:2;" onclick="executeBookingSwap()">✅ Εκτέλεση Αλλαγής Ώρας</button>
+      <button type="button" class="btn-secondary" style="flex:1;" onclick="closeSwapModal()">Ακύρωση</button>
+      <button type="button" class="btn-violet" style="flex:2;" onclick="executeBookingSwap()">✅ Εκτέλεση Αλλαγής Ώρας</button>
     </div>
   </div>
 </div>
@@ -690,7 +690,7 @@
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <strong style="font-size:16px;color:var(--gold);">✏️ Επεξεργασία Κράτησης</strong>
-      <button class="btn-secondary btn-sm" onclick="closeEditBookingModal()">✕</button>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeEditBookingModal()">✕</button>
     </div>
     <input type="hidden" id="editBkId" />
     <div class="grid-2" style="margin-bottom:10px;">
@@ -729,7 +729,7 @@
     </div>
     <div class="grid-3" style="margin-bottom:10px;">
       <div>
-        <label>&lt;15 ετών (3€)</label>
+        <label><15 ετών (3€)</label>
         <input type="number" id="editBkU15" min="0" max="6" />
       </div>
       <div>
@@ -756,8 +756,8 @@
       <textarea id="editBkNotes" rows="2"></textarea>
     </div>
     <div style="display:flex;gap:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeEditBookingModal()">Ακύρωση</button>
-      <button class="btn-emerald" style="flex:2;" onclick="saveEditedBooking()">💾 Αποθήκευση Αλλαγών</button>
+      <button type="button" class="btn-secondary" style="flex:1;" onclick="closeEditBookingModal()">Ακύρωση</button>
+      <button type="button" class="btn-emerald" style="flex:2;" onclick="saveEditedBooking()">💾 Αποθήκευση Αλλαγών</button>
     </div>
   </div>
 </div>
@@ -766,18 +766,18 @@
 <div id="staffModal" class="modal-backdrop" onclick="if(event.target===this) closeStaffModal()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:16px;color:var(--violet);">👤 Χρήστες &amp; Κωδικοί PIN Προσωπικού</strong>
-      <button class="btn-secondary btn-sm" onclick="closeStaffModal()">✕</button>
+      <strong style="font-size:16px;color:var(--violet);">👤 Χρήστες & Κωδικοί PIN Προσωπικού</strong>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeStaffModal()">✕</button>
     </div>
     <div style="background:var(--surface-2);padding:10px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-size:11px;color:var(--muted);">Συνδεδεμένος Χρήστης:</div>
         <strong id="modalCurrentStaffName" style="font-size:14px;">Admin</strong>
       </div>
-      <button class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Κλείδωμα / Αλλαγή PIN</button>
+      <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Κλείδωμα / Αλλαγή PIN</button>
     </div>
 
-    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">Λίστα Χρηστών &amp; PIN (Synced)</div>
+    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">Λίστα Χρηστών & PIN (Synced)</div>
     <div id="staffUsersList" style="margin-bottom:12px;"></div>
 
     <div style="background:var(--surface-2);padding:10px;border-radius:10px;">
@@ -787,7 +787,7 @@
         <input type="text" id="newStaffRole" placeholder="Ρόλος (π.χ. Δωμ. 1)" />
         <input type="text" id="newStaffPin" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="4-ψήφιο PIN" />
       </div>
-      <button class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="addStaffUser()">Προσθήκη Χρήστη</button>
+      <button type="button" class="btn-emerald btn-sm" style="margin-top:8px;width:100%;" onclick="addStaffUser()">Προσθήκη Χρήστη</button>
     </div>
   </div>
 </div>
@@ -796,16 +796,16 @@
 <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this) closeSyncModal()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:16px;">☁️ Συγχρονισμός &amp; Διάγνωση Firebase</strong>
-      <button class="btn-secondary btn-sm" onclick="closeSyncModal()">✕</button>
+      <strong style="font-size:16px;">☁️ Συγχρονισμός & Διάγνωση Firebase</strong>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeSyncModal()">✕</button>
     </div>
     <label>Firebase Realtime Database URL</label>
     <input type="text" id="cfgDbUrl" value="https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app" style="margin-bottom:10px;" />
     <label>Κωδικός Δωματίου (Room Code — ίδιος σε όλες τις συσκευές)</label>
     <input type="text" id="cfgRoomCode" value="KOS1933-XMAS" style="margin-bottom:12px;" />
     <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button class="btn-emerald" style="flex:1;" onclick="saveSyncSettings()">Αποθήκευση &amp; Σύνδεση</button>
-      <button class="btn-gold" onclick="testFirebaseConnection()">Δοκιμή</button>
+      <button type="button" class="btn-emerald" style="flex:1;" onclick="saveSyncSettings()">Αποθήκευση & Σύνδεση</button>
+      <button type="button" class="btn-gold" onclick="testFirebaseConnection()">Δοκιμή</button>
     </div>
     <div id="diagOutput" style="background:var(--surface-2);padding:10px;border-radius:8px;font-size:12px;color:var(--muted);word-break:break-word;">
       Πατήστε «Δοκιμή» για έλεγχο σύνδεσης με το Firebase.
@@ -814,11 +814,11 @@
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
-  <button class="nav-btn" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
-  <button class="nav-btn" onclick="switchTab('bookings', this)"><span class="nav-icon">📅</span>Κρατήσεις</button>
-  <button class="nav-btn" onclick="switchTab('receipt', this)"><span class="nav-icon">🧾</span>Απόδειξη</button>
-  <button class="nav-btn" onclick="switchTab('reset', this)"><span class="nav-icon">🔄</span>Reset</button>
+  <button type="button" class="nav-btn active" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
+  <button type="button" class="nav-btn" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
+  <button type="button" class="nav-btn" onclick="switchTab('bookings', this)"><span class="nav-icon">📅</span>Κρατήσεις</button>
+  <button type="button" class="nav-btn" onclick="switchTab('receipt', this)"><span class="nav-icon">🧾</span>Απόδειξη</button>
+  <button type="button" class="nav-btn" onclick="switchTab('reset', this)"><span class="nav-icon">🔄</span>Reset</button>
 </nav>
 
 <script>
@@ -1086,16 +1086,32 @@ let currentEditingBookingId = null;
 let statusFilter = "ALL";
 let isSyncing = false;
 let pinBuffer = "";
+let pinVerifyTimer = null;
+let loggedStaffMemory = null;
 let hintSoundEnabled = true;
 let lastSeenHintText = "";
 
 // ================= PIN LOGIN SYSTEM =================
 function getLoggedStaff() {
   try {
-    return JSON.parse(sessionStorage.getItem("kos1933_logged_staff"));
-  } catch (e) {
-    return null;
-  }
+    const raw = sessionStorage.getItem("kos1933_logged_staff");
+    if (raw) {
+      loggedStaffMemory = JSON.parse(raw);
+      return loggedStaffMemory;
+    }
+  } catch (e) {}
+  return loggedStaffMemory;
+}
+
+function setLoggedStaff(staffObj) {
+  loggedStaffMemory = staffObj || null;
+  try {
+    if (staffObj) {
+      sessionStorage.setItem("kos1933_logged_staff", JSON.stringify(staffObj));
+    } else {
+      sessionStorage.removeItem("kos1933_logged_staff");
+    }
+  } catch (e) {}
 }
 
 function updatePinDotsUI() {
@@ -1104,49 +1120,61 @@ function updatePinDotsUI() {
 }
 
 function pressPinDigit(digit) {
-  if (pinBuffer.length >= 4) return;
-  pinBuffer += digit;
+  const cleanDigit = String(digit || "").replace(/\D/g, "").slice(0, 1);
+  if (!cleanDigit || pinBuffer.length >= 4) return;
+  pinBuffer += cleanDigit;
   document.getElementById("pinErrorMsg").textContent = "";
   updatePinDotsUI();
   if (pinBuffer.length === 4) {
-    setTimeout(verifyPinCode, 120);
+    if (pinVerifyTimer) clearTimeout(pinVerifyTimer);
+    pinVerifyTimer = setTimeout(verifyPinCode, 80);
   }
 }
 
 function backspacePin() {
+  if (pinVerifyTimer) {
+    clearTimeout(pinVerifyTimer);
+    pinVerifyTimer = null;
+  }
   pinBuffer = pinBuffer.slice(0, -1);
+  document.getElementById("pinErrorMsg").textContent = "";
   updatePinDotsUI();
 }
 
 function clearPinInput() {
+  if (pinVerifyTimer) {
+    clearTimeout(pinVerifyTimer);
+    pinVerifyTimer = null;
+  }
   pinBuffer = "";
   document.getElementById("pinErrorMsg").textContent = "";
   updatePinDotsUI();
 }
 
 function verifyPinCode() {
+  pinVerifyTimer = null;
+  const entered = String(pinBuffer || "").trim();
+  if (entered.length !== 4) return;
   const users = (Array.isArray(appState.staffUsers) && appState.staffUsers.length)
     ? appState.staffUsers
     : DEFAULT_STAFF_USERS;
-  const matched = users.find(u => String(u.pin) === String(pinBuffer));
+  const matched = users.find(u => String(u.pin).trim() === entered);
+  pinBuffer = "";
+  updatePinDotsUI();
   if (matched) {
-    sessionStorage.setItem("kos1933_logged_staff", JSON.stringify(matched));
-    pinBuffer = "";
-    updatePinDotsUI();
+    setLoggedStaff(matched);
+    document.getElementById("pinErrorMsg").textContent = "";
     document.getElementById("pinLoginOverlay").classList.add("hidden");
     updateStaffUI();
   } else {
     document.getElementById("pinErrorMsg").textContent = "❌ Λάθος κωδικός PIN. Δοκιμάστε ξανά.";
-    pinBuffer = "";
-    updatePinDotsUI();
   }
 }
 
 function logoutStaff() {
-  sessionStorage.removeItem("kos1933_logged_staff");
+  setLoggedStaff(null);
   closeStaffModal();
-  pinBuffer = "";
-  updatePinDotsUI();
+  clearPinInput();
   document.getElementById("pinLoginOverlay").classList.remove("hidden");
 }
 
@@ -1181,7 +1209,7 @@ function renderStaffUsersList() {
       "<div><strong>" + u.name + "</strong> <span style='font-size:11px;color:var(--muted);'>(" + (u.role || "") + ")</span></div>" +
       "<div style='display:flex;align-items:center;gap:6px;'>" +
         "<span class='badge'>PIN: " + u.pin + "</span>" +
-        (u.id !== "u_admin" ? "<button class='btn-danger-outline btn-xs' onclick='deleteStaffUser(\"" + u.id + "\")'>✕</button>" : "") +
+        (u.id !== "u_admin" ? "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteStaffUser(\"" + u.id + "\")'>✕</button>" : "") +
       "</div>" +
     "</div>"
   ).join("");
@@ -1215,8 +1243,19 @@ function deleteStaffUser(id) {
 window.addEventListener("keydown", function(e) {
   const overlay = document.getElementById("pinLoginOverlay");
   if (overlay && !overlay.classList.contains("hidden")) {
-    if (/^[0-9]$/.test(e.key)) pressPinDigit(e.key);
-    else if (e.key === "Backspace") backspacePin();
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      pressPinDigit(e.key);
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      backspacePin();
+    } else if (e.key === "Escape" || e.key === "Delete") {
+      e.preventDefault();
+      clearPinInput();
+    } else if (e.key === "Enter" && pinBuffer.length === 4) {
+      e.preventDefault();
+      verifyPinCode();
+    }
   }
 });
 
@@ -1256,7 +1295,7 @@ function buildPlayerInputs() {
       '<input type="text" id="pName_' + i + '" placeholder="Ονοματεπώνυμο παίκτη ' + i + '" oninput="recalcTotal()" />' +
       '<select id="pType_' + i + '" onchange="recalcTotal()">' +
         '<option value="none">— Κενό —</option>' +
-        '<option value="u15">&lt;15 (3€)</option>' +
+        '<option value="u15"><15 (3€)</option>' +
         '<option value="o15">15+ (5€)</option>' +
         '<option value="teacher">Εκπ/κός (0€)</option>' +
       '</select>';
@@ -1302,7 +1341,9 @@ function loadLocalState() {
 }
 
 function saveLocalState() {
-  localStorage.setItem("kos1933_state_v6", JSON.stringify(appState));
+  try {
+    localStorage.setItem("kos1933_state_v6", JSON.stringify(appState));
+  } catch (e) {}
 }
 
 async function pushToCloud() {
@@ -1384,7 +1425,7 @@ function getEffectiveRemaining() {
 function updateTimerUI() {
   const rem = getEffectiveRemaining();
   const mins = String(Math.floor(rem / 60)).padStart(2, "0");
-  const secs = String(rem % 60)).padStart(2, "0");
+  const secs = String(rem % 60).padStart(2, "0");
   const timeStr = mins + ":" + secs;
 
   const el = document.getElementById("timerDisplay");
@@ -1734,7 +1775,7 @@ function renderReceipt(rec) {
   const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth Αναμνηστική Φωτογραφία</td><td style='text-align:right;'>1€</td></tr>" : "";
   document.getElementById("receiptContent").innerHTML =
     "<h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>" +
-    "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη &amp; Όροι Συμμετοχής</div>" +
+    "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη & Όροι Συμμετοχής</div>" +
     "<div class='receipt-divider'></div>" +
     "<div style='display:flex;justify-content:space-between;align-items:center;background:#fef2f2;padding:10px;border-radius:8px;border:1px solid #fecaca;'>" +
       "<div><strong>Ομάδα:</strong> " + rec.teamName + "<br><strong>Ώρα:</strong> " + rec.dateTime + "<br><small>Υπεύθυνος Υποδοχής: " + (rec.checkedInBy || "Staff") + "</small></div>" +
@@ -1782,7 +1823,7 @@ function renderCheckinsHistory() {
         "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span style='color:var(--gold);'>(Φύλαξη: " + c.locker + ")</span></div>" +
         "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + c.total + "€ • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
       "</div>" +
-      "<button class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Προβολή</button>" +
+      "<button type='button' class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Προβολή</button>" +
     "</div>"
   ).join("");
 }
@@ -1878,10 +1919,10 @@ function renderBookings() {
       notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
-        "<button class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
-        "<button class='btn-gold btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
-        "<button class='btn-danger-outline btn-xs' onclick='deleteBooking(\"" + b.id + "\")'>🗑️</button>" +
-        "<button class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ Check-In</button>" +
+        "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
+        "<button type='button' class='btn-gold btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
+        "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteBooking(\"" + b.id + "\")'>🗑️</button>" +
+        "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ Check-In</button>" +
       "</div>" +
     "</div>";
   }).join("");
