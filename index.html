@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Live Control, PIN Login & Check-In</title>
+<title>Κως 1933: Xmas Escape — Live Control, PIN Login, SMS & Check-In</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -36,18 +36,19 @@
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
   .brand span { font-size: 11px; color: var(--gold); font-weight: 600; display: block; }
-  .header-actions { display: flex; align-items: center; gap: 6px; }
-  .sync-pill, .user-pill {
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sync-pill, .user-pill, .sms-pill {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
     color: var(--text); white-space: nowrap;
   }
   .user-pill { border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+  .sms-pill { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
   .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
@@ -281,7 +282,7 @@
   .modal-backdrop.show { display: flex; }
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    max-width: 520px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    max-width: 540px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
 
   .receipt-paper {
@@ -346,6 +347,10 @@
     <span>1ο Γυμνάσιο Κω • Multi-Device Live Sync</span>
   </div>
   <div class="header-actions">
+    <div class="sms-pill" onclick="openSmsModal()" title="Αποστολή SMS μέσω smsbox.gr & Ρυθμίσεις">
+      <span>✉️</span>
+      <span id="smsStatusBadge">smsbox SMS</span>
+    </div>
     <div class="user-pill" onclick="openStaffModal()" title="Αλλαγή Χρήστη / Διαχείριση PIN">
       <span>👤</span>
       <span id="currentStaffBadge">Admin</span>
@@ -541,12 +546,13 @@
     </div>
   </section>
 
-  <!-- TAB 3: BOOKINGS MANAGER + SWAP HOURS + FULL EDITING -->
+  <!-- TAB 3: BOOKINGS MANAGER + SWAP HOURS + FULL EDITING + SMSBOX -->
   <section id="view-bookings" class="view">
     <div class="card">
       <div class="card-title">
         <span>📅 Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-sky btn-sm" onclick="openSmsModal()">✉️ SMS (smsbox)</button>
           <button type="button" class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
           <button type="button" class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
           <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
@@ -642,6 +648,89 @@
     </div>
   </section>
 </main>
+
+<!-- SMSBOX SENDER & CONFIG MODAL -->
+<div id="smsModal" class="modal-backdrop" onclick="if(event.target===this) closeSmsModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--sky);">✉️ Αποστολή SMS μέσω smsbox.gr</strong>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeSmsModal()">✕</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>Γρήγορη Συμπλήρωση από Κράτηση (Προαιρετικό)</label>
+      <select id="smsBookingPicker" onchange="applyBookingToSmsForm()">
+        <option value="">— Χειροκίνητος αριθμός / Ελεύθερο SMS —</option>
+      </select>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label>Παραλήπτης (69xxxxxxxx ή 3069xxxxxxxx)</label>
+        <input type="tel" id="smsToInput" placeholder="6944684837" oninput="updateSmsMeta()" />
+      </div>
+      <div>
+        <label>Αποστολέας / Sender ID (έως 11 λατινικοί χαρ.)</label>
+        <input type="text" id="smsFromInput" maxlength="11" placeholder="KOS1933" oninput="saveSmsConfigFromInputs()" />
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <label>Πρότυπα Μηνυμάτων Escape Room</label>
+      <div class="chip-group" style="margin-bottom:6px;">
+        <span class="chip" onclick="applySmsTemplate('confirm')">✅ Επιβεβαίωση</span>
+        <span class="chip" onclick="applySmsTemplate('reminder')">⏰ Υπενθύμιση</span>
+        <span class="chip" onclick="applySmsTemplate('swap')">⇄ Αλλαγή Ώρας</span>
+        <span class="chip" onclick="applySmsTemplate('ready')">🚪 Έτοιμο Δωμάτιο</span>
+      </div>
+      <label>Κείμενο SMS</label>
+      <textarea id="smsTextInput" rows="3" placeholder="Γράψτε το μήνυμα SMS..." oninput="updateSmsMeta()"></textarea>
+      <div id="smsCharInfo" style="font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;">
+        <span id="smsCharCount">0 χαρακτήρες (0 SMS)</span>
+        <span id="smsNormalizedPhone">Αριθμός: —</span>
+      </div>
+    </div>
+
+    <details style="margin-bottom:12px;background:var(--surface-2);padding:10px;border-radius:10px;border:1px solid var(--border);">
+      <summary style="cursor:pointer;font-weight:800;font-size:12px;color:var(--gold);">⚙️ Στοιχεία Λογαριασμού smsbox.gr & Proxy</summary>
+      <div style="margin-top:8px;" class="grid-2">
+        <div>
+          <label>smsbox Username</label>
+          <input type="text" id="smsUsernameInput" placeholder="username" oninput="saveSmsConfigFromInputs()" />
+        </div>
+        <div>
+          <label>smsbox Password</label>
+          <input type="password" id="smsPasswordInput" placeholder="password" oninput="saveSmsConfigFromInputs()" />
+        </div>
+      </div>
+      <div style="margin-top:8px;" class="grid-2">
+        <div>
+          <label>API Base URL</label>
+          <input type="text" id="smsEndpointInput" value="http://www.smsbox.gr/httpapi/sendsms.php" oninput="saveSmsConfigFromInputs()" />
+        </div>
+        <div>
+          <label>Optional CORS Proxy Prefix (αν χρειάζεται)</label>
+          <input type="text" id="smsProxyInput" placeholder="π.χ. https://corsproxy.io/?" oninput="saveSmsConfigFromInputs()" />
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+        Αποθηκεύονται τοπικά στη συσκευή (`localStorage`). Αν ο browser μπλοκάρει άμεσο HTTP/CORS αίτημα, πατώντας Αποστολή θα ανοίξει/αντιγράψει το URL της κλήσης `sendsms.php`.
+      </div>
+    </details>
+
+    <div id="smsSendResult" style="background:var(--surface-2);padding:10px;border-radius:8px;font-size:12px;color:var(--muted);margin-bottom:12px;word-break:break-word;">
+      Έτοιμο για αποστολή.
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" class="btn-secondary" style="flex:1;" onclick="closeSmsModal()">Κλείσιμο</button>
+      <button type="button" class="btn-sky" style="flex:2;" onclick="sendSmsViaSmsbox()">📤 Αποστολή SMS (smsbox)</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">Πρόσφατο Ιστορικό SMS</div>
+    <div id="smsHistoryList"></div>
+  </div>
+</div>
 
 <!-- SWAP HOURS MODAL -->
 <div id="swapModal" class="modal-backdrop" onclick="if(event.target===this) closeSwapModal()">
@@ -823,6 +912,7 @@
 
 <script>
 const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
+const DEFAULT_SMS_ENDPOINT = "http://www.smsbox.gr/httpapi/sendsms.php";
 const PRELOADED_BOOKINGS = [
   {
     "id": "bk_20261212_1700",
@@ -835,13 +925,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Ντάνιελ",
-      "Ανκέλο",
-      "Σόνια",
-      "Αλίσια",
-      "Γκέρτα"
-    ],
+    "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"],
     "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα | SMS: Εστάλη",
     "status": "pending"
   },
@@ -856,13 +940,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Παναγιώτης Καραμαγκιολας",
-      "Μιχαήλ Χατζηστρατης",
-      "Βασίλης Αρχοντάκης",
-      "Γιώργης Γαρεφαλακης",
-      "Ιπποκράτης Ριτσιαρδης"
-    ],
+    "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"],
     "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης | SMS: Εστάλη",
     "status": "pending"
   },
@@ -877,11 +955,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Μιχαελα κουλιανου",
-      "μαριλενα μάρκου",
-      "Αγάπη Κοντογιαννη"
-    ],
+    "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"],
     "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη | SMS: Εστάλη",
     "status": "pending"
   },
@@ -896,11 +970,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Ιλάιντα Παπουτσαλάκη",
-      "Χατιτζέ Παπουτσαλάκη",
-      "Μαρία Σανούλη"
-    ],
+    "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"],
     "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη | SMS: Εστάλη",
     "status": "pending"
   },
@@ -915,12 +985,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Χρυσώ",
-      "Μαργαρίτα",
-      "Χριστιάνα",
-      "Αλεξάνδρα"
-    ],
+    "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"],
     "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα | SMS: Εστάλη",
     "status": "pending"
   },
@@ -935,12 +1000,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Ευφροσύνη",
-      "Νίκος",
-      "Κλεϊντι",
-      "Αρντά"
-    ],
+    "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"],
     "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά | SMS: Εστάλη",
     "status": "pending"
   },
@@ -955,11 +1015,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Ανθή",
-      "Αγγελική",
-      "Νεφέλη"
-    ],
+    "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"],
     "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη | SMS: Εστάλη",
     "status": "pending"
   },
@@ -974,12 +1030,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Καραγκιοζης Μιχαηλ",
-      "Κωνσταντίνος Τσαππος",
-      "Μακρή Στεφάνια",
-      "Λυσγαρη Ευαγγελία"
-    ],
+    "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"],
     "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία | SMS: Εστάλη",
     "status": "pending"
   },
@@ -994,13 +1045,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "ΝΙΚΟΣ",
-      "ΜΑΡΙΟΣ",
-      "ΧΑΡΗΣ",
-      "ΛΟΥΚΑΣ",
-      "ΓΙΩΡΓΟΣ"
-    ],
+    "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"],
     "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ | SMS: Εστάλη",
     "status": "pending"
   },
@@ -1015,12 +1060,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "ΤΑΝΙΑ",
-      "ΚΕΊΣΙ",
-      "ΔΙΟΝΥΣΙΑ",
-      "ΙΩΑΝΝΑ"
-    ],
+    "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"],
     "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ | SMS: Εστάλη",
     "status": "pending"
   },
@@ -1035,12 +1075,7 @@ const PRELOADED_BOOKINGS = [
     "o15Count": 0,
     "teacherCount": 0,
     "photobooth": false,
-    "playerNames": [
-      "Κλεα",
-      "Σακης",
-      "Διαμαντης",
-      "Ερμης"
-    ],
+    "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"],
     "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης | SMS: Εστάλη",
     "status": "pending"
   }
@@ -1065,6 +1100,7 @@ let appState = {
   bookings: [],
   checkins: [],
   staffUsers: DEFAULT_STAFF_USERS,
+  smsLogs: [],
   activeTeam: null,
   stage: 0,
   liveHint: "",
@@ -1080,6 +1116,14 @@ let appState = {
   updatedAt: 0
 };
 
+let smsConfig = {
+  username: "",
+  password: "",
+  from: "KOS1933",
+  endpoint: DEFAULT_SMS_ENDPOINT,
+  proxy: ""
+};
+
 let dbUrl = localStorage.getItem("kos1933_dbUrl") || DEFAULT_DB_URL;
 let roomCode = localStorage.getItem("kos1933_roomCode") || "KOS1933-XMAS";
 let currentEditingBookingId = null;
@@ -1090,6 +1134,246 @@ let pinVerifyTimer = null;
 let loggedStaffMemory = null;
 let hintSoundEnabled = true;
 let lastSeenHintText = "";
+
+// ================= SMSBOX INTEGRATION =================
+function loadSmsConfig() {
+  try {
+    const raw = localStorage.getItem("kos1933_smsbox_cfg");
+    if (raw) {
+      smsConfig = Object.assign({}, smsConfig, JSON.parse(raw));
+    }
+  } catch (e) {}
+  const uEl = document.getElementById("smsUsernameInput");
+  const pEl = document.getElementById("smsPasswordInput");
+  const fEl = document.getElementById("smsFromInput");
+  const eEl = document.getElementById("smsEndpointInput");
+  const prEl = document.getElementById("smsProxyInput");
+  if (uEl) uEl.value = smsConfig.username || "";
+  if (pEl) pEl.value = smsConfig.password || "";
+  if (fEl) fEl.value = smsConfig.from || "KOS1933";
+  if (eEl) eEl.value = smsConfig.endpoint || DEFAULT_SMS_ENDPOINT;
+  if (prEl) prEl.value = smsConfig.proxy || "";
+  updateSmsBadgeUI();
+}
+
+function saveSmsConfigFromInputs() {
+  smsConfig = {
+    username: (document.getElementById("smsUsernameInput").value || "").trim(),
+    password: (document.getElementById("smsPasswordInput").value || ""),
+    from: (document.getElementById("smsFromInput").value || "KOS1933").replace(/[^a-zA-Z0-9]/g, "").slice(0, 11) || "KOS1933",
+    endpoint: (document.getElementById("smsEndpointInput").value || DEFAULT_SMS_ENDPOINT).trim(),
+    proxy: (document.getElementById("smsProxyInput").value || "").trim()
+  };
+  try {
+    localStorage.setItem("kos1933_smsbox_cfg", JSON.stringify(smsConfig));
+  } catch (e) {}
+  updateSmsBadgeUI();
+}
+
+function updateSmsBadgeUI() {
+  const badge = document.getElementById("smsStatusBadge");
+  if (!badge) return;
+  const configured = !!(smsConfig.username && smsConfig.password);
+  badge.textContent = configured ? "smsbox Ready" : "smsbox SMS";
+}
+
+function normalizePhoneForSmsbox(rawPhone) {
+  let digits = String(rawPhone || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.length === 10 && digits.startsWith("69")) {
+    return "30" + digits;
+  }
+  return digits;
+}
+
+function openSmsModal(prefillPhone, prefillText, bookingId) {
+  saveSmsConfigFromInputs();
+  const picker = document.getElementById("smsBookingPicker");
+  const bks = (appState.bookings || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  picker.innerHTML = "<option value=''>— Χειροκίνητος αριθμός / Ελεύθερο SMS —</option>" +
+    bks.map(b =>
+      "<option value='" + b.id + "'>" + b.date + " " + b.time + " — " + (b.contactName || b.teamName) + " (" + (b.phone || "χωρίς τηλ.") + ")</option>"
+    ).join("");
+
+  if (bookingId && bks.some(b => b.id === bookingId)) {
+    picker.value = bookingId;
+  } else {
+    picker.value = "";
+  }
+
+  if (typeof prefillPhone === "string") {
+    document.getElementById("smsToInput").value = prefillPhone;
+  }
+  if (typeof prefillText === "string") {
+    document.getElementById("smsTextInput").value = prefillText;
+  }
+
+  document.getElementById("smsSendResult").textContent = "Έτοιμο για αποστολή.";
+  updateSmsMeta();
+  renderSmsHistory();
+  document.getElementById("smsModal").classList.add("show");
+}
+
+function closeSmsModal() {
+  document.getElementById("smsModal").classList.remove("show");
+}
+
+function openSmsForBooking(bookingId) {
+  const bk = (appState.bookings || []).find(b => b.id === bookingId);
+  if (!bk) return openSmsModal("", "", "");
+  const name = bk.contactName || bk.teamName || "ομάδα σας";
+  const msg = "Κως 1933 Xmas Escape: Επιβεβαίωση κράτησης για " + name + " στις " + bk.date + " " + bk.time + " στο 1ο Γυμνάσιο Κω.";
+  openSmsModal(bk.phone || "", msg, bk.id);
+}
+
+function applyBookingToSmsForm() {
+  const id = document.getElementById("smsBookingPicker").value;
+  if (!id) return;
+  const bk = (appState.bookings || []).find(b => b.id === id);
+  if (!bk) return;
+  document.getElementById("smsToInput").value = bk.phone || "";
+  const name = bk.contactName || bk.teamName || "ομάδα σας";
+  document.getElementById("smsTextInput").value =
+    "Κως 1933 Xmas Escape: Κράτηση για " + name + " στις " + bk.date + " " + bk.time + " (1ο Γυμνάσιο Κω).";
+  updateSmsMeta();
+}
+
+function applySmsTemplate(kind) {
+  const pickerId = document.getElementById("smsBookingPicker").value;
+  const bk = (appState.bookings || []).find(b => b.id === pickerId);
+  const name = bk ? (bk.contactName || bk.teamName) : "ομάδα";
+  const dt = bk ? (bk.date + " " + bk.time) : "σήμερα";
+
+  const templates = {
+    confirm: "Κως 1933 Xmas Escape: Η κράτηση για " + name + " (" + dt + ") επιβεβαιώθηκε! 1ο Γυμνάσιο Κω.",
+    reminder: "Κως 1933 Xmas Escape: Υπενθύμιση για " + name + " (" + dt + "). Παρακαλούμε προσέλθετε 10' νωρίτερα.",
+    swap: "Κως 1933 Xmas Escape: Η ώρα κράτησης για " + name + " ενημερώθηκε σε " + dt + ".",
+    ready: "Κως 1933 Xmas Escape: Η ομάδα " + name + " μπορεί να περάσει στην Υποδοχή / Ελιξίριο."
+  };
+  document.getElementById("smsTextInput").value = templates[kind] || templates.confirm;
+  updateSmsMeta();
+}
+
+function updateSmsMeta() {
+  const rawTo = document.getElementById("smsToInput").value;
+  const norm = normalizePhoneForSmsbox(rawTo);
+  const txt = document.getElementById("smsTextInput").value || "";
+  const len = txt.length;
+  const smsParts = len === 0 ? 0 : Math.ceil(len / 160);
+  document.getElementById("smsCharCount").textContent = len + " χαρακτήρες (" + smsParts + " SMS)";
+  document.getElementById("smsNormalizedPhone").textContent = "Αποστολή σε: " + (norm || "—");
+}
+
+function buildSmsboxUrl(toNormalized, text) {
+  const base = (smsConfig.endpoint || DEFAULT_SMS_ENDPOINT).trim();
+  const params = new URLSearchParams({
+    username: smsConfig.username || "",
+    password: smsConfig.password || "",
+    from: smsConfig.from || "KOS1933",
+    to: toNormalized,
+    text: text
+  });
+  const sep = base.includes("?") ? "&" : "?";
+  const rawUrl = base + sep + params.toString();
+  if (smsConfig.proxy) {
+    return smsConfig.proxy + encodeURIComponent(rawUrl);
+  }
+  return rawUrl;
+}
+
+async function sendSmsViaSmsbox() {
+  saveSmsConfigFromInputs();
+  const toNorm = normalizePhoneForSmsbox(document.getElementById("smsToInput").value);
+  const text = (document.getElementById("smsTextInput").value || "").trim();
+  const resBox = document.getElementById("smsSendResult");
+
+  if (!smsConfig.username || !smsConfig.password) {
+    resBox.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Συμπληρώστε πρώτα το Username & Password του smsbox.gr</span> στην ενότητα «Στοιχεία Λογαριασμού smsbox.gr».";
+    return;
+  }
+  if (!toNorm || toNorm.length < 8) {
+    resBox.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Εισάγετε έγκυρο αριθμό κινητού</span> (π.χ. 6944684837 ή 306944684837).";
+    return;
+  }
+  if (!text) {
+    resBox.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Γράψτε κείμενο μηνύματος SMS.</span>";
+    return;
+  }
+
+  const targetUrl = buildSmsboxUrl(toNorm, text);
+  const staff = getLoggedStaff();
+  const senderLabel = staff ? staff.name : "Staff";
+  const nowStr = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
+  const selectedBookingId = document.getElementById("smsBookingPicker").value || "";
+
+  resBox.innerHTML = "⏳ Αποστολή SMS προς <strong>" + toNorm + "</strong> μέσω smsbox.gr...";
+
+  let statusText = "Απεστάλη (Gateway OK)";
+  let gatewayReply = "";
+  let sentOk = false;
+
+  try {
+    const resp = await fetch(targetUrl, { method: "GET" });
+    gatewayReply = (await resp.text()).trim();
+    if (resp.ok && gatewayReply) {
+      sentOk = true;
+      statusText = "Επιτυχία (" + gatewayReply.slice(0, 60) + ")";
+      resBox.innerHTML = "<span style='color:#10b981;font-weight:800;'>✅ Απεστάλη το SMS!</span> Απάντηση gateway: <code>" + gatewayReply + "</code>";
+    } else {
+      statusText = "HTTP " + resp.status + " — " + (gatewayReply || "Άγνωστη απάντηση");
+      resBox.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Απάντηση SMSBOX (HTTP " + resp.status + "):</span> <code>" + (gatewayReply || "—") + "</code>";
+    }
+  } catch (err) {
+    // Fallback when browser blocks HTTP/CORS directly: open gateway URL or let user open/copy
+    statusText = "Browser Block / Fallback URL";
+    resBox.innerHTML =
+      "<div style='color:#f59e0b;font-weight:800;margin-bottom:6px;'>⚠️ Ο browser μπλόκαρε το απευθείας αίτημα (" + err.message + ").</div>" +
+      "<div style='margin-bottom:6px;'>Μπορείτε να καλέσετε απευθείας το URL του smsbox.gr ή να βάλετε CORS proxy στις ρυθμίσεις:</div>" +
+      "<a href='" + targetUrl + "' target='_blank' rel='noopener noreferrer' class='btn btn-gold btn-xs' style='text-decoration:none;'>🔗 Άνοιγμα URL αποστολής smsbox.gr</a>";
+  }
+
+  const logEntry = {
+    id: "sms_" + Date.now(),
+    bookingId: selectedBookingId,
+    to: toNorm,
+    from: smsConfig.from || "KOS1933",
+    text: text,
+    status: statusText,
+    sentBy: senderLabel,
+    time: nowStr
+  };
+
+  appState.smsLogs = [logEntry].concat(appState.smsLogs || []).slice(0, 40);
+  if (selectedBookingId && sentOk) {
+    appState.bookings = (appState.bookings || []).map(b =>
+      b.id === selectedBookingId
+        ? Object.assign({}, b, { notes: (b.notes ? b.notes + " | " : "") + "SMS: Εστάλη (" + nowStr + ")" })
+        : b
+    );
+  }
+  pushToCloud();
+  renderSmsHistory();
+}
+
+function renderSmsHistory() {
+  const el = document.getElementById("smsHistoryList");
+  if (!el) return;
+  const logs = appState.smsLogs || [];
+  if (logs.length === 0) {
+    el.innerHTML = "<div style='font-size:12px;color:var(--muted);text-align:center;padding:8px;'>Δεν έχουν καταγραφεί αποστολές SMS ακόμα.</div>";
+    return;
+  }
+  el.innerHTML = logs.slice(0, 10).map(l =>
+    "<div class='log-item' style='flex-direction:column;align-items:flex-start;gap:4px;'>" +
+      "<div style='display:flex;justify-content:space-between;width:100%;gap:8px;'>" +
+        "<strong style='font-size:12px;color:var(--sky);'>📱 " + l.to + " <span style='color:var(--muted);font-weight:600;'>(από " + l.from + ")</span></strong>" +
+        "<span class='badge' style='font-size:10px;'>" + l.time + " • " + l.status + "</span>" +
+      "</div>" +
+      "<div style='font-size:12px;color:#e2e8f0;'>" + l.text + "</div>" +
+    "</div>"
+  ).join("");
+}
 
 // ================= PIN LOGIN SYSTEM =================
 function getLoggedStaff() {
@@ -1323,7 +1607,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v6"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v7"));
     if (saved && typeof saved === "object") {
       appState = Object.assign({}, appState, saved);
     }
@@ -1338,11 +1622,14 @@ function loadLocalState() {
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) {
     appState.resetTasks = DEFAULT_RESET_TASKS;
   }
+  if (!Array.isArray(appState.smsLogs)) {
+    appState.smsLogs = [];
+  }
 }
 
 function saveLocalState() {
   try {
-    localStorage.setItem("kos1933_state_v6", JSON.stringify(appState));
+    localStorage.setItem("kos1933_state_v7", JSON.stringify(appState));
   } catch (e) {}
 }
 
@@ -1388,6 +1675,7 @@ async function pullFromCloud() {
           bookings: Array.isArray(remote.bookings) ? remote.bookings : appState.bookings,
           checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins,
           staffUsers: Array.isArray(remote.staffUsers) && remote.staffUsers.length ? remote.staffUsers : appState.staffUsers,
+          smsLogs: Array.isArray(remote.smsLogs) ? remote.smsLogs : appState.smsLogs,
           hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks
         });
@@ -1919,6 +2207,7 @@ function renderBookings() {
       notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
+        "<button type='button' class='btn-sky btn-xs' onclick='openSmsForBooking(\"" + b.id + "\")'>✉️ SMS</button>" +
         "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
         "<button type='button' class='btn-gold btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
         "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteBooking(\"" + b.id + "\")'>🗑️</button>" +
@@ -2238,6 +2527,8 @@ function renderAll() {
   renderCheckinsHistory();
   renderResetPage();
   renderStaffUsersList();
+  renderSmsHistory();
+  updateSmsBadgeUI();
   updateTimerUI();
 
   document.querySelectorAll(".stage-btn").forEach(btn => {
@@ -2305,6 +2596,7 @@ function renderAll() {
 buildPlayerInputs();
 setupSignaturePad();
 loadLocalState();
+loadSmsConfig();
 updateStaffUI();
 renderAll();
 pullFromCloud();
