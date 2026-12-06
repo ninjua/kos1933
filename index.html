@@ -207,7 +207,7 @@
   /* Soundboard Grid */
   .sfx-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
     gap: 8px;
   }
   .sfx-btn {
@@ -219,13 +219,19 @@
     flex-direction: column;
     gap: 4px;
     text-align: center;
-    min-height: 68px;
+    min-height: 76px;
   }
   .sfx-btn:hover { border-color: var(--sky); }
   .sfx-btn.voice { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
   .sfx-btn .sfx-icon { font-size: 20px; }
   .sfx-btn .sfx-label { font-size: 12px; font-weight: 800; line-height: 1.2; }
   .sfx-btn .sfx-sub { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .sfx-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+  .sfx-tag {
+    font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+    background: rgba(56, 189, 248, 0.16); color: var(--sky);
+  }
+  .sfx-tag.pause { background: rgba(225, 29, 72, 0.22); color: #fda4af; }
 
   /* PIN Pad Login Screen */
   .pin-overlay {
@@ -262,7 +268,7 @@
   }
   .key-btn:active { background: var(--crimson); }
 
-  /* PITCH BLACK ROOM DISPLAY: ONLY TIMER + HINTS, ZERO EXTRA UI OR BUTTONS */
+  /* PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY (NO BUTTONS, NO HEADERS) */
   .room-display-overlay {
     position: fixed; inset: 0; z-index: 200;
     background: #000000;
@@ -317,7 +323,7 @@
   .modal-backdrop.show { display: flex; }
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    max-width: 560px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    max-width: 580px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
 
   .receipt-paper {
@@ -432,14 +438,15 @@
         <span>🎵 Ήχος Δωματίου (Remote από Κινητό → Αναπαραγωγή στην Οθόνη Δωματίου)</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <select id="audioTargetRoomSelect" style="padding:5px 8px;font-size:11px;width:auto;">
-            <option value="ALL">🔊 Όλα τα Δωμάτια</option>
-            <option value="room1">🔊 Μόνο Δωμάτιο 1</option>
-            <option value="room2">🔊 Μόνο Δωμάτιο 2</option>
+            <option value="ALL">🔊 Κύρια Μουσική: Όλα τα Δωμάτια</option>
+            <option value="room1">🔊 Κύρια Μουσική: Μόνο Δωμ. 1</option>
+            <option value="room2">🔊 Κύρια Μουσική: Μόνο Δωμ. 2</option>
           </select>
           <button type="button" class="btn-secondary btn-xs" onclick="openAudioSetupModal()">⚙️ Ήχοι / MP3</button>
         </div>
       </div>
 
+      <!-- MAIN MUSIC TRACK BOX -->
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div>
@@ -466,9 +473,33 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12px;font-weight:800;color:var(--sky);">🎛️ Sound Effects & Ηχητικά Μηνύματα (Παίζουν στην Οθόνη Δωματίου)</span>
-        <button type="button" class="btn-secondary btn-xs" onclick="openAudioSetupModal()">+ Προσθήκη / Επεξεργασία</button>
+      <!-- QUICK LIVE TALKING / VOICE ANNOUNCEMENT BAR -->
+      <div style="background:rgba(245, 158, 11, 0.08);border:1px solid rgba(245, 158, 11, 0.35);border-radius:12px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;">🗣️ Άμεσο Φωνητικό Μήνυμα (Talking στο Δωμάτιο)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <select id="quickTalkRoom" style="padding:7px 9px;font-size:12px;width:auto;">
+            <option value="ALL">📺 Όλα τα Δωμάτια</option>
+            <option value="room1">📺 Δωμάτιο 1</option>
+            <option value="room2">📺 Δωμάτιο 2</option>
+          </select>
+          <label class="toggle-box" style="margin-bottom:0;padding:6px 10px;flex:1;">
+            <span style="font-size:11px;">⏸ Παύση Μουσικής όσο μιλάει</span>
+            <input type="checkbox" id="quickTalkPauseMusic" checked />
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="quickTalkInput" placeholder="Γράψτε ό,τι θέλετε να ακουστεί δυνατά με φωνή..." onkeydown="if(event.key==='Enter') sendQuickVoiceMessage()" />
+          <button type="button" class="btn-gold btn-sm" onclick="sendQuickVoiceMessage()">🗣️ Εκφώνηση</button>
+        </div>
+      </div>
+
+      <!-- SOUNDBOARD HEADER -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12px;font-weight:800;color:var(--sky);">🎛️ Sound Effects & Αποθηκευμένα Ηχητικά Μηνύματα</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-danger-outline btn-xs" onclick="stopAllSfxAndVoice()">⏹ Stop Εφέ/Φωνής</button>
+          <button type="button" class="btn-emerald btn-xs" onclick="openAudioSetupModal()">+ Προσθήκη Εφέ / Φωνής</button>
+        </div>
       </div>
       <div id="soundboardGrid" class="sfx-grid"></div>
     </div>
@@ -791,11 +822,8 @@
       <input type="url" id="customMainTrackUrlInput" placeholder="https://.../background-music.mp3" />
     </div>
 
-    <div style="font-size:12px;font-weight:800;color:var(--sky);margin-bottom:6px;">2. Κουμπιά Εφέ & Ηχητικών Μηνυμάτων</div>
-    <div id="audioButtonsManageList" style="margin-bottom:12px;"></div>
-
-    <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid var(--border);">
-      <div style="font-size:12px;font-weight:800;margin-bottom:8px;">+ Προσθήκη Νέου Κουμπιού Ήχου / Μηνύματος</div>
+    <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:800;color:var(--emerald);margin-bottom:8px;">2. Προσθήκη Νέου Sound Effect ή Talking Μηνύματος</div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
           <label>Όνομα Κουμπιού</label>
@@ -805,7 +833,7 @@
           <label>Τύπος Ήχου</label>
           <select id="newSfxType" onchange="toggleNewSfxSourceUI()">
             <option value="tts">🗣️ Φωνητικό Μήνυμα (Ελληνική Φωνή TTS)</option>
-            <option value="url">🎵 Custom MP3 / Audio URL</option>
+            <option value="url">🎵 Custom MP3 / Audio URL (Εφέ ή Ηχογραφημένη Φωνή)</option>
             <option value="synth_thunder">⚡ Εφέ: Βροντή / Σεισμός</option>
             <option value="synth_scream">👻 Εφέ: Τρόμος / Στριγκλιά</option>
             <option value="synth_door">🚪 Εφέ: Τρίξιμο Πόρτας</option>
@@ -815,12 +843,34 @@
           </select>
         </div>
       </div>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label>Σε ποιο δωμάτιο θα παίζει;</label>
+          <select id="newSfxTargetRoom">
+            <option value="ALL">📺 Όλα τα Δωμάτια</option>
+            <option value="room1">📺 Μόνο Δωμάτιο 1 (Κατακόμβη)</option>
+            <option value="room2">📺 Μόνο Δωμάτιο 2 (Χειρουργείο)</option>
+          </select>
+        </div>
+        <div>
+          <label>Συμπεριφορά Κύριας Μουσικής</label>
+          <label class="toggle-box" style="margin-bottom:0;padding:8px 10px;">
+            <span style="font-size:12px;">⏸ Παύση μουσικής όσο παίζει</span>
+            <input type="checkbox" id="newSfxPauseMusic" checked />
+          </label>
+        </div>
+      </div>
+
       <div id="newSfxPayloadWrap" style="margin-bottom:8px;">
         <label id="newSfxPayloadLabel">Κείμενο που θα εκφωνηθεί δυνατά στο δωμάτιο</label>
         <input type="text" id="newSfxPayload" placeholder="π.χ. Προσοχή! Ο χρόνος σας τελειώνει!" />
       </div>
       <button type="button" class="btn-emerald btn-sm" style="width:100%;" onclick="addCustomSoundButton()">+ Προσθήκη στο Soundboard</button>
     </div>
+
+    <div style="font-size:12px;font-weight:800;color:var(--sky);margin-bottom:6px;">3. Επεξεργασία Υπαρχόντων Κουμπιών Soundboard (Δωμάτιο & Παύση Μουσικής)</div>
+    <div id="audioButtonsManageList" style="margin-bottom:12px;"></div>
 
     <div style="margin-top:12px;display:flex;justify-content:flex-end;">
       <button type="button" class="btn-gold btn-sm" onclick="saveAudioSetupSettings()">💾 Αποθήκευση Ρυθμίσεων Ήχου</button>
@@ -1211,14 +1261,14 @@ const DEFAULT_STAFF_USERS = [
 ];
 
 const DEFAULT_SOUND_BUTTONS = [
-  { id: "sfx_1", icon: "⚡", label: "Σεισμός 1933", type: "synth_thunder", payload: "" },
-  { id: "sfx_2", icon: "👻", label: "Τρόμος / Κραυγή", type: "synth_scream", payload: "" },
-  { id: "sfx_3", icon: "🚪", label: "Τρίξιμο Πόρτας", type: "synth_door", payload: "" },
-  { id: "sfx_4", icon: "🚨", label: "Συναγερμός", type: "synth_alarm", payload: "" },
-  { id: "sfx_5", icon: "🔔", label: "Ήχος Hint", type: "synth_chime", payload: "" },
-  { id: "sfx_6", icon: "🏆", label: "Επιτυχία!", type: "synth_victory", payload: "" },
-  { id: "sfx_7", icon: "🗣️", label: "Μήνυμα: 10 Λεπτά", type: "tts", payload: "Προσοχή! Απομένουν μόνο δέκα λεπτά!" },
-  { id: "sfx_8", icon: "🗣️", label: "Μήνυμα: Μην Αγγίζετε", type: "tts", payload: "Παρακαλώ μην αγγίζετε αντικείμενα που έχουν σήμανση απαγόρευσης." }
+  { id: "sfx_1", icon: "⚡", label: "Σεισμός 1933", type: "synth_thunder", payload: "", targetRoom: "ALL", pauseMusic: false },
+  { id: "sfx_2", icon: "👻", label: "Τρόμος / Κραυγή", type: "synth_scream", payload: "", targetRoom: "ALL", pauseMusic: false },
+  { id: "sfx_3", icon: "🚪", label: "Τρίξιμο Πόρτας", type: "synth_door", payload: "", targetRoom: "room1", pauseMusic: false },
+  { id: "sfx_4", icon: "🚨", label: "Συναγερμός", type: "synth_alarm", payload: "", targetRoom: "room2", pauseMusic: true },
+  { id: "sfx_5", icon: "🔔", label: "Ήχος Hint", type: "synth_chime", payload: "", targetRoom: "ALL", pauseMusic: false },
+  { id: "sfx_6", icon: "🏆", label: "Επιτυχία!", type: "synth_victory", payload: "", targetRoom: "ALL", pauseMusic: true },
+  { id: "sfx_7", icon: "🗣️", label: "Μήνυμα: 10 Λεπτά", type: "tts", payload: "Προσοχή! Απομένουν μόνο δέκα λεπτά!", targetRoom: "ALL", pauseMusic: true },
+  { id: "sfx_8", icon: "🗣️", label: "Μήνυμα: Μην Αγγίζετε", type: "tts", payload: "Παρακαλώ μην αγγίζετε αντικείμενα που έχουν σήμανση απαγόρευσης.", targetRoom: "ALL", pauseMusic: true }
 ];
 
 const DEFAULT_SCREEN_CONFIGS = {
@@ -1261,6 +1311,7 @@ let appState = {
     volume: 65,
     targetRoom: "ALL",
     sfxTriggerId: 0,
+    sfxStopId: 0,
     sfxItem: null,
     soundButtons: DEFAULT_SOUND_BUTTONS
   },
@@ -1286,14 +1337,24 @@ let webAudioCtx = null;
 let ambientSynthNodes = null;
 let ambientSynthActivePreset = "";
 let customMainAudioEl = null;
+let activeSfxAudioEl = null;
 let lastPlayedSfxTriggerId = 0;
+let lastHandledSfxStopId = 0;
+let musicDuckingActive = false;
+let musicDuckingTimer = null;
 
 function getRoleLabel(roleKey) {
   if (ROLE_DEFINITIONS[roleKey]) return ROLE_DEFINITIONS[roleKey].label;
   return roleKey || "Προσωπικό";
 }
 
-// ================= ROOM AUDIO ENGINE =================
+function getRoomBadgeLabel(roomKey) {
+  if (roomKey === "room1") return "Δωμ. 1";
+  if (roomKey === "room2") return "Δωμ. 2";
+  return "Όλα";
+}
+
+// ================= ROOM AUDIO ENGINE WITH AUTO-PAUSE & ROOM ROUTING =================
 function ensureAudioContext() {
   if (!webAudioCtx) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1387,7 +1448,7 @@ function startAmbientSynth(preset, volume01) {
   const notes = [261.63, 246.94, 220.0, 196.0, 220.0, 261.63];
   let step = 0;
   const intervalId = setInterval(() => {
-    if (!webAudioCtx || !ambientSynthNodes) return;
+    if (!webAudioCtx || !ambientSynthNodes || musicDuckingActive) return;
     if (preset === "synth_xmas_eerie") {
       const bell = ctx.createOscillator();
       const bGain = ctx.createGain();
@@ -1418,12 +1479,30 @@ function startAmbientSynth(preset, volume01) {
   ambientSynthNodes = { osc1, osc2, lfo, masterGain, intervalId };
 }
 
+function pauseMainMusicTemporarily(maxSafetyMs) {
+  musicDuckingActive = true;
+  if (musicDuckingTimer) clearTimeout(musicDuckingTimer);
+  syncRoomAudioPlayback();
+  musicDuckingTimer = setTimeout(() => {
+    resumeMainMusicAfterSfx();
+  }, maxSafetyMs || 25000);
+}
+
+function resumeMainMusicAfterSfx() {
+  musicDuckingActive = false;
+  if (musicDuckingTimer) {
+    clearTimeout(musicDuckingTimer);
+    musicDuckingTimer = null;
+  }
+  syncRoomAudioPlayback();
+}
+
 function syncRoomAudioPlayback() {
   const overlay = document.getElementById("roomDisplayOverlay");
   const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
   const audioCfg = appState.roomAudio || {};
   const targetRoom = audioCfg.targetRoom || "ALL";
-  const shouldPlayHere = isRoomDisplayOpen && audioCfg.mainTrackPlaying && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId);
+  const shouldPlayHere = isRoomDisplayOpen && !musicDuckingActive && audioCfg.mainTrackPlaying && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId);
   const vol = Math.min(1, Math.max(0, Number(audioCfg.volume != null ? audioCfg.volume : 65) / 100));
 
   if (!shouldPlayHere) {
@@ -1452,28 +1531,70 @@ function syncRoomAudioPlayback() {
   }
 }
 
+function stopActiveEffectsLocally() {
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch (e) {}
+  if (activeSfxAudioEl) {
+    try {
+      activeSfxAudioEl.pause();
+      activeSfxAudioEl.currentTime = 0;
+    } catch (e) {}
+    activeSfxAudioEl = null;
+  }
+  resumeMainMusicAfterSfx();
+}
+
 function playSoundEffectLocally(sfxItem) {
   if (!sfxItem) return;
   const type = sfxItem.type || "synth_chime";
+  const shouldPauseMusic = !!sfxItem.pauseMusic;
+
   if (type === "tts") {
     try {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
+        if (shouldPauseMusic) pauseMainMusicTemporarily(30000);
         const utter = new SpeechSynthesisUtterance(sfxItem.payload || sfxItem.label || "");
         utter.lang = "el-GR";
         utter.rate = 0.95;
         utter.pitch = 0.9;
+        utter.onend = () => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
+        utter.onerror = () => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
         window.speechSynthesis.speak(utter);
       }
-    } catch (e) {}
+    } catch (e) {
+      if (shouldPauseMusic) resumeMainMusicAfterSfx();
+    }
     return;
   }
+
   if (type === "url" && sfxItem.payload) {
     try {
+      if (activeSfxAudioEl) {
+        activeSfxAudioEl.pause();
+        activeSfxAudioEl = null;
+      }
+      if (shouldPauseMusic) pauseMainMusicTemporarily(180000);
       const a = new Audio(sfxItem.payload);
+      activeSfxAudioEl = a;
       a.volume = 1.0;
-      a.play().catch(() => {});
-    } catch (e) {}
+      a.onended = () => {
+        activeSfxAudioEl = null;
+        if (shouldPauseMusic) resumeMainMusicAfterSfx();
+      };
+      a.onerror = () => {
+        activeSfxAudioEl = null;
+        if (shouldPauseMusic) resumeMainMusicAfterSfx();
+      };
+      a.play().catch(() => {
+        if (shouldPauseMusic) resumeMainMusicAfterSfx();
+      });
+    } catch (e) {
+      if (shouldPauseMusic) resumeMainMusicAfterSfx();
+    }
     return;
   }
 
@@ -1482,6 +1603,7 @@ function playSoundEffectLocally(sfxItem) {
   const now = ctx.currentTime;
 
   if (type === "synth_thunder") {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(2000);
     const bufferSize = ctx.sampleRate * 1.8;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -1500,6 +1622,7 @@ function playSoundEffectLocally(sfxItem) {
     gain.connect(ctx.destination);
     noise.start(now);
   } else if (type === "synth_scream") {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(1100);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sawtooth";
@@ -1512,6 +1635,7 @@ function playSoundEffectLocally(sfxItem) {
     osc.start(now);
     osc.stop(now + 0.95);
   } else if (type === "synth_door") {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(1300);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
@@ -1525,6 +1649,7 @@ function playSoundEffectLocally(sfxItem) {
     osc.start(now);
     osc.stop(now + 1.15);
   } else if (type === "synth_alarm") {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(1300);
     for (let k = 0; k < 3; k++) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1538,6 +1663,7 @@ function playSoundEffectLocally(sfxItem) {
       osc.stop(now + k * 0.32 + 0.25);
     }
   } else if (type === "synth_victory") {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(1200);
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1551,6 +1677,7 @@ function playSoundEffectLocally(sfxItem) {
       osc.stop(now + i * 0.14 + 0.55);
     });
   } else {
+    if (shouldPauseMusic) pauseMainMusicTemporarily(800);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
@@ -1586,6 +1713,42 @@ function updateMainMusicVolume(val) {
   pushToCloud();
 }
 
+function sendQuickVoiceMessage() {
+  const txt = document.getElementById("quickTalkInput").value.trim();
+  if (!txt) return;
+  const targetRoom = document.getElementById("quickTalkRoom").value || "ALL";
+  const pauseMusic = document.getElementById("quickTalkPauseMusic").checked;
+  document.getElementById("quickTalkInput").value = "";
+
+  const triggerId = Date.now();
+  const item = {
+    id: "quick_talk_" + triggerId,
+    icon: "🗣️",
+    label: "Live Φωνή",
+    type: "tts",
+    payload: txt,
+    targetRoom: targetRoom,
+    pauseMusic: pauseMusic
+  };
+  appState.roomAudio.sfxTriggerId = triggerId;
+  appState.roomAudio.sfxItem = item;
+  lastPlayedSfxTriggerId = triggerId;
+
+  const overlay = document.getElementById("roomDisplayOverlay");
+  if (overlay && overlay.classList.contains("show") && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId)) {
+    playSoundEffectLocally(item);
+  }
+  pushToCloud();
+}
+
+function stopAllSfxAndVoice() {
+  const stopId = Date.now();
+  appState.roomAudio.sfxStopId = stopId;
+  lastHandledSfxStopId = stopId;
+  stopActiveEffectsLocally();
+  pushToCloud();
+}
+
 function triggerRoomSoundEffect(sfxId) {
   const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
     ? appState.roomAudio.soundButtons
@@ -1593,12 +1756,13 @@ function triggerRoomSoundEffect(sfxId) {
   const item = buttons.find(b => b.id === sfxId);
   if (!item) return;
   const triggerId = Date.now();
-  appState.roomAudio.targetRoom = document.getElementById("audioTargetRoomSelect").value || "ALL";
   appState.roomAudio.sfxTriggerId = triggerId;
   appState.roomAudio.sfxItem = item;
   lastPlayedSfxTriggerId = triggerId;
+
+  const itemTarget = item.targetRoom || "ALL";
   const overlay = document.getElementById("roomDisplayOverlay");
-  if (overlay && overlay.classList.contains("show")) {
+  if (overlay && overlay.classList.contains("show") && (itemTarget === "ALL" || itemTarget === activeRoomDisplayId)) {
     playSoundEffectLocally(item);
   }
   pushToCloud();
@@ -1613,11 +1777,16 @@ function renderSoundboard() {
 
   grid.innerHTML = buttons.map(b => {
     const isVoice = b.type === "tts";
-    const sub = isVoice ? (b.payload ? b.payload.slice(0, 26) + (b.payload.length > 26 ? "..." : "") : "Φωνή TTS") : (b.type === "url" ? "MP3 Audio" : "Sound FX");
+    const sub = isVoice
+      ? (b.payload ? b.payload.slice(0, 24) + (b.payload.length > 24 ? "..." : "") : "Φωνή TTS")
+      : (b.type === "url" ? "Custom Audio" : "Sound FX");
+    const roomTag = "<span class='sfx-tag'>📺 " + getRoomBadgeLabel(b.targetRoom || "ALL") + "</span>";
+    const pauseTag = b.pauseMusic ? "<span class='sfx-tag pause'>⏸ Παύση Μουσ.</span>" : "";
     return "<button type='button' class='sfx-btn " + (isVoice ? "voice" : "") + "' onclick='triggerRoomSoundEffect(\"" + b.id + "\")'>" +
       "<span class='sfx-icon'>" + (b.icon || (isVoice ? "🗣️" : "🔊")) + "</span>" +
       "<span class='sfx-label'>" + b.label + "</span>" +
       "<span class='sfx-sub'>" + sub + "</span>" +
+      "<div class='sfx-tags'>" + roomTag + pauseTag + "</div>" +
     "</button>";
   }).join("");
 }
@@ -1646,7 +1815,7 @@ function toggleNewSfxSourceUI() {
   } else if (type === "url") {
     wrap.style.display = "block";
     label.textContent = "Direct URL αρχείου ήχου (.mp3 / .ogg)";
-    input.placeholder = "https://.../sound.mp3";
+    input.placeholder = "https://.../sound-effect-or-voice.mp3";
   } else {
     wrap.style.display = "none";
   }
@@ -1658,18 +1827,42 @@ function renderAudioButtonsManageList() {
   const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
     ? appState.roomAudio.soundButtons
     : DEFAULT_SOUND_BUTTONS;
-  el.innerHTML = buttons.map(b =>
-    "<div class='log-item' style='padding:7px 10px;'>" +
-      "<div><strong>" + (b.icon || "🔊") + " " + b.label + "</strong> <span style='font-size:11px;color:var(--muted);'>(" + b.type + ")</span></div>" +
-      "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteSoundButton(\"" + b.id + "\")'>✕</button>" +
-    "</div>"
-  ).join("");
+  el.innerHTML = buttons.map(b => {
+    const tr = b.targetRoom || "ALL";
+    return "<div class='log-item' style='padding:8px 10px;flex-wrap:wrap;'>" +
+      "<div style='min-width:140px;'><strong>" + (b.icon || "🔊") + " " + b.label + "</strong></div>" +
+      "<div style='display:flex;align-items:center;gap:6px;flex-wrap:wrap;'>" +
+        "<select onchange='updateSoundButtonProp(\"" + b.id + "\", \"targetRoom\", this.value)' style='padding:4px 6px;font-size:11px;width:auto;'>" +
+          "<option value='ALL' " + (tr === "ALL" ? "selected" : "") + ">📺 Όλα</option>" +
+          "<option value='room1' " + (tr === "room1" ? "selected" : "") + ">📺 Δωμ. 1</option>" +
+          "<option value='room2' " + (tr === "room2" ? "selected" : "") + ">📺 Δωμ. 2</option>" +
+        "</select>" +
+        "<label style='display:inline-flex;align-items:center;gap:4px;margin:0;font-size:11px;color:var(--text);cursor:pointer;'>" +
+          "<input type='checkbox' " + (b.pauseMusic ? "checked" : "") + " onchange='updateSoundButtonProp(\"" + b.id + "\", \"pauseMusic\", this.checked)' style='width:15px;height:15px;' />" +
+          "⏸ Παύση Μουσ." +
+        "</label>" +
+        "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteSoundButton(\"" + b.id + "\")'>✕</button>" +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+
+function updateSoundButtonProp(id, key, val) {
+  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
+    ? appState.roomAudio.soundButtons
+    : DEFAULT_SOUND_BUTTONS;
+  appState.roomAudio.soundButtons = current.map(b =>
+    b.id === id ? Object.assign({}, b, { [key]: val }) : b
+  );
+  pushToCloud();
 }
 
 function addCustomSoundButton() {
   const label = document.getElementById("newSfxLabel").value.trim();
   const type = document.getElementById("newSfxType").value;
   const payload = document.getElementById("newSfxPayload").value.trim();
+  const targetRoom = document.getElementById("newSfxTargetRoom").value || "ALL";
+  const pauseMusic = document.getElementById("newSfxPauseMusic").checked;
   if (!label) {
     alert("Συμπληρώστε όνομα για το κουμπί ήχου.");
     return;
@@ -1686,7 +1879,9 @@ function addCustomSoundButton() {
     icon: iconMap[type] || "🔊",
     label: label,
     type: type,
-    payload: payload
+    payload: payload,
+    targetRoom: targetRoom,
+    pauseMusic: pauseMusic
   }]);
   document.getElementById("newSfxLabel").value = "";
   document.getElementById("newSfxPayload").value = "";
@@ -1768,7 +1963,7 @@ function applyRoomScreenCustomization() {
   }
 }
 
-// ================= PIN LOGIN & ROLE SYSTEM (BULLETPROOF) =================
+// ================= PIN LOGIN & ROLE SYSTEM =================
 function getLoggedStaff() {
   if (loggedStaffMemory) return loggedStaffMemory;
   try {
@@ -1821,7 +2016,7 @@ function handlePinInputChange(nextBuffer) {
     } else {
       pinBuffer = "";
       updatePinDotsUI();
-      if (errEl) errEl.textContent = "❌ Λάθος PIN (" + pinBuffer + "). Δοκιμάστε 1933, 1111, 2222, 3333, 4444";
+      if (errEl) errEl.textContent = "❌ Λάθος PIN. Δοκιμάστε 1933, 1111, 2222, 3333, 4444";
     }
   }
 }
@@ -2021,7 +2216,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v9"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v10"));
     if (saved && typeof saved === "object") {
       appState = Object.assign({}, appState, saved);
     }
@@ -2047,6 +2242,7 @@ function loadLocalState() {
       volume: 65,
       targetRoom: "ALL",
       sfxTriggerId: 0,
+      sfxStopId: 0,
       sfxItem: null,
       soundButtons: DEFAULT_SOUND_BUTTONS
     };
@@ -2058,7 +2254,7 @@ function loadLocalState() {
 
 function saveLocalState() {
   try {
-    localStorage.setItem("kos1933_state_v9", JSON.stringify(appState));
+    localStorage.setItem("kos1933_state_v10", JSON.stringify(appState));
   } catch (e) {}
 }
 
@@ -2230,12 +2426,11 @@ function broadcastHint(msgText) {
 
   if (playChime) {
     const triggerId = Date.now();
-    appState.roomAudio.targetRoom = target;
     appState.roomAudio.sfxTriggerId = triggerId;
-    appState.roomAudio.sfxItem = { id: "hint_chime", type: "synth_chime", label: "Hint" };
+    appState.roomAudio.sfxItem = { id: "hint_chime", type: "synth_chime", label: "Hint", targetRoom: target, pauseMusic: false };
     lastPlayedSfxTriggerId = triggerId;
     const overlay = document.getElementById("roomDisplayOverlay");
-    if (overlay && overlay.classList.contains("show")) {
+    if (overlay && overlay.classList.contains("show") && (target === "ALL" || target === activeRoomDisplayId)) {
       playSoundEffectLocally(appState.roomAudio.sfxItem);
     }
   }
@@ -3019,14 +3214,23 @@ function renderAll() {
   }
 
   syncRoomAudioPlayback();
+
   const overlay = document.getElementById("roomDisplayOverlay");
   const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
+
+  const incomingStopId = Number(audioCfg.sfxStopId || 0);
+  if (incomingStopId > lastHandledSfxStopId) {
+    lastHandledSfxStopId = incomingStopId;
+    if (isRoomDisplayOpen) stopActiveEffectsLocally();
+  }
+
   const incomingTriggerId = Number(audioCfg.sfxTriggerId || 0);
-  const sfxTargetRoom = audioCfg.targetRoom || "ALL";
   if (isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
     lastPlayedSfxTriggerId = incomingTriggerId;
+    const sfxItem = audioCfg.sfxItem;
+    const sfxTargetRoom = (sfxItem && sfxItem.targetRoom) ? sfxItem.targetRoom : (audioCfg.targetRoom || "ALL");
     if (sfxTargetRoom === "ALL" || sfxTargetRoom === activeRoomDisplayId) {
-      playSoundEffectLocally(audioCfg.sfxItem);
+      playSoundEffectLocally(sfxItem);
     }
   } else if (!isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
     lastPlayedSfxTriggerId = incomingTriggerId;
