@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Live Control, Roles, Room Audio & Screen Display</title>
+<title>Κως 1933: Xmas Escape — Live Control, Dual Teams, POS Reception & Roles</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -28,10 +28,10 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 88px;
+    padding-bottom: 92px;
   }
 
-  /* SINGLE CLEAN HEADER */
+  /* HEADER */
   header {
     position: sticky; top: 0; z-index: 40;
     background: rgba(11, 17, 32, 0.96);
@@ -54,7 +54,7 @@
   .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
   .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
 
-  main { max-width: 880px; margin: 0 auto; padding: 14px; }
+  main { max-width: 960px; margin: 0 auto; padding: 14px; }
   .view { display: none; }
   .view.active { display: block; }
 
@@ -86,9 +86,28 @@
     50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
   }
 
+  /* DUAL TEAM SLOTS */
+  .dual-team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .dual-team-grid { grid-template-columns: 1fr; } }
+  .team-slot-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .team-slot-card.selected-slot { border-color: var(--gold); background: rgba(245, 158, 11, 0.09); }
+  .team-slot-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .team-slot-title { font-size: 13px; font-weight: 800; color: #fff; }
+  .team-slot-meta { font-size: 11px; color: var(--muted); }
+
+  /* WAITING ROOM QUEUE */
+  .waiting-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
   .timer-box { text-align: center; padding: 6px 0; }
   .timer-display {
-    font-size: 62px; font-weight: 900; font-variant-numeric: tabular-nums;
+    font-size: 56px; font-weight: 900; font-variant-numeric: tabular-nums;
     letter-spacing: 2px; color: #fff; margin: 4px 0 6px 0;
   }
   .timer-display.warn { color: var(--gold); }
@@ -139,7 +158,7 @@
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   @media (max-width: 560px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .grid-4 { grid-template-columns: repeat(2, 1fr); }
   }
   label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
@@ -197,11 +216,24 @@
   .badge.done { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
   .badge.cancel { background: rgba(225, 29, 72, 0.2); color: #fda4af; }
   .badge.role { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+  .badge.sky { background: rgba(56, 189, 248, 0.2); color: var(--sky); }
 
   .log-item {
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+
+  /* POS RECEPTION BANNER */
+  .pos-bar {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .pos-next-card {
+    background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.5);
+    border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   }
 
   /* Soundboard Grid */
@@ -245,60 +277,53 @@
     border-radius: 20px; padding: 22px; max-width: 360px; width: 100%;
     text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
   }
-  .pin-dots {
-    display: flex; justify-content: center; gap: 12px; margin: 16px 0;
-  }
+  .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 16px 0; }
   .pin-dot {
     width: 16px; height: 16px; border-radius: 50%;
-    border: 2px solid var(--muted); background: transparent;
-    transition: all 0.15s;
+    border: 2px solid var(--muted); background: transparent; transition: all 0.15s;
   }
   .pin-dot.filled {
     background: var(--gold); border-color: var(--gold);
     box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
   }
-  .keypad {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    margin-top: 10px;
-  }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
   .key-btn {
     background: var(--surface-2); border: 1px solid var(--border);
-    color: #fff; font-size: 20px; font-weight: 800; padding: 14px 0;
-    border-radius: 12px;
+    color: #fff; font-size: 20px; font-weight: 800; padding: 14px 0; border-radius: 12px;
   }
   .key-btn:active { background: var(--crimson); }
 
-  /* PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY (NO BUTTONS, NO HEADERS) */
+  /* AUDIO-ONLY ROLE MODE (LOCKED TO AUDIO PLAYER) */
+  .audio-only-overlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: #070b14;
+    display: none;
+    align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+  }
+  .audio-only-overlay.show { display: flex; }
+  .audio-only-box {
+    max-width: 640px; width: 100%;
+    background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 18px; padding: 18px;
+  }
+
+  /* PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY */
   .room-display-overlay {
     position: fixed; inset: 0; z-index: 200;
-    background: #000000;
-    color: #ffffff;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
+    background: #000000; color: #ffffff;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px; text-align: center; cursor: pointer; user-select: none;
   }
   .room-display-overlay.show { display: flex; }
   .rd-timer {
     font-size: clamp(110px, 26vw, 280px);
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 6px;
-    line-height: 1;
-    color: #ffffff;
+    font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 6px; line-height: 1; color: #ffffff;
   }
   .rd-hint-box {
-    margin-top: 32px;
-    max-width: 92%;
+    margin-top: 32px; max-width: 92%;
     font-size: clamp(26px, 4.8vw, 48px);
-    font-weight: 800;
-    line-height: 1.25;
-    color: #ffffff;
-    display: none;
+    font-weight: 800; line-height: 1.25; color: #ffffff; display: none;
   }
   .rd-hint-box.show { display: block; }
 
@@ -314,6 +339,7 @@
     padding: 6px 2px; font-size: 10px; border-radius: 8px;
   }
   .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+  .nav-btn.locked { opacity: 0.28; pointer-events: none; }
   .nav-icon { font-size: 17px; }
 
   .modal-backdrop {
@@ -323,7 +349,7 @@
   .modal-backdrop.show { display: flex; }
   .modal {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    max-width: 580px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    max-width: 640px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
 
   .receipt-paper {
@@ -332,6 +358,8 @@
   }
   .receipt-paper h2 { margin: 0 0 4px 0; font-size: 17px; color: #991b1b; }
   .receipt-divider { border-top: 1px dashed #94a3b8; margin: 10px 0; }
+  .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  @media (max-width: 520px) { .perm-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -365,12 +393,26 @@
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5;">
       <strong>1933</strong> Admin • <strong>1111</strong> Υποδοχή • <strong>2222</strong> Νοσοκόμα<br>
-      <strong>3333</strong> GM Δωμ. 1 • <strong>4444</strong> GM Δωμ. 2
+      <strong>3333</strong> GM Δωμ. 1 • <strong>4444</strong> GM Δωμ. 2 • <strong>5555</strong> Audio DJ
     </div>
   </div>
 </div>
 
-<!-- PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY (NO BUTTONS, NO HEADERS) -->
+<!-- AUDIO-ONLY ROLE OVERLAY (LOCKED TO AUDIO PLAYER WHEN ROLE HAS audioOnly = true) -->
+<div id="audioOnlyOverlay" class="audio-only-overlay">
+  <div class="audio-only-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px;color:var(--sky);font-weight:800;">🔒 ΚΛΕΙΔΩΜΕΝΟΣ ΡΟΛΟΣ • AUDIO PLAYER ONLY</div>
+        <h2 style="margin:2px 0 0 0;font-size:17px;" id="audioOnlyRoleTitle">Χειριστής Ήχου Δωματίων</h2>
+      </div>
+      <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Έξοδος / Αλλαγή PIN</button>
+    </div>
+    <div id="audioOnlyMount"></div>
+  </div>
+</div>
+
+<!-- PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY -->
 <div id="roomDisplayOverlay" class="room-display-overlay" onclick="unlockRoomAudio()">
   <div id="rdTimerBig" class="rd-timer">45:00</div>
   <div id="rdHintBox" class="rd-hint-box"></div>
@@ -380,10 +422,10 @@
 <header>
   <div class="brand">
     <h1>Κως 1933 — Xmas Escape</h1>
-    <span>1ο Γυμνάσιο Κω • Multi-Device Live Sync</span>
+    <span>1ο Γυμνάσιο Κω • Dual Teams, POS & Live Sync</span>
   </div>
   <div class="header-actions">
-    <div class="user-pill" onclick="openStaffModal()" title="Ρόλοι, Χρήστες & PIN">
+    <div class="user-pill" onclick="openStaffModal()" title="Ρόλοι, Δικαιώματα & PIN">
       <span>👤</span>
       <span id="currentStaffBadge">Admin • Διαχειριστής</span>
     </div>
@@ -395,15 +437,60 @@
 </header>
 
 <main>
-  <!-- TAB 1: LIVE OPERATIONS -->
+  <!-- TAB 1: LIVE OPERATIONS + DUAL TEAMS + WAITING ROOM + AUDIO -->
   <section id="view-live" class="view active">
     <div id="allergyBanner" class="allergy-banner">
       <div style="font-weight:900;font-size:15px;">⚠️ ΠΡΟΣΟΧΗ ΝΟΣΟΚΟΜΑ — ΔΗΛΩΜΕΝΗ ΑΛΛΕΡΓΙΑ!</div>
       <div id="allergyBannerText" style="font-size:13px;margin-top:4px;"></div>
     </div>
 
+    <!-- DUAL SIMULTANEOUS TEAMS CONTROLLER -->
+    <div class="card" id="secDualTeams">
+      <div class="card-title">
+        <span>👥 Δύο Ομάδες Ταυτόχρονα (Team A & Team B)</span>
+        <span style="font-size:11px;color:var(--sky);">Κλικ σε ομάδα για έλεγχο σταδίου & αλλεργιών</span>
+      </div>
+      <div class="dual-team-grid">
+        <div class="team-slot-card selected-slot" id="slotCardA" onclick="selectTeamSlot('A')">
+          <div class="team-slot-head">
+            <span class="team-slot-title">🅰️ Ομάδα Α (Slot 1)</span>
+            <span class="badge sky" id="slotBadgeA">Κενό</span>
+          </div>
+          <div id="slotNameA" style="font-size:14px;font-weight:800;">Καμία ομάδα</div>
+          <div id="slotMetaA" class="team-slot-meta">Στάδιο: 1. Υποδοχή • Φύλαξη: —</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-xs" onclick="event.stopPropagation(); clearTeamSlot('A')">✕ Εκκαθάριση</button>
+          </div>
+        </div>
+
+        <div class="team-slot-card" id="slotCardB" onclick="selectTeamSlot('B')">
+          <div class="team-slot-head">
+            <span class="team-slot-title">🅱️ Ομάδα Β (Slot 2)</span>
+            <span class="badge role" id="slotBadgeB">Κενό</span>
+          </div>
+          <div id="slotNameB" style="font-size:14px;font-weight:800;">Καμία ομάδα</div>
+          <div id="slotMetaB" class="team-slot-meta">Στάδιο: 1. Υποδοχή • Φύλαξη: —</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-xs" onclick="event.stopPropagation(); clearTeamSlot('B')">✕ Εκκαθάριση</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WAITING ROOM QUEUE -->
+      <div id="secWaitingRoom" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <strong style="font-size:12px;color:var(--sky);">🛋️ Waiting Room (Αίθουσα Αναμονής — <span id="waitingCountLabel">0</span> ομάδες)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="quickWaitName" placeholder="Όνομα ομάδας αναμονής..." style="width:auto;min-width:165px;padding:5px 9px;font-size:12px;" onkeydown="if(event.key==='Enter') addWalkinToWaitingRoom()" />
+            <button type="button" class="btn-sky btn-xs" onclick="addWalkinToWaitingRoom()">+ Αναμονή</button>
+          </div>
+        </div>
+        <div id="waitingRoomList"></div>
+      </div>
+    </div>
+
     <!-- ROOM TIMER & SCREEN LAUNCHER -->
-    <div class="card">
+    <div class="card" id="secTimer">
       <div class="card-title">
         <span>⏱️ Χρονόμετρο & Οθόνη Δωματίου</span>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -432,80 +519,79 @@
       </div>
     </div>
 
-    <!-- ROOM MUSIC, VOICE MESSAGES & SOUND EFFECTS REMOTE CONTROLLER -->
-    <div class="card">
-      <div class="card-title">
-        <span>🎵 Ήχος Δωματίου (Remote από Κινητό → Αναπαραγωγή στην Οθόνη Δωματίου)</span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <select id="audioTargetRoomSelect" style="padding:5px 8px;font-size:11px;width:auto;">
-            <option value="ALL">🔊 Κύρια Μουσική: Όλα τα Δωμάτια</option>
-            <option value="room1">🔊 Κύρια Μουσική: Μόνο Δωμ. 1</option>
-            <option value="room2">🔊 Κύρια Μουσική: Μόνο Δωμ. 2</option>
-          </select>
-          <button type="button" class="btn-secondary btn-xs" onclick="openAudioSetupModal()">⚙️ Ήχοι / MP3</button>
-        </div>
-      </div>
-
-      <!-- MAIN MUSIC TRACK BOX -->
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div>
-            <div style="font-size:11px;color:var(--gold);font-weight:800;">ΚΥΡΙΟ TRACK ΜΟΥΣΙΚΗΣ ΔΩΜΑΤΙΟΥ</div>
-            <div id="mainTrackStatus" style="font-size:13px;font-weight:700;">⏸ Σταματημένο</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn-emerald btn-sm" onclick="controlMainMusic('play')">▶ Play Music</button>
-            <button type="button" class="btn-gold btn-sm" onclick="controlMainMusic('pause')">⏸ Pause</button>
-            <button type="button" class="btn-danger-outline btn-sm" onclick="controlMainMusic('stop')">⏹ Stop</button>
+    <!-- ROOM MUSIC, VOICE MESSAGES & SOUND EFFECTS REMOTE CONTROLLER (MOUNTED HERE OR IN AUDIO-ONLY OVERLAY) -->
+    <div class="card" id="secAudio">
+      <div id="audioControllerHost">
+        <div class="card-title">
+          <span>🎵 Ήχος Δωματίου (Remote από Κινητό → Αναπαραγωγή στην Οθόνη Δωματίου)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="audioTargetRoomSelect" onchange="changeMainMusicTargetRoom()" style="padding:5px 8px;font-size:11px;width:auto;">
+              <option value="ALL">🔊 Κύρια Μουσική: Όλα τα Δωμάτια</option>
+              <option value="room1">🔊 Κύρια Μουσική: Μόνο Δωμ. 1</option>
+              <option value="room2">🔊 Κύρια Μουσική: Μόνο Δωμ. 2</option>
+            </select>
+            <button type="button" class="btn-secondary btn-xs" onclick="openAudioSetupModal()">⚙️ Ήχοι / MP3</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;">
-          <select id="mainTrackPresetSelect" onchange="changeMainTrackPreset()" style="padding:8px 10px;font-size:12px;">
-            <option value="synth_horror">🎼 Ατμοσφαιρικό Χειρουργείο 1933 (Ενσωματωμένο)</option>
-            <option value="synth_heartbeat">💓 Σκοτεινός Παλμός & Σασπένς (Ενσωματωμένο)</option>
-            <option value="synth_xmas_eerie">🎄 Στοιχειωμένα Χριστούγεννα (Ενσωματωμένο)</option>
-            <option value="custom_url">🔗 Custom MP3 / Audio URL (από Ρυθμίσεις)</option>
-          </select>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:12px;">🔊</span>
-            <input type="range" id="mainMusicVolume" min="0" max="100" value="65" onchange="updateMainMusicVolume(this.value)" style="padding:0;" />
+
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <div style="font-size:11px;color:var(--gold);font-weight:800;">ΚΥΡΙΟ TRACK ΜΟΥΣΙΚΗΣ ΔΩΜΑΤΙΟΥ</div>
+              <div id="mainTrackStatus" style="font-size:13px;font-weight:700;">⏸ Σταματημένο</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-emerald btn-sm" onclick="controlMainMusic('play')">▶ Play Music</button>
+              <button type="button" class="btn-gold btn-sm" onclick="controlMainMusic('pause')">⏸ Pause</button>
+              <button type="button" class="btn-danger-outline btn-sm" onclick="controlMainMusic('stop')">⏹ Stop</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;">
+            <select id="mainTrackPresetSelect" onchange="changeMainTrackPreset()" style="padding:8px 10px;font-size:12px;">
+              <option value="synth_horror">🎼 Ατμοσφαιρικό Χειρουργείο 1933 (Ενσωματωμένο)</option>
+              <option value="synth_heartbeat">💓 Σκοτεινός Παλμός & Σασπένς (Ενσωματωμένο)</option>
+              <option value="synth_xmas_eerie">🎄 Στοιχειωμένα Χριστούγεννα (Ενσωματωμένο)</option>
+              <option value="custom_url">🔗 Custom MP3 / Audio URL (από Ρυθμίσεις)</option>
+            </select>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:12px;">🔊</span>
+              <input type="range" id="mainMusicVolume" min="0" max="100" value="65" onchange="updateMainMusicVolume(this.value)" style="padding:0;" />
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- QUICK LIVE TALKING / VOICE ANNOUNCEMENT BAR -->
-      <div style="background:rgba(245, 158, 11, 0.08);border:1px solid rgba(245, 158, 11, 0.35);border-radius:12px;padding:10px;margin-bottom:12px;">
-        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;">🗣️ Άμεσο Φωνητικό Μήνυμα (Talking στο Δωμάτιο)</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <select id="quickTalkRoom" style="padding:7px 9px;font-size:12px;width:auto;">
-            <option value="ALL">📺 Όλα τα Δωμάτια</option>
-            <option value="room1">📺 Δωμάτιο 1</option>
-            <option value="room2">📺 Δωμάτιο 2</option>
-          </select>
-          <label class="toggle-box" style="margin-bottom:0;padding:6px 10px;flex:1;">
-            <span style="font-size:11px;">⏸ Παύση Μουσικής όσο μιλάει</span>
-            <input type="checkbox" id="quickTalkPauseMusic" checked />
-          </label>
+        <div style="background:rgba(245, 158, 11, 0.08);border:1px solid rgba(245, 158, 11, 0.35);border-radius:12px;padding:10px;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;">🗣️ Άμεσο Φωνητικό Μήνυμα (Talking στο Δωμάτιο)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <select id="quickTalkRoom" style="padding:7px 9px;font-size:12px;width:auto;">
+              <option value="ALL">📺 Όλα τα Δωμάτια</option>
+              <option value="room1">📺 Δωμάτιο 1</option>
+              <option value="room2">📺 Δωμάτιο 2</option>
+            </select>
+            <label class="toggle-box" style="margin-bottom:0;padding:6px 10px;flex:1;">
+              <span style="font-size:11px;">⏸ Παύση Μουσικής όσο μιλάει</span>
+              <input type="checkbox" id="quickTalkPauseMusic" checked />
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="quickTalkInput" placeholder="Γράψτε ό,τι θέλετε να ακουστεί δυνατά με φωνή..." onkeydown="if(event.key==='Enter') sendQuickVoiceMessage()" />
+            <button type="button" class="btn-gold btn-sm" onclick="sendQuickVoiceMessage()">🗣️ Εκφώνηση</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="quickTalkInput" placeholder="Γράψτε ό,τι θέλετε να ακουστεί δυνατά με φωνή..." onkeydown="if(event.key==='Enter') sendQuickVoiceMessage()" />
-          <button type="button" class="btn-gold btn-sm" onclick="sendQuickVoiceMessage()">🗣️ Εκφώνηση</button>
-        </div>
-      </div>
 
-      <!-- SOUNDBOARD HEADER -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-        <span style="font-size:12px;font-weight:800;color:var(--sky);">🎛️ Sound Effects & Αποθηκευμένα Ηχητικά Μηνύματα</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-danger-outline btn-xs" onclick="stopAllSfxAndVoice()">⏹ Stop Εφέ/Φωνής</button>
-          <button type="button" class="btn-emerald btn-xs" onclick="openAudioSetupModal()">+ Προσθήκη Εφέ / Φωνής</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:12px;font-weight:800;color:var(--sky);">🎛️ Sound Effects & Αποθηκευμένα Ηχητικά Μηνύματα</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-danger-outline btn-xs" onclick="stopAllSfxAndVoice()">⏹ Stop Εφέ/Φωνής</button>
+            <button type="button" class="btn-emerald btn-xs" onclick="openAudioSetupModal()">+ Προσθήκη Εφέ / Φωνής</button>
+          </div>
         </div>
+        <div id="soundboardGrid" class="sfx-grid"></div>
       </div>
-      <div id="soundboardGrid" class="sfx-grid"></div>
     </div>
 
     <!-- HINT SENDER TO ROOM SCREENS -->
-    <div class="card">
+    <div class="card" id="secHints">
       <div class="card-title">
         <span>💬 Αποστολή Hint / Μηνύματος στις Οθόνες Δωματίων</span>
         <button type="button" class="btn-danger-outline btn-xs" onclick="clearLiveHint()">✕ Απόκρυψη από Οθόνη</button>
@@ -536,8 +622,10 @@
     </div>
 
     <!-- TEAM STAGE PIPELINE -->
-    <div class="card">
-      <div class="card-title"><span>📍 Πορεία Ενεργής Ομάδας</span></div>
+    <div class="card" id="secStages">
+      <div class="card-title">
+        <span>📍 Πορεία Ενεργής Ομάδας (<span id="stageTargetLabel">Ομάδα Α</span>)</span>
+      </div>
       <div class="pipeline" id="pipelineGrid">
         <button type="button" class="stage-btn active" data-stage="0" onclick="setStage(0)">1. Υποδοχή<br><small>Check-in</small></button>
         <button type="button" class="stage-btn" data-stage="1" onclick="setStage(1)">2. Ελιξίριο<br><small>Νοσοκόμα</small></button>
@@ -548,7 +636,7 @@
     </div>
 
     <!-- KPI CARDS -->
-    <div class="grid-4">
+    <div class="grid-4" id="secKpis">
       <div class="card" style="text-align:center;margin-bottom:0;padding:12px 8px;">
         <div style="font-size:10px;color:var(--muted);">ΚΡΑΤΗΣΕΙΣ</div>
         <div id="kpiBookings" style="font-size:20px;font-weight:900;color:var(--gold);">0</div>
@@ -573,7 +661,13 @@
     <div class="card">
       <div class="card-title">
         <span>📝 Check-In Ομάδας & Ψηφιακή Υπογραφή</span>
-        <button type="button" class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="ciTargetSlot" style="width:auto;padding:5px 8px;font-size:11px;">
+            <option value="A">→ Slot: Ομάδα Α</option>
+            <option value="B">→ Slot: Ομάδα Β</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" onclick="clearCheckinForm()">Καθαρισμός</button>
+        </div>
       </div>
 
       <div class="grid-2" style="margin-bottom:10px;">
@@ -631,10 +725,10 @@
 
       <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
         <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
-        • Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
-        • Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
-        • Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
-        • Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
+        - Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
+        - Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
+        - Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
+        - Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
       </div>
 
       <label>✍️ Ψηφιακή Υπογραφή Εκπροσώπου Ομάδας</label>
@@ -655,17 +749,31 @@
     </div>
   </section>
 
-  <!-- TAB 3: BOOKINGS MANAGER + UNDO CHECK-IN + SWAP HOURS -->
+  <!-- TAB 3: RECEPTION POS & BOOKINGS MANAGER -->
   <section id="view-bookings" class="view">
     <div class="card">
       <div class="card-title">
-        <span>📅 Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
+        <span>🧾 Υποδοχή POS & Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
           <button type="button" class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
           <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
           <button type="button" class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
           <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" onchange="handleFileImport(event)" />
+        </div>
+      </div>
+
+      <!-- POS AUTO-NEXT BOOKING & QUICK SEARCH BAR -->
+      <div class="pos-bar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:900;color:var(--emerald);">⚡ POS ΕΠΟΜΕΝΗ ΚΡΑΤΗΣΗ (ΑΥΤΟΜΑΤΗ ΕΠΙΛΟΓΗ)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-emerald btn-xs" onclick="loadNextBookingToCheckin()">⚡ Άμεσο Check-In Επόμενης</button>
+            <button type="button" class="btn-sky btn-xs" onclick="sendNextBookingToWaitingRoom()">🛋️ Στο Waiting Room</button>
+          </div>
+        </div>
+        <div id="posNextBookingBox" class="pos-next-card">
+          <span style="font-size:12px;color:var(--muted);">Αναζήτηση επόμενης εκκρεμούς κράτησης...</span>
         </div>
       </div>
 
@@ -681,8 +789,11 @@
           </select>
         </div>
         <div>
-          <label>Αναζήτηση Ονόματος / Τηλεφώνου / Ώρας</label>
-          <input type="text" id="searchBooking" placeholder="π.χ. Ντάνιελ, 17:00, 6944..." oninput="renderBookings()" />
+          <label>🔍 Γρήγορη Αναζήτηση POS (Όνομα, Τηλέφωνο, Ώρα, Παίκτης)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="searchBooking" placeholder="π.χ. Ντάνιελ, 17:00, 6944..." oninput="renderBookings()" />
+            <button type="button" class="btn-secondary btn-sm" onclick="clearBookingSearch()">✕</button>
+          </div>
         </div>
       </div>
 
@@ -718,7 +829,7 @@
     </div>
   </section>
 
-  <!-- TAB 4: DIGITAL RECEIPT & HISTORY (WITH UNDO CHECK-IN) -->
+  <!-- TAB 4: DIGITAL RECEIPT & HISTORY -->
   <section id="view-receipt" class="view">
     <div class="card">
       <div class="card-title">
@@ -767,7 +878,6 @@
     <p style="font-size:12px;color:var(--muted);margin-top:0;">
       Η οθόνη δωματίου είναι κατάμαυρη (#000000) και δείχνει αποκλειστικά το χρονόμετρο και τα hints.
     </p>
-
     <div style="margin-bottom:10px;">
       <label>Επιλογή Οθόνης</label>
       <select id="cfgScreenSelect" onchange="loadRoomScreenConfigFields()">
@@ -775,7 +885,6 @@
         <option value="room2">Οθόνη Δωματίου 2 (Χειρουργείο)</option>
       </select>
     </div>
-
     <div class="grid-2" style="margin-bottom:10px;">
       <div>
         <label>Χρώμα Χρονομέτρου</label>
@@ -796,12 +905,10 @@
         </select>
       </div>
     </div>
-
     <label class="toggle-box" style="margin-bottom:14px;">
       <span>💬 Εμφάνιση των Hints στην οθόνη</span>
       <input type="checkbox" id="cfgScreenShowHints" checked />
     </label>
-
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn-secondary" style="flex:1;" onclick="closeRoomScreenConfigModal()">Ακύρωση</button>
       <button type="button" class="btn-sky" style="flex:2;" onclick="saveRoomScreenConfig()">💾 Αποθήκευση & Συγχρονισμός</button>
@@ -816,12 +923,10 @@
       <strong style="font-size:16px;color:var(--gold);">🎵 Ρύθμιση Μουσικής, Εφέ & Ηχητικών Μηνυμάτων</strong>
       <button type="button" class="btn-secondary btn-sm" onclick="closeAudioSetupModal()">✕</button>
     </div>
-
     <div style="background:var(--surface-2);padding:11px;border-radius:10px;margin-bottom:12px;border:1px solid var(--border);">
       <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">1. Custom MP3 URL για Κύριο Track Μουσικής</div>
       <input type="url" id="customMainTrackUrlInput" placeholder="https://.../background-music.mp3" />
     </div>
-
     <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
       <div style="font-size:12px;font-weight:800;color:var(--emerald);margin-bottom:8px;">2. Προσθήκη Νέου Sound Effect ή Talking Μηνύματος</div>
       <div class="grid-2" style="margin-bottom:8px;">
@@ -843,7 +948,6 @@
           </select>
         </div>
       </div>
-
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
           <label>Σε ποιο δωμάτιο θα παίζει;</label>
@@ -861,17 +965,14 @@
           </label>
         </div>
       </div>
-
       <div id="newSfxPayloadWrap" style="margin-bottom:8px;">
         <label id="newSfxPayloadLabel">Κείμενο που θα εκφωνηθεί δυνατά στο δωμάτιο</label>
         <input type="text" id="newSfxPayload" placeholder="π.χ. Προσοχή! Ο χρόνος σας τελειώνει!" />
       </div>
       <button type="button" class="btn-emerald btn-sm" style="width:100%;" onclick="addCustomSoundButton()">+ Προσθήκη στο Soundboard</button>
     </div>
-
-    <div style="font-size:12px;font-weight:800;color:var(--sky);margin-bottom:6px;">3. Επεξεργασία Υπαρχόντων Κουμπιών Soundboard (Δωμάτιο & Παύση Μουσικής)</div>
+    <div style="font-size:12px;font-weight:800;color:var(--sky);margin-bottom:6px;">3. Επεξεργασία Υπαρχόντων Κουμπιών Soundboard</div>
     <div id="audioButtonsManageList" style="margin-bottom:12px;"></div>
-
     <div style="margin-top:12px;display:flex;justify-content:flex-end;">
       <button type="button" class="btn-gold btn-sm" onclick="saveAudioSetupSettings()">💾 Αποθήκευση Ρυθμίσεων Ήχου</button>
     </div>
@@ -885,9 +986,6 @@
       <strong style="font-size:16px;color:var(--violet);">⇄ Ανταλλαγή / Μεταφορά Ώρας Κρατήσεων</strong>
       <button type="button" class="btn-secondary btn-sm" onclick="closeSwapModal()">✕</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-top:0;">
-      Επιλέξτε την 1η κράτηση και είτε ανταλλάξτε την ώρα της με μια 2η κράτηση είτε μετακινήστε την σε νέα ελεύθερη ώρα.
-    </p>
     <div style="margin-bottom:10px;">
       <label>1η Κράτηση (Ομάδα Α)</label>
       <select id="swapBkA"></select>
@@ -900,18 +998,12 @@
       </select>
     </div>
     <div id="swapTargetBookingWrap" style="margin-bottom:12px;">
-      <label>2η Κράτηση (Ομάδα Β — θα πάρει την ώρα της Ομάδας Α)</label>
+      <label>2η Κράτηση (Ομάδα Β)</label>
       <select id="swapBkB"></select>
     </div>
     <div id="swapNewSlotWrap" style="display:none;margin-bottom:12px;" class="grid-2">
-      <div>
-        <label>Νέα Ημερομηνία</label>
-        <input type="date" id="swapNewDate" value="2026-12-12" />
-      </div>
-      <div>
-        <label>Νέα Ώρα</label>
-        <input type="time" id="swapNewTime" value="17:00" />
-      </div>
+      <div><label>Νέα Ημερομηνία</label><input type="date" id="swapNewDate" value="2026-12-12" /></div>
+      <div><label>Νέα Ώρα</label><input type="time" id="swapNewTime" value="17:00" /></div>
     </div>
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn-secondary" style="flex:1;" onclick="closeSwapModal()">Ακύρωση</button>
@@ -929,30 +1021,15 @@
     </div>
     <input type="hidden" id="editBkId" />
     <div class="grid-2" style="margin-bottom:10px;">
-      <div>
-        <label>Ημερομηνία</label>
-        <input type="date" id="editBkDate" />
-      </div>
-      <div>
-        <label>Ώρα</label>
-        <input type="time" id="editBkTime" />
-      </div>
+      <div><label>Ημερομηνία</label><input type="date" id="editBkDate" /></div>
+      <div><label>Ώρα</label><input type="time" id="editBkTime" /></div>
     </div>
     <div class="grid-2" style="margin-bottom:10px;">
-      <div>
-        <label>Όνομα Υπευθύνου</label>
-        <input type="text" id="editBkContact" />
-      </div>
-      <div>
-        <label>Όνομα Ομάδας</label>
-        <input type="text" id="editBkTeam" />
-      </div>
+      <div><label>Όνομα Υπευθύνου</label><input type="text" id="editBkContact" /></div>
+      <div><label>Όνομα Ομάδας</label><input type="text" id="editBkTeam" /></div>
     </div>
     <div class="grid-2" style="margin-bottom:10px;">
-      <div>
-        <label>Τηλέφωνο</label>
-        <input type="tel" id="editBkPhone" />
-      </div>
+      <div><label>Τηλέφωνο</label><input type="tel" id="editBkPhone" /></div>
       <div>
         <label>Κατάσταση Κράτησης</label>
         <select id="editBkStatus">
@@ -963,18 +1040,9 @@
       </div>
     </div>
     <div class="grid-3" style="margin-bottom:10px;">
-      <div>
-        <label><15 ετών (3€)</label>
-        <input type="number" id="editBkU15" min="0" max="6" />
-      </div>
-      <div>
-        <label>15+ ετών (5€)</label>
-        <input type="number" id="editBkO15" min="0" max="6" />
-      </div>
-      <div>
-        <label>Εκπ/κοί (0€)</label>
-        <input type="number" id="editBkTeacher" min="0" max="6" />
-      </div>
+      <div><label><15 ετών (3€)</label><input type="number" id="editBkU15" min="0" max="6" /></div>
+      <div><label>15+ ετών (5€)</label><input type="number" id="editBkO15" min="0" max="6" /></div>
+      <div><label>Εκπ/κοί (0€)</label><input type="number" id="editBkTeacher" min="0" max="6" /></div>
     </div>
     <div style="margin-bottom:10px;">
       <label>Ονόματα Παικτών (χωρισμένα με κόμμα)</label>
@@ -997,11 +1065,11 @@
   </div>
 </div>
 
-<!-- STAFF ROLES & PIN USER MANAGEMENT MODAL -->
+<!-- STAFF ROLES, PERMISSIONS & PIN MANAGEMENT MODAL -->
 <div id="staffModal" class="modal-backdrop" onclick="if(event.target===this) closeStaffModal()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:16px;color:var(--violet);">👤 Χρήστες, Ρόλοι & Κωδικοί PIN</strong>
+      <strong style="font-size:16px;color:var(--violet);">👤 Ρόλοι, Δικαιώματα & Κωδικοί PIN</strong>
       <button type="button" class="btn-secondary btn-sm" onclick="closeStaffModal()">✕</button>
     </div>
     <div style="background:var(--surface-2);padding:10px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1012,31 +1080,42 @@
       <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Αλλαγή Χρήστη / PIN</button>
     </div>
 
-    <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">Λίστα Χρηστών, Ρόλων & PIN (Synced)</div>
+    <!-- ADMIN ROLE PERMISSIONS MATRIX -->
+    <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid rgba(245,158,11,0.35);margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="font-size:12px;color:var(--gold);">🛡️ Κλείδωμα Δικαιωμάτων ανά Ρόλο (Admin Only)</strong>
+        <select id="permRoleSelect" onchange="renderRolePermissionsMatrix()" style="width:auto;padding:4px 8px;font-size:11px;">
+          <option value="reception">Υποδοχή</option>
+          <option value="nurse">Νοσοκόμα</option>
+          <option value="gm_room1">GM Δωμ. 1</option>
+          <option value="gm_room2">GM Δωμ. 2</option>
+          <option value="audio_only">Audio Player Only</option>
+          <option value="photobooth">Photobooth</option>
+        </select>
+      </div>
+      <div id="rolePermissionsMatrix"></div>
+    </div>
+
+    <div style="font-size:12px;font-weight:800;color:var(--sky);margin-bottom:6px;">Λίστα Χρηστών, Ρόλων & PIN (Synced)</div>
     <div id="staffUsersList" style="margin-bottom:12px;"></div>
 
     <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid var(--border);">
       <div style="font-size:12px;font-weight:700;margin-bottom:8px;">+ Προσθήκη Νέου Χρήστη με Ρόλο & PIN</div>
       <div class="grid-3" style="margin-bottom:8px;">
-        <div>
-          <label>Όνομα</label>
-          <input type="text" id="newStaffName" placeholder="π.χ. Άννα" />
-        </div>
+        <div><label>Όνομα</label><input type="text" id="newStaffName" placeholder="π.χ. Άννα" /></div>
         <div>
           <label>Ρόλος</label>
           <select id="newStaffRole">
-            <option value="admin">Admin (Πλήρης Πρόσβαση)</option>
-            <option value="reception">Υποδοχή (Check-In & Κρατήσεις)</option>
-            <option value="nurse">Νοσοκόμα (Ελιξίριο & Αλλεργίες)</option>
-            <option value="gm_room1">Game Master Δωμ. 1</option>
-            <option value="gm_room2">Game Master Δωμ. 2</option>
-            <option value="photobooth">Photobooth & Έξοδος</option>
+            <option value="admin">Admin (Πλήρης)</option>
+            <option value="reception">Υποδοχή POS</option>
+            <option value="nurse">Νοσοκόμα</option>
+            <option value="gm_room1">GM Δωμ. 1</option>
+            <option value="gm_room2">GM Δωμ. 2</option>
+            <option value="audio_only">🎵 Audio Player Only</option>
+            <option value="photobooth">Photobooth</option>
           </select>
         </div>
-        <div>
-          <label>4-ψήφιο PIN</label>
-          <input type="text" id="newStaffPin" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="π.χ. 5555" />
-        </div>
+        <div><label>4-ψήφιο PIN</label><input type="text" id="newStaffPin" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="π.χ. 5555" /></div>
       </div>
       <button type="button" class="btn-emerald btn-sm" style="width:100%;" onclick="addStaffUser()">Προσθήκη Χρήστη & Ρόλου</button>
     </div>
@@ -1052,7 +1131,7 @@
     </div>
     <label>Firebase Realtime Database URL</label>
     <input type="text" id="cfgDbUrl" value="https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app" style="margin-bottom:10px;" />
-    <label>Κωδικός Δωματίου (Room Code — ίδιος σε όλες τις συσκευές)</label>
+    <label>Κωδικός Δωματίου (Room Code)</label>
     <input type="text" id="cfgRoomCode" value="KOS1933-XMAS" style="margin-bottom:12px;" />
     <div style="display:flex;gap:8px;margin-bottom:12px;">
       <button type="button" class="btn-emerald" style="flex:1;" onclick="saveSyncSettings()">Αποθήκευση & Σύνδεση</button>
@@ -1065,11 +1144,11 @@
 </div>
 
 <nav class="bottom-nav">
-  <button type="button" class="nav-btn active" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
-  <button type="button" class="nav-btn" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
-  <button type="button" class="nav-btn" onclick="switchTab('bookings', this)"><span class="nav-icon">📅</span>Κρατήσεις</button>
-  <button type="button" class="nav-btn" onclick="switchTab('receipt', this)"><span class="nav-icon">🧾</span>Απόδειξη</button>
-  <button type="button" class="nav-btn" onclick="switchTab('reset', this)"><span class="nav-icon">🔄</span>Reset</button>
+  <button type="button" class="nav-btn active" data-tab="live" onclick="switchTab('live', this)"><span class="nav-icon">⏱️</span>Live</button>
+  <button type="button" class="nav-btn" data-tab="checkin" onclick="switchTab('checkin', this)"><span class="nav-icon">✍️</span>Check-In</button>
+  <button type="button" class="nav-btn" data-tab="bookings" onclick="switchTab('bookings', this)"><span class="nav-icon">🧾</span>POS / Κρατ.</button>
+  <button type="button" class="nav-btn" data-tab="receipt" onclick="switchTab('receipt', this)"><span class="nav-icon">📄</span>Απόδειξη</button>
+  <button type="button" class="nav-btn" data-tab="reset" onclick="switchTab('reset', this)"><span class="nav-icon">🔄</span>Reset</button>
 </nav>
 
 <script>
@@ -1077,179 +1156,64 @@ const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebas
 
 const ROLE_DEFINITIONS = {
   admin: { label: "Admin (Πλήρης Πρόσβαση)", defaultTab: "live" },
-  reception: { label: "Υποδοχή (Check-In & Ταμείο)", defaultTab: "checkin" },
+  reception: { label: "Υποδοχή POS (Check-In & Κρατήσεις)", defaultTab: "bookings" },
   nurse: { label: "Νοσοκόμα (Ελιξίριο & Αλλεργίες)", defaultTab: "live" },
   gm_room1: { label: "Game Master Δωμ. 1", defaultTab: "live" },
   gm_room2: { label: "Game Master Δωμ. 2", defaultTab: "live" },
+  audio_only: { label: "🎵 Audio Player Only (Κλειδωμένο)", defaultTab: "live" },
   photobooth: { label: "Photobooth & Έξοδος", defaultTab: "live" }
 };
 
-const PRELOADED_BOOKINGS = [
-  {
-    "id": "bk_20261212_1700",
-    "date": "2026-12-12",
-    "time": "17:00",
-    "teamName": "Ομάδα Ντάνιελ",
-    "contactName": "Ντάνιελ",
-    "phone": "6944684837",
-    "u15Count": 5,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"],
-    "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα",
-    "status": "pending"
+const DEFAULT_ROLE_PERMISSIONS = {
+  admin: {
+    tabs: ["live", "checkin", "bookings", "receipt", "reset"],
+    sections: ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"],
+    audioOnly: false
   },
-  {
-    "id": "bk_20261212_1735",
-    "date": "2026-12-12",
-    "time": "17:35",
-    "teamName": "Ομάδα Παναγιώτης",
-    "contactName": "Παναγιώτης Καραμαγκιολας",
-    "phone": "6986657195",
-    "u15Count": 6,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"],
-    "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης",
-    "status": "pending"
+  reception: {
+    tabs: ["checkin", "bookings", "receipt", "live"],
+    sections: ["secDualTeams", "secWaitingRoom", "secKpis"],
+    audioOnly: false
   },
-  {
-    "id": "bk_20261212_1810",
-    "date": "2026-12-12",
-    "time": "18:10",
-    "teamName": "Ομάδα Αγάπη",
-    "contactName": "Αγάπη Κοντογιαννη",
-    "phone": "6970025694",
-    "u15Count": 3,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"],
-    "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη",
-    "status": "pending"
+  nurse: {
+    tabs: ["live", "receipt"],
+    sections: ["secDualTeams", "secWaitingRoom", "secStages"],
+    audioOnly: false
   },
-  {
-    "id": "bk_20261212_1845",
-    "date": "2026-12-12",
-    "time": "18:45",
-    "teamName": "Ομάδα Μαρία",
-    "contactName": "Μαρία Σανούλη",
-    "phone": "6938245024",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"],
-    "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη",
-    "status": "pending"
+  gm_room1: {
+    tabs: ["live", "reset"],
+    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
+    audioOnly: false
   },
-  {
-    "id": "bk_20261212_1920",
-    "date": "2026-12-12",
-    "time": "19:20",
-    "teamName": "Ομάδα Χρυσώ",
-    "contactName": "Χρυσώ Καλλούδη",
-    "phone": "6999614444",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"],
-    "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα",
-    "status": "pending"
+  gm_room2: {
+    tabs: ["live", "reset"],
+    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
+    audioOnly: false
   },
-  {
-    "id": "bk_20261212_1955",
-    "date": "2026-12-12",
-    "time": "19:55",
-    "teamName": "Ομάδα Ευφροσύνη",
-    "contactName": "Ευφροσύνη Κατσαμούντι",
-    "phone": "6943894373",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"],
-    "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά",
-    "status": "pending"
+  audio_only: {
+    tabs: ["live"],
+    sections: ["secAudio"],
+    audioOnly: true
   },
-  {
-    "id": "bk_20261212_2030",
-    "date": "2026-12-12",
-    "time": "20:30",
-    "teamName": "Ομάδα Ανθή",
-    "contactName": "Ανθή Χρυδίδη",
-    "phone": "6988655428",
-    "u15Count": 3,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"],
-    "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη",
-    "status": "pending"
-  },
-  {
-    "id": "bk_20261212_2105",
-    "date": "2026-12-12",
-    "time": "21:05",
-    "teamName": "Ομάδα Ντίνος",
-    "contactName": "Ντίνος Τσάππος",
-    "phone": "6944334615",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"],
-    "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία",
-    "status": "pending"
-  },
-  {
-    "id": "bk_20261212_2140",
-    "date": "2026-12-12",
-    "time": "21:40",
-    "teamName": "Ομάδα Νίκος",
-    "contactName": "Νίκος Μπραέσσας",
-    "phone": "6932281758",
-    "u15Count": 5,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"],
-    "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ",
-    "status": "pending"
-  },
-  {
-    "id": "bk_20261212_2215",
-    "date": "2026-12-12",
-    "time": "22:15",
-    "teamName": "Ομάδα Τάνια",
-    "contactName": "Τάνια Νικόλοβα",
-    "phone": "6993520617",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"],
-    "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ",
-    "status": "pending"
-  },
-  {
-    "id": "bk_20261212_2250",
-    "date": "2026-12-12",
-    "time": "22:50",
-    "teamName": "Ομάδα Διαμαντής",
-    "contactName": "Διαμαντής",
-    "phone": "6936981599",
-    "u15Count": 4,
-    "o15Count": 0,
-    "teacherCount": 0,
-    "photobooth": false,
-    "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"],
-    "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης",
-    "status": "pending"
+  photobooth: {
+    tabs: ["live", "receipt"],
+    sections: ["secDualTeams"],
+    audioOnly: false
   }
+};
+
+const PRELOADED_BOOKINGS = [
+  { "id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα", "status": "pending" },
+  { "id": "bk_20261212_1735", "date": "2026-12-12", "time": "17:35", "teamName": "Ομάδα Παναγιώτης", "contactName": "Παναγιώτης Καραμαγκιολας", "phone": "6986657195", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"], "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης", "status": "pending" },
+  { "id": "bk_20261212_1810", "date": "2026-12-12", "time": "18:10", "teamName": "Ομάδα Αγάπη", "contactName": "Αγάπη Κοντογιαννη", "phone": "6970025694", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"], "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη", "status": "pending" },
+  { "id": "bk_20261212_1845", "date": "2026-12-12", "time": "18:45", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Σανούλη", "phone": "6938245024", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"], "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη", "status": "pending" },
+  { "id": "bk_20261212_1920", "date": "2026-12-12", "time": "19:20", "teamName": "Ομάδα Χρυσώ", "contactName": "Χρυσώ Καλλούδη", "phone": "6999614444", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"], "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα", "status": "pending" },
+  { "id": "bk_20261212_1955", "date": "2026-12-12", "time": "19:55", "teamName": "Ομάδα Ευφροσύνη", "contactName": "Ευφροσύνη Κατσαμούντι", "phone": "6943894373", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"], "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά", "status": "pending" },
+  { "id": "bk_20261212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Ανθή", "contactName": "Ανθή Χρυδίδη", "phone": "6988655428", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"], "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη", "status": "pending" },
+  { "id": "bk_20261212_2105", "date": "2026-12-12", "time": "21:05", "teamName": "Ομάδα Ντίνος", "contactName": "Ντίνος Τσάππος", "phone": "6944334615", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"], "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία", "status": "pending" },
+  { "id": "bk_20261212_2140", "date": "2026-12-12", "time": "21:40", "teamName": "Ομάδα Νίκος", "contactName": "Νίκος Μπραέσσας", "phone": "6932281758", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"], "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ", "status": "pending" },
+  { "id": "bk_20261212_2215", "date": "2026-12-12", "time": "22:15", "teamName": "Ομάδα Τάνια", "contactName": "Τάνια Νικόλοβα", "phone": "6993520617", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"], "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ", "status": "pending" },
+  { "id": "bk_20261212_2250", "date": "2026-12-12", "time": "22:50", "teamName": "Ομάδα Διαμαντής", "contactName": "Διαμαντής", "phone": "6936981599", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"], "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης", "status": "pending" }
 ];
 
 const DEFAULT_STAFF_USERS = [
@@ -1257,7 +1221,8 @@ const DEFAULT_STAFF_USERS = [
   { id: "u_rec", name: "Υποδοχή", role: "reception", pin: "1111" },
   { id: "u_nurse", name: "Νοσοκόμα", role: "nurse", pin: "2222" },
   { id: "u_gm1", name: "GM Δωμ. 1", role: "gm_room1", pin: "3333" },
-  { id: "u_gm2", name: "GM Δωμ. 2", role: "gm_room2", pin: "4444" }
+  { id: "u_gm2", name: "GM Δωμ. 2", role: "gm_room2", pin: "4444" },
+  { id: "u_dj", name: "Audio DJ", role: "audio_only", pin: "5555" }
 ];
 
 const DEFAULT_SOUND_BUTTONS = [
@@ -1272,16 +1237,8 @@ const DEFAULT_SOUND_BUTTONS = [
 ];
 
 const DEFAULT_SCREEN_CONFIGS = {
-  room1: {
-    timerColor: "#ffffff",
-    timerSize: "xxl",
-    showHints: true
-  },
-  room2: {
-    timerColor: "#ffffff",
-    timerSize: "xxl",
-    showHints: true
-  }
+  room1: { timerColor: "#ffffff", timerSize: "xxl", showHints: true },
+  room2: { timerColor: "#ffffff", timerSize: "xxl", showHints: true }
 };
 
 const DEFAULT_RESET_TASKS = [
@@ -1292,10 +1249,19 @@ const DEFAULT_RESET_TASKS = [
   { id: "r5", text: "🎒 Υποδοχή: Επιστροφή κινητών/αντικειμένων & έλεγχος αριθμού φύλαξης", done: false }
 ];
 
+const STAGE_NAMES = ["1. Υποδοχή", "2. Ελιξίριο", "3. Δωμάτιο 1", "4. Δωμάτιο 2", "5. Έξοδος"];
+
 let appState = {
   bookings: [],
   checkins: [],
   staffUsers: DEFAULT_STAFF_USERS,
+  rolePermissions: JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS)),
+  waitingRoom: [],
+  activeTeamA: null,
+  activeTeamB: null,
+  selectedTeamSlot: "A",
+  stageA: 0,
+  stageB: 0,
   activeTeam: null,
   stage: 0,
   liveHint: "",
@@ -1344,14 +1310,241 @@ let musicDuckingActive = false;
 let musicDuckingTimer = null;
 
 function getRoleLabel(roleKey) {
-  if (ROLE_DEFINITIONS[roleKey]) return ROLE_DEFINITIONS[roleKey].label;
-  return roleKey || "Προσωπικό";
+  return (ROLE_DEFINITIONS[roleKey] && ROLE_DEFINITIONS[roleKey].label) || roleKey || "Προσωπικό";
 }
 
 function getRoomBadgeLabel(roomKey) {
   if (roomKey === "room1") return "Δωμ. 1";
   if (roomKey === "room2") return "Δωμ. 2";
   return "Όλα";
+}
+
+function getPermissionsForRole(roleKey) {
+  const base = DEFAULT_ROLE_PERMISSIONS[roleKey] || DEFAULT_ROLE_PERMISSIONS.reception;
+  const custom = appState.rolePermissions && appState.rolePermissions[roleKey];
+  if (!custom) return base;
+  return {
+    tabs: Array.isArray(custom.tabs) ? custom.tabs : base.tabs,
+    sections: Array.isArray(custom.sections) ? custom.sections : base.sections,
+    audioOnly: typeof custom.audioOnly === "boolean" ? custom.audioOnly : base.audioOnly
+  };
+}
+
+// ================= DUAL TEAM SLOTS & WAITING ROOM =================
+function getSelectedSlot() {
+  return appState.selectedTeamSlot === "B" ? "B" : "A";
+}
+
+function selectTeamSlot(slot) {
+  appState.selectedTeamSlot = slot === "B" ? "B" : "A";
+  syncPrimaryActiveTeamMirror();
+  pushToCloud();
+}
+
+function syncPrimaryActiveTeamMirror() {
+  const slot = getSelectedSlot();
+  if (slot === "B") {
+    appState.activeTeam = appState.activeTeamB || appState.activeTeamA || null;
+    appState.stage = appState.activeTeamB ? (appState.stageB || 0) : (appState.stageA || 0);
+  } else {
+    appState.activeTeam = appState.activeTeamA || appState.activeTeamB || null;
+    appState.stage = appState.activeTeamA ? (appState.stageA || 0) : (appState.stageB || 0);
+  }
+}
+
+function assignTeamToSlot(record, slot) {
+  const target = slot === "B" ? "B" : "A";
+  if (target === "B") {
+    appState.activeTeamB = record;
+    appState.stageB = 1;
+  } else {
+    appState.activeTeamA = record;
+    appState.stageA = 1;
+  }
+  appState.selectedTeamSlot = target;
+  syncPrimaryActiveTeamMirror();
+}
+
+function clearTeamSlot(slot) {
+  if (slot === "B") {
+    appState.activeTeamB = null;
+    appState.stageB = 0;
+  } else {
+    appState.activeTeamA = null;
+    appState.stageA = 0;
+  }
+  syncPrimaryActiveTeamMirror();
+  pushToCloud();
+}
+
+function addWalkinToWaitingRoom() {
+  const inp = document.getElementById("quickWaitName");
+  const name = inp.value.trim();
+  if (!name) return;
+  inp.value = "";
+  const entry = {
+    id: "wait_" + Date.now(),
+    teamName: name,
+    phone: "",
+    playersCount: 4,
+    allergies: "Καμία αλλεργία",
+    arrivedAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
+  };
+  appState.waitingRoom = (appState.waitingRoom || []).concat([entry]);
+  pushToCloud();
+}
+
+function sendNextBookingToWaitingRoom() {
+  const nextBk = getNextPendingBooking();
+  if (!nextBk) {
+    alert("Δεν υπάρχει εκκρεμής κράτηση για το Waiting Room.");
+    return;
+  }
+  const already = (appState.waitingRoom || []).some(w => w.bookingId === nextBk.id);
+  if (already) {
+    alert("Η ομάδα βρίσκεται ήδη στο Waiting Room.");
+    return;
+  }
+  const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 4);
+  appState.waitingRoom = (appState.waitingRoom || []).concat([{
+    id: "wait_" + Date.now(),
+    bookingId: nextBk.id,
+    teamName: nextBk.contactName || nextBk.teamName,
+    phone: nextBk.phone || "",
+    playersCount: count,
+    allergies: "Καμία αλλεργία",
+    arrivedAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
+  }]);
+  pushToCloud();
+}
+
+function seatWaitingTeamIntoSlot(waitId, slot) {
+  const item = (appState.waitingRoom || []).find(w => w.id === waitId);
+  if (!item) return;
+  appState.waitingRoom = (appState.waitingRoom || []).filter(w => w.id !== waitId);
+  const rec = {
+    id: "ci_wait_" + Date.now(),
+    bookingId: item.bookingId || null,
+    teamName: item.teamName,
+    locker: "—",
+    dateTime: new Date().toLocaleString("el-GR"),
+    phone: item.phone || "",
+    players: Array.from({ length: item.playersCount || 4 }, (_, i) => ({ name: "Παίκτης " + (i + 1), type: "<15", price: 3 })),
+    allergies: item.allergies || "Καμία αλλεργία",
+    photobooth: false,
+    social: true,
+    total: (item.playersCount || 4) * 3,
+    checkedInBy: (getLoggedStaff() && getLoggedStaff().name) || "Staff",
+    createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
+  };
+  assignTeamToSlot(rec, slot);
+  pushToCloud();
+}
+
+function removeWaitingItem(waitId) {
+  appState.waitingRoom = (appState.waitingRoom || []).filter(w => w.id !== waitId);
+  pushToCloud();
+}
+
+function renderWaitingRoom() {
+  const listEl = document.getElementById("waitingRoomList");
+  const countEl = document.getElementById("waitingCountLabel");
+  if (!listEl || !countEl) return;
+  const list = appState.waitingRoom || [];
+  countEl.textContent = list.length;
+  if (list.length === 0) {
+    listEl.innerHTML = "<div style='font-size:12px;color:var(--muted);text-align:center;padding:6px;'>Δεν υπάρχουν ομάδες στο Waiting Room αυτή τη στιγμή.</div>";
+    return;
+  }
+  listEl.innerHTML = list.map(w =>
+    "<div class='waiting-item'>" +
+      "<div>" +
+        "<div style='font-weight:800;font-size:13px;'>🛋️ " + w.teamName + " <span class='badge sky'>" + (w.playersCount || 4) + " παίκτες</span></div>" +
+        "<div style='font-size:11px;color:var(--muted);'>Άφιξη: " + (w.arrivedAt || "—") + (w.phone ? " • 📞 " + w.phone : "") + "</div>" +
+      "</div>" +
+      "<div style='display:flex;gap:5px;flex-wrap:wrap;'>" +
+        "<button type='button' class='btn-emerald btn-xs' onclick='seatWaitingTeamIntoSlot(\"" + w.id + "\", \"A\")'>→ Ομάδα Α</button>" +
+        "<button type='button' class='btn-violet btn-xs' onclick='seatWaitingTeamIntoSlot(\"" + w.id + "\", \"B\")'>→ Ομάδα Β</button>" +
+        "<button type='button' class='btn-danger-outline btn-xs' onclick='removeWaitingItem(\"" + w.id + "\")'>✕</button>" +
+      "</div>" +
+    "</div>"
+  ).join("");
+}
+
+function renderDualTeamsCards() {
+  const slot = getSelectedSlot();
+  const cardA = document.getElementById("slotCardA");
+  const cardB = document.getElementById("slotCardB");
+  if (cardA) cardA.classList.toggle("selected-slot", slot === "A");
+  if (cardB) cardB.classList.toggle("selected-slot", slot === "B");
+
+  const a = appState.activeTeamA;
+  const b = appState.activeTeamB;
+  if (a) {
+    document.getElementById("slotBadgeA").textContent = STAGE_NAMES[appState.stageA || 0] || "Ενεργή";
+    document.getElementById("slotNameA").textContent = a.teamName;
+    document.getElementById("slotMetaA").textContent = "Φύλαξη: " + a.locker + " • Αλλεργίες: " + (a.allergies || "Καμία");
+  } else {
+    document.getElementById("slotBadgeA").textContent = "Κενό";
+    document.getElementById("slotNameA").textContent = "Καμία ομάδα";
+    document.getElementById("slotMetaA").textContent = "Στάδιο: 1. Υποδοχή • Φύλαξη: —";
+  }
+
+  if (b) {
+    document.getElementById("slotBadgeB").textContent = STAGE_NAMES[appState.stageB || 0] || "Ενεργή";
+    document.getElementById("slotNameB").textContent = b.teamName;
+    document.getElementById("slotMetaB").textContent = "Φύλαξη: " + b.locker + " • Αλλεργίες: " + (b.allergies || "Καμία");
+  } else {
+    document.getElementById("slotBadgeB").textContent = "Κενό";
+    document.getElementById("slotNameB").textContent = "Καμία ομάδα";
+    document.getElementById("slotMetaB").textContent = "Στάδιο: 1. Υποδοχή • Φύλαξη: —";
+  }
+
+  const targetLbl = document.getElementById("stageTargetLabel");
+  if (targetLbl) targetLbl.textContent = slot === "B" ? "Ομάδα Β" : "Ομάδα Α";
+}
+
+// ================= POS NEXT BOOKING & QUICK SEARCH =================
+function getNextPendingBooking() {
+  const list = (appState.bookings || [])
+    .filter(b => (b.status || "pending") === "pending")
+    .slice()
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return list[0] || null;
+}
+
+function renderPosNextBooking() {
+  const box = document.getElementById("posNextBookingBox");
+  if (!box) return;
+  const nextBk = getNextPendingBooking();
+  if (!nextBk) {
+    box.innerHTML = "<span style='font-size:12px;color:var(--muted);'>✅ Δεν υπάρχουν άλλες εκκρεμείς κρατήσεις.</span>";
+    return;
+  }
+  const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 0);
+  const est = (Number(nextBk.u15Count || 0) * 3) + (Number(nextBk.o15Count || 0) * 5) + (nextBk.photobooth ? 1 : 0);
+  box.innerHTML =
+    "<div>" +
+      "<div style='font-size:14px;font-weight:900;color:var(--gold);'>🕒 " + nextBk.time + " — " + (nextBk.contactName || nextBk.teamName) + "</div>" +
+      "<div style='font-size:11px;color:var(--muted);'>📅 " + nextBk.date + " • 👥 " + count + " παίκτες (~" + est + "€) • 📞 " + (nextBk.phone || "—") + "</div>" +
+    "</div>" +
+    "<div style='display:flex;gap:6px;'>" +
+      "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + nextBk.id + "\")'>Άνοιγμα στο Check-In</button>" +
+    "</div>";
+}
+
+function loadNextBookingToCheckin() {
+  const nextBk = getNextPendingBooking();
+  if (!nextBk) {
+    alert("Δεν βρέθηκε επόμενη εκκρεμής κράτηση.");
+    return;
+  }
+  loadBookingIntoCheckin(nextBk.id);
+}
+
+function clearBookingSearch() {
+  document.getElementById("searchBooking").value = "";
+  renderBookings();
 }
 
 // ================= ROOM AUDIO ENGINE WITH AUTO-PAUSE & ROOM ROUTING =================
@@ -1406,28 +1599,19 @@ function startAmbientSynth(preset, volume01) {
   const lfoGain = ctx.createGain();
 
   if (preset === "synth_heartbeat") {
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(52, ctx.currentTime);
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(78, ctx.currentTime);
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(1.1, ctx.currentTime);
+    osc1.type = "sine"; osc1.frequency.setValueAtTime(52, ctx.currentTime);
+    osc2.type = "triangle"; osc2.frequency.setValueAtTime(78, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(1.1, ctx.currentTime);
     lfoGain.gain.setValueAtTime(8, ctx.currentTime);
   } else if (preset === "synth_xmas_eerie") {
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(220, ctx.currentTime);
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(261.63, ctx.currentTime);
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
+    osc1.type = "sine"; osc1.frequency.setValueAtTime(220, ctx.currentTime);
+    osc2.type = "sine"; osc2.frequency.setValueAtTime(261.63, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
     lfoGain.gain.setValueAtTime(4, ctx.currentTime);
   } else {
-    osc1.type = "sawtooth";
-    osc1.frequency.setValueAtTime(65.41, ctx.currentTime);
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(98.0, ctx.currentTime);
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
+    osc1.type = "sawtooth"; osc1.frequency.setValueAtTime(65.41, ctx.currentTime);
+    osc2.type = "sine"; osc2.frequency.setValueAtTime(98.0, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
     lfoGain.gain.setValueAtTime(6, ctx.currentTime);
   }
 
@@ -1507,9 +1691,7 @@ function syncRoomAudioPlayback() {
 
   if (!shouldPlayHere) {
     stopAmbientSynth();
-    if (customMainAudioEl && !customMainAudioEl.paused) {
-      customMainAudioEl.pause();
-    }
+    if (customMainAudioEl && !customMainAudioEl.paused) customMainAudioEl.pause();
     return;
   }
 
@@ -1522,9 +1704,7 @@ function syncRoomAudioPlayback() {
       customMainAudioEl.loop = true;
     }
     customMainAudioEl.volume = vol;
-    if (customMainAudioEl.paused) {
-      customMainAudioEl.play().catch(() => {});
-    }
+    if (customMainAudioEl.paused) customMainAudioEl.play().catch(() => {});
   } else {
     if (customMainAudioEl && !customMainAudioEl.paused) customMainAudioEl.pause();
     startAmbientSynth(preset, vol);
@@ -1533,15 +1713,10 @@ function syncRoomAudioPlayback() {
 
 function stopActiveEffectsLocally() {
   try {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   } catch (e) {}
   if (activeSfxAudioEl) {
-    try {
-      activeSfxAudioEl.pause();
-      activeSfxAudioEl.currentTime = 0;
-    } catch (e) {}
+    try { activeSfxAudioEl.pause(); activeSfxAudioEl.currentTime = 0; } catch (e) {}
     activeSfxAudioEl = null;
   }
   resumeMainMusicAfterSfx();
@@ -1573,25 +1748,14 @@ function playSoundEffectLocally(sfxItem) {
 
   if (type === "url" && sfxItem.payload) {
     try {
-      if (activeSfxAudioEl) {
-        activeSfxAudioEl.pause();
-        activeSfxAudioEl = null;
-      }
+      if (activeSfxAudioEl) { activeSfxAudioEl.pause(); activeSfxAudioEl = null; }
       if (shouldPauseMusic) pauseMainMusicTemporarily(180000);
       const a = new Audio(sfxItem.payload);
       activeSfxAudioEl = a;
       a.volume = 1.0;
-      a.onended = () => {
-        activeSfxAudioEl = null;
-        if (shouldPauseMusic) resumeMainMusicAfterSfx();
-      };
-      a.onerror = () => {
-        activeSfxAudioEl = null;
-        if (shouldPauseMusic) resumeMainMusicAfterSfx();
-      };
-      a.play().catch(() => {
-        if (shouldPauseMusic) resumeMainMusicAfterSfx();
-      });
+      a.onended = () => { activeSfxAudioEl = null; if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
+      a.onerror = () => { activeSfxAudioEl = null; if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
+      a.play().catch(() => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); });
     } catch (e) {
       if (shouldPauseMusic) resumeMainMusicAfterSfx();
     }
@@ -1617,78 +1781,42 @@ function playSoundEffectLocally(sfxItem) {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.75, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
+    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     noise.start(now);
   } else if (type === "synth_scream") {
     if (shouldPauseMusic) pauseMainMusicTemporarily(1100);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(920, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.9);
-    gain.gain.setValueAtTime(0.32, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.95);
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = "sawtooth"; osc.frequency.setValueAtTime(920, now); osc.frequency.exponentialRampToValueAtTime(340, now + 0.9);
+    gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.95);
   } else if (type === "synth_door") {
     if (shouldPauseMusic) pauseMainMusicTemporarily(1300);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.linearRampToValueAtTime(290, now + 0.45);
-    osc.frequency.linearRampToValueAtTime(110, now + 1.1);
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 1.15);
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(140, now); osc.frequency.linearRampToValueAtTime(290, now + 0.45); osc.frequency.linearRampToValueAtTime(110, now + 1.1);
+    gain.gain.setValueAtTime(0.35, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 1.15);
   } else if (type === "synth_alarm") {
     if (shouldPauseMusic) pauseMainMusicTemporarily(1300);
     for (let k = 0; k < 3; k++) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(760, now + k * 0.32);
-      gain.gain.setValueAtTime(0.22, now + k * 0.32);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + k * 0.32 + 0.24);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + k * 0.32);
-      osc.stop(now + k * 0.32 + 0.25);
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = "square"; osc.frequency.setValueAtTime(760, now + k * 0.32);
+      gain.gain.setValueAtTime(0.22, now + k * 0.32); gain.gain.exponentialRampToValueAtTime(0.001, now + k * 0.32 + 0.24);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now + k * 0.32); osc.stop(now + k * 0.32 + 0.25);
     }
   } else if (type === "synth_victory") {
     if (shouldPauseMusic) pauseMainMusicTemporarily(1200);
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + i * 0.14);
-      gain.gain.setValueAtTime(0.28, now + i * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.55);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.14);
-      osc.stop(now + i * 0.14 + 0.55);
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      gain.gain.setValueAtTime(0.28, now + i * 0.14); gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.55);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.55);
     });
   } else {
     if (shouldPauseMusic) pauseMainMusicTemporarily(800);
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, now);
-    osc.frequency.setValueAtTime(1174.66, now + 0.14);
-    gain.gain.setValueAtTime(0.25, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.55);
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1174.66, now + 0.14);
+    gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.55);
   }
 }
 
@@ -1698,6 +1826,12 @@ function controlMainMusic(action) {
   appState.roomAudio.mainTrackPreset = document.getElementById("mainTrackPresetSelect").value || "synth_horror";
   appState.roomAudio.volume = Number(document.getElementById("mainMusicVolume").value || 65);
   appState.roomAudio.mainTrackPlaying = (action === "play");
+  pushToCloud();
+}
+
+function changeMainTrackTargetRoom() {
+  if (!appState.roomAudio) appState.roomAudio = {};
+  appState.roomAudio.targetRoom = document.getElementById("audioTargetRoomSelect").value || "ALL";
   pushToCloud();
 }
 
@@ -1719,21 +1853,11 @@ function sendQuickVoiceMessage() {
   const targetRoom = document.getElementById("quickTalkRoom").value || "ALL";
   const pauseMusic = document.getElementById("quickTalkPauseMusic").checked;
   document.getElementById("quickTalkInput").value = "";
-
   const triggerId = Date.now();
-  const item = {
-    id: "quick_talk_" + triggerId,
-    icon: "🗣️",
-    label: "Live Φωνή",
-    type: "tts",
-    payload: txt,
-    targetRoom: targetRoom,
-    pauseMusic: pauseMusic
-  };
+  const item = { id: "quick_talk_" + triggerId, icon: "🗣️", label: "Live Φωνή", type: "tts", payload: txt, targetRoom: targetRoom, pauseMusic: pauseMusic };
   appState.roomAudio.sfxTriggerId = triggerId;
   appState.roomAudio.sfxItem = item;
   lastPlayedSfxTriggerId = triggerId;
-
   const overlay = document.getElementById("roomDisplayOverlay");
   if (overlay && overlay.classList.contains("show") && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId)) {
     playSoundEffectLocally(item);
@@ -1750,16 +1874,13 @@ function stopAllSfxAndVoice() {
 }
 
 function triggerRoomSoundEffect(sfxId) {
-  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
+  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   const item = buttons.find(b => b.id === sfxId);
   if (!item) return;
   const triggerId = Date.now();
   appState.roomAudio.sfxTriggerId = triggerId;
   appState.roomAudio.sfxItem = item;
   lastPlayedSfxTriggerId = triggerId;
-
   const itemTarget = item.targetRoom || "ALL";
   const overlay = document.getElementById("roomDisplayOverlay");
   if (overlay && overlay.classList.contains("show") && (itemTarget === "ALL" || itemTarget === activeRoomDisplayId)) {
@@ -1771,15 +1892,10 @@ function triggerRoomSoundEffect(sfxId) {
 function renderSoundboard() {
   const grid = document.getElementById("soundboardGrid");
   if (!grid) return;
-  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
-
+  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   grid.innerHTML = buttons.map(b => {
     const isVoice = b.type === "tts";
-    const sub = isVoice
-      ? (b.payload ? b.payload.slice(0, 24) + (b.payload.length > 24 ? "..." : "") : "Φωνή TTS")
-      : (b.type === "url" ? "Custom Audio" : "Sound FX");
+    const sub = isVoice ? (b.payload ? b.payload.slice(0, 24) + (b.payload.length > 24 ? "..." : "") : "Φωνή TTS") : (b.type === "url" ? "Custom Audio" : "Sound FX");
     const roomTag = "<span class='sfx-tag'>📺 " + getRoomBadgeLabel(b.targetRoom || "ALL") + "</span>";
     const pauseTag = b.pauseMusic ? "<span class='sfx-tag pause'>⏸ Παύση Μουσ.</span>" : "";
     return "<button type='button' class='sfx-btn " + (isVoice ? "voice" : "") + "' onclick='triggerRoomSoundEffect(\"" + b.id + "\")'>" +
@@ -1824,9 +1940,7 @@ function toggleNewSfxSourceUI() {
 function renderAudioButtonsManageList() {
   const el = document.getElementById("audioButtonsManageList");
   if (!el) return;
-  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
+  const buttons = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   el.innerHTML = buttons.map(b => {
     const tr = b.targetRoom || "ALL";
     return "<div class='log-item' style='padding:8px 10px;flex-wrap:wrap;'>" +
@@ -1848,12 +1962,8 @@ function renderAudioButtonsManageList() {
 }
 
 function updateSoundButtonProp(id, key, val) {
-  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
-  appState.roomAudio.soundButtons = current.map(b =>
-    b.id === id ? Object.assign({}, b, { [key]: val }) : b
-  );
+  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
+  appState.roomAudio.soundButtons = current.map(b => b.id === id ? Object.assign({}, b, { [key]: val }) : b);
   pushToCloud();
 }
 
@@ -1863,25 +1973,11 @@ function addCustomSoundButton() {
   const payload = document.getElementById("newSfxPayload").value.trim();
   const targetRoom = document.getElementById("newSfxTargetRoom").value || "ALL";
   const pauseMusic = document.getElementById("newSfxPauseMusic").checked;
-  if (!label) {
-    alert("Συμπληρώστε όνομα για το κουμπί ήχου.");
-    return;
-  }
-  const iconMap = {
-    tts: "🗣️", url: "🎵", synth_thunder: "⚡", synth_scream: "👻",
-    synth_door: "🚪", synth_alarm: "🚨", synth_chime: "🔔", synth_victory: "🏆"
-  };
-  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
+  if (!label) { alert("Συμπληρώστε όνομα για το κουμπί ήχου."); return; }
+  const iconMap = { tts: "🗣️", url: "🎵", synth_thunder: "⚡", synth_scream: "👻", synth_door: "🚪", synth_alarm: "🚨", synth_chime: "🔔", synth_victory: "🏆" };
+  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   appState.roomAudio.soundButtons = current.concat([{
-    id: "sfx_" + Date.now(),
-    icon: iconMap[type] || "🔊",
-    label: label,
-    type: type,
-    payload: payload,
-    targetRoom: targetRoom,
-    pauseMusic: pauseMusic
+    id: "sfx_" + Date.now(), icon: iconMap[type] || "🔊", label: label, type: type, payload: payload, targetRoom: targetRoom, pauseMusic: pauseMusic
   }]);
   document.getElementById("newSfxLabel").value = "";
   document.getElementById("newSfxPayload").value = "";
@@ -1890,9 +1986,7 @@ function addCustomSoundButton() {
 }
 
 function deleteSoundButton(id) {
-  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons))
-    ? appState.roomAudio.soundButtons
-    : DEFAULT_SOUND_BUTTONS;
+  const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   appState.roomAudio.soundButtons = current.filter(b => b.id !== id);
   renderAudioButtonsManageList();
   pushToCloud();
@@ -1910,9 +2004,7 @@ function openRoomDisplay(roomKey) {
   activeRoomDisplayId = roomKey || "room1";
   const overlay = document.getElementById("roomDisplayOverlay");
   overlay.classList.add("show");
-  if (overlay.requestFullscreen) {
-    overlay.requestFullscreen().catch(() => {});
-  }
+  if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
   applyRoomScreenCustomization();
   updateTimerUI();
   unlockRoomAudio();
@@ -1953,17 +2045,13 @@ function applyRoomScreenCustomization() {
   const cfg = (appState.screenConfigs && appState.screenConfigs[key]) || DEFAULT_SCREEN_CONFIGS[key];
   const timerEl = document.getElementById("rdTimerBig");
   if (timerEl) {
-    if (cfg.timerSize === "normal") {
-      timerEl.style.fontSize = "clamp(84px, 18vw, 175px)";
-    } else if (cfg.timerSize === "xl") {
-      timerEl.style.fontSize = "clamp(100px, 22vw, 225px)";
-    } else {
-      timerEl.style.fontSize = "clamp(116px, 27vw, 290px)";
-    }
+    if (cfg.timerSize === "normal") timerEl.style.fontSize = "clamp(84px, 18vw, 175px)";
+    else if (cfg.timerSize === "xl") timerEl.style.fontSize = "clamp(100px, 22vw, 225px)";
+    else timerEl.style.fontSize = "clamp(116px, 27vw, 290px)";
   }
 }
 
-// ================= PIN LOGIN & ROLE SYSTEM =================
+// ================= PIN LOGIN, ROLES & LOCKED PERMISSIONS =================
 function getLoggedStaff() {
   if (loggedStaffMemory) return loggedStaffMemory;
   try {
@@ -1979,11 +2067,8 @@ function getLoggedStaff() {
 function setLoggedStaff(staffObj) {
   loggedStaffMemory = staffObj || null;
   try {
-    if (staffObj) {
-      sessionStorage.setItem("kos1933_logged_staff", JSON.stringify(staffObj));
-    } else {
-      sessionStorage.removeItem("kos1933_logged_staff");
-    }
+    if (staffObj) sessionStorage.setItem("kos1933_logged_staff", JSON.stringify(staffObj));
+    else sessionStorage.removeItem("kos1933_logged_staff");
   } catch (e) {}
 }
 
@@ -1999,24 +2084,24 @@ function handlePinInputChange(nextBuffer) {
   updatePinDotsUI();
 
   if (pinBuffer.length === 4) {
-    const users = (Array.isArray(appState.staffUsers) && appState.staffUsers.length > 0)
-      ? appState.staffUsers
-      : DEFAULT_STAFF_USERS;
+    const users = (Array.isArray(appState.staffUsers) && appState.staffUsers.length > 0) ? appState.staffUsers : DEFAULT_STAFF_USERS;
     const matched = users.find(u => String(u.pin).trim() === pinBuffer);
     if (matched) {
       pinBuffer = "";
       updatePinDotsUI();
       setLoggedStaff(matched);
       document.getElementById("pinLoginOverlay").classList.add("hidden");
-      updateStaffUI();
+      applyRoleLockdownUI();
+      const perms = getPermissionsForRole(matched.role);
       const roleDef = ROLE_DEFINITIONS[matched.role];
-      if (roleDef && roleDef.defaultTab) {
-        switchTab(roleDef.defaultTab);
-      }
+      const startTab = (perms.tabs && perms.tabs.length > 0)
+        ? (perms.tabs.includes(roleDef && roleDef.defaultTab) ? roleDef.defaultTab : perms.tabs[0])
+        : "live";
+      switchTab(startTab);
     } else {
       pinBuffer = "";
       updatePinDotsUI();
-      if (errEl) errEl.textContent = "❌ Λάθος PIN. Δοκιμάστε 1933, 1111, 2222, 3333, 4444";
+      if (errEl) errEl.textContent = "❌ Λάθος PIN. Δοκιμάστε 1933, 1111, 2222, 3333, 4444, 5555";
     }
   }
 }
@@ -2026,68 +2111,180 @@ function pressPinDigit(digit) {
   handlePinInputChange(pinBuffer + String(digit));
 }
 
-function backspacePin() {
-  handlePinInputChange(pinBuffer.slice(0, -1));
-}
-
-function clearPinInput() {
-  handlePinInputChange("");
-}
+function backspacePin() { handlePinInputChange(pinBuffer.slice(0, -1)); }
+function clearPinInput() { handlePinInputChange(""); }
 
 function bindPinKeypadEvents() {
   document.querySelectorAll(".keypad .key-btn[data-digit]").forEach(btn => {
     btn.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       pressPinDigit(this.getAttribute("data-digit"));
     });
   });
   const clrBtn = document.getElementById("pinClearBtn");
-  if (clrBtn) {
-    clrBtn.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      clearPinInput();
-    });
-  }
+  if (clrBtn) clrBtn.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); clearPinInput(); });
   const backBtn = document.getElementById("pinBackBtn");
-  if (backBtn) {
-    backBtn.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      backspacePin();
-    });
-  }
+  if (backBtn) backBtn.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); backspacePin(); });
 }
 
 function logoutStaff() {
   setLoggedStaff(null);
   closeStaffModal();
   clearPinInput();
+  document.getElementById("audioOnlyOverlay").classList.remove("show");
   document.getElementById("pinLoginOverlay").classList.remove("hidden");
 }
 
-function updateStaffUI() {
+function applyRoleLockdownUI() {
   const staff = getLoggedStaff();
   const overlay = document.getElementById("pinLoginOverlay");
-  if (staff) {
-    overlay.classList.add("hidden");
-    const roleText = getRoleLabel(staff.role);
-    document.getElementById("currentStaffBadge").textContent = staff.name + " • " + roleText.split(" ")[0];
-    document.getElementById("modalCurrentStaffName").textContent = staff.name + " — " + roleText;
-  } else {
+  const audioOverlay = document.getElementById("audioOnlyOverlay");
+  const audioCard = document.getElementById("secAudio");
+  const audioHost = document.getElementById("audioControllerHost");
+  const audioOnlyMount = document.getElementById("audioOnlyMount");
+
+  if (!staff) {
     overlay.classList.remove("hidden");
+    audioOverlay.classList.remove("show");
+    return;
   }
+
+  overlay.classList.add("hidden");
+  const roleText = getRoleLabel(staff.role);
+  document.getElementById("currentStaffBadge").textContent = staff.name + " • " + roleText.split(" ")[0];
+  document.getElementById("modalCurrentStaffName").textContent = staff.name + " — " + roleText;
+
+  const perms = getPermissionsForRole(staff.role);
+  const allowedTabs = perms.tabs || ["live"];
+  const allowedSections = perms.sections || [];
+
+  // Lock out unauthorized tabs in bottom nav
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    const t = btn.getAttribute("data-tab");
+    btn.classList.toggle("locked", !allowedTabs.includes(t));
+  });
+
+  // Ensure active tab is permitted
+  const activeView = document.querySelector(".view.active");
+  const currentTabName = activeView ? activeView.id.replace("view-", "") : "live";
+  if (!allowedTabs.includes(currentTabName) && allowedTabs.length > 0) {
+    switchTab(allowedTabs[0]);
+  }
+
+  // Lock out unauthorized sections on Live view
+  ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"].forEach(secId => {
+    const el = document.getElementById(secId);
+    if (el) el.style.display = allowedSections.includes(secId) ? "" : "none";
+  });
+
+  // If role has audioOnly = true, mount the audio controller inside the dedicated locked overlay
+  if (perms.audioOnly && allowedSections.includes("secAudio")) {
+    if (audioHost && audioOnlyMount && audioHost.parentElement !== audioOnlyMount) {
+      audioOnlyMount.appendChild(audioHost);
+    }
+    if (audioCard) audioCard.style.display = "none";
+    document.getElementById("audioOnlyRoleTitle").textContent = staff.name + " (" + roleText + ")";
+    audioOverlay.classList.add("show");
+  } else {
+    if (audioHost && audioCard && audioHost.parentElement !== audioCard) {
+      audioCard.appendChild(audioHost);
+    }
+    audioOverlay.classList.remove("show");
+  }
+
   renderStaffUsersList();
+  renderRolePermissionsMatrix();
 }
 
 function openStaffModal() {
+  renderRolePermissionsMatrix();
   renderStaffUsersList();
   document.getElementById("staffModal").classList.add("show");
 }
 
 function closeStaffModal() {
   document.getElementById("staffModal").classList.remove("show");
+}
+
+function renderRolePermissionsMatrix() {
+  const container = document.getElementById("rolePermissionsMatrix");
+  const sel = document.getElementById("permRoleSelect");
+  if (!container || !sel) return;
+  const rk = sel.value || "reception";
+  const perms = getPermissionsForRole(rk);
+
+  const allTabs = [
+    { key: "live", label: "Tab Live" },
+    { key: "checkin", label: "Tab Check-In" },
+    { key: "bookings", label: "Tab POS / Κρατήσεις" },
+    { key: "receipt", label: "Tab Απόδειξη" },
+    { key: "reset", label: "Tab Reset" }
+  ];
+  const allSecs = [
+    { key: "secDualTeams", label: "Δύο Ομάδες (Α & Β)" },
+    { key: "secWaitingRoom", label: "Waiting Room" },
+    { key: "secTimer", label: "Χρονόμετρο & Οθόνη" },
+    { key: "secAudio", label: "Audio Player & Εφέ" },
+    { key: "secHints", label: "Αποστολή Hints" },
+    { key: "secStages", label: "Πορεία Σταδίων" },
+    { key: "secKpis", label: "Στατιστικά / Έσοδα" }
+  ];
+
+  container.innerHTML =
+    "<label class='toggle-box' style='margin-bottom:8px;padding:8px 10px;'>" +
+      "<span style='font-size:12px;font-weight:800;color:var(--sky);'>🎵 Κλείδωμα ΜΟΝΟ σε Audio Player (Full Lock)</span>" +
+      "<input type='checkbox' " + (perms.audioOnly ? "checked" : "") + " onchange='toggleRoleAudioOnly(\"" + rk + "\", this.checked)' />" +
+    "</label>" +
+    "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Επιτρεπόμενα Tabs:</div>" +
+    "<div class='perm-grid'>" +
+      allTabs.map(t =>
+        "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'>" +
+          "<span style='font-size:11px;'>" + t.label + "</span>" +
+          "<input type='checkbox' " + ((perms.tabs || []).includes(t.key) ? "checked" : "") + " onchange='toggleRoleTab(\"" + rk + "\", \"" + t.key + "\", this.checked)' />" +
+        "</label>"
+      ).join("") +
+    "</div>" +
+    "<div style='font-size:11px;color:var(--muted);margin:8px 0 4px 0;'>Επιτρεπόμενα Blocks στο Live:</div>" +
+    "<div class='perm-grid'>" +
+      allSecs.map(s =>
+        "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'>" +
+          "<span style='font-size:11px;'>" + s.label + "</span>" +
+          "<input type='checkbox' " + ((perms.sections || []).includes(s.key) ? "checked" : "") + " onchange='toggleRoleSection(\"" + rk + "\", \"" + s.key + "\", this.checked)' />" +
+        "</label>"
+      ).join("") +
+    "</div>";
+}
+
+function ensureRolePermObj(rk) {
+  if (!appState.rolePermissions) appState.rolePermissions = JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS));
+  if (!appState.rolePermissions[rk]) appState.rolePermissions[rk] = JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS[rk] || DEFAULT_ROLE_PERMISSIONS.reception));
+  return appState.rolePermissions[rk];
+}
+
+function toggleRoleAudioOnly(rk, checked) {
+  const obj = ensureRolePermObj(rk);
+  obj.audioOnly = !!checked;
+  if (checked) {
+    obj.tabs = ["live"];
+    if (!(obj.sections || []).includes("secAudio")) obj.sections = ["secAudio"];
+  }
+  pushToCloud();
+}
+
+function toggleRoleTab(rk, tabKey, checked) {
+  const obj = ensureRolePermObj(rk);
+  const set = new Set(obj.tabs || []);
+  if (checked) set.add(tabKey); else set.delete(tabKey);
+  obj.tabs = Array.from(set);
+  pushToCloud();
+}
+
+function toggleRoleSection(rk, secKey, checked) {
+  const obj = ensureRolePermObj(rk);
+  const set = new Set(obj.sections || []);
+  if (checked) set.add(secKey); else set.delete(secKey);
+  obj.sections = Array.from(set);
+  pushToCloud();
 }
 
 function renderStaffUsersList() {
@@ -2110,13 +2307,10 @@ function renderStaffUsersList() {
 }
 
 function changeStaffRole(userId, newRole) {
-  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).map(u =>
-    u.id === userId ? Object.assign({}, u, { role: newRole }) : u
-  );
+  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).map(u => u.id === userId ? Object.assign({}, u, { role: newRole }) : u);
   const current = getLoggedStaff();
   if (current && current.id === userId) {
     setLoggedStaff(Object.assign({}, current, { role: newRole }));
-    updateStaffUI();
   }
   pushToCloud();
 }
@@ -2129,12 +2323,7 @@ function addStaffUser() {
     alert("Συμπληρώστε όνομα και έναν 4-ψήφιο αριθμητικό κωδικό PIN.");
     return;
   }
-  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).concat([{
-    id: "u_" + Date.now(),
-    name: name,
-    role: role,
-    pin: pin
-  }]);
+  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).concat([{ id: "u_" + Date.now(), name: name, role: role, pin: pin }]);
   document.getElementById("newStaffName").value = "";
   document.getElementById("newStaffPin").value = "";
   pushToCloud();
@@ -2148,21 +2337,19 @@ function deleteStaffUser(id) {
 window.addEventListener("keydown", function(e) {
   const overlay = document.getElementById("pinLoginOverlay");
   if (overlay && !overlay.classList.contains("hidden")) {
-    if (/^[0-9]$/.test(e.key)) {
-      e.preventDefault();
-      pressPinDigit(e.key);
-    } else if (e.key === "Backspace") {
-      e.preventDefault();
-      backspacePin();
-    } else if (e.key === "Escape" || e.key === "Delete") {
-      e.preventDefault();
-      clearPinInput();
-    }
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressPinDigit(e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); backspacePin(); }
+    else if (e.key === "Escape" || e.key === "Delete") { e.preventDefault(); clearPinInput(); }
   }
 });
 
 // ================= TAB NAVIGATION =================
 function switchTab(tab, btn) {
+  const staff = getLoggedStaff();
+  if (staff) {
+    const perms = getPermissionsForRole(staff.role);
+    if (perms.tabs && !perms.tabs.includes(tab)) return;
+  }
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById("view-" + tab);
   if (target) target.classList.add("active");
@@ -2200,9 +2387,7 @@ function bulkSetPlayerCategory(cat) {
   for (let i = 1; i <= 6; i++) {
     const nameVal = document.getElementById("pName_" + i).value.trim();
     const sel = document.getElementById("pType_" + i);
-    if (nameVal || sel.value !== "none") {
-      sel.value = cat;
-    }
+    if (nameVal || sel.value !== "none") sel.value = cat;
   }
   recalcTotal();
 }
@@ -2216,46 +2401,32 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v10"));
-    if (saved && typeof saved === "object") {
-      appState = Object.assign({}, appState, saved);
-    }
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v11"));
+    if (saved && typeof saved === "object") appState = Object.assign({}, appState, saved);
   } catch (e) {}
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
     appState.bookings = mergeBookings([], PRELOADED_BOOKINGS);
     saveLocalState();
   }
-  if (!Array.isArray(appState.staffUsers) || appState.staffUsers.length === 0) {
-    appState.staffUsers = DEFAULT_STAFF_USERS;
-  }
-  if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) {
-    appState.resetTasks = DEFAULT_RESET_TASKS;
-  }
-  if (!appState.screenConfigs) {
-    appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
-  }
+  if (!Array.isArray(appState.staffUsers) || appState.staffUsers.length === 0) appState.staffUsers = DEFAULT_STAFF_USERS;
+  if (!appState.rolePermissions) appState.rolePermissions = JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS));
+  if (!Array.isArray(appState.waitingRoom)) appState.waitingRoom = [];
+  if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) appState.resetTasks = DEFAULT_RESET_TASKS;
+  if (!appState.screenConfigs) appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
   if (!appState.roomAudio) {
     appState.roomAudio = {
-      mainTrackPlaying: false,
-      mainTrackPreset: "synth_horror",
-      customMainTrackUrl: "",
-      volume: 65,
-      targetRoom: "ALL",
-      sfxTriggerId: 0,
-      sfxStopId: 0,
-      sfxItem: null,
-      soundButtons: DEFAULT_SOUND_BUTTONS
+      mainTrackPlaying: false, mainTrackPreset: "synth_horror", customMainTrackUrl: "",
+      volume: 65, targetRoom: "ALL", sfxTriggerId: 0, sfxStopId: 0, sfxItem: null, soundButtons: DEFAULT_SOUND_BUTTONS
     };
   }
   if (!Array.isArray(appState.roomAudio.soundButtons) || appState.roomAudio.soundButtons.length === 0) {
     appState.roomAudio.soundButtons = DEFAULT_SOUND_BUTTONS;
   }
+  syncPrimaryActiveTeamMirror();
 }
 
 function saveLocalState() {
-  try {
-    localStorage.setItem("kos1933_state_v10", JSON.stringify(appState));
-  } catch (e) {}
+  try { localStorage.setItem("kos1933_state_v11", JSON.stringify(appState)); } catch (e) {}
 }
 
 async function pushToCloud() {
@@ -2266,15 +2437,10 @@ async function pushToCloud() {
   if (!cleanUrl) return;
   try {
     const res = await fetch(cleanUrl + "/rooms/" + encodeURIComponent(roomCode) + ".json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(appState)
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(appState)
     });
-    if (res.ok) {
-      setSyncStatus("ok", "Cloud Synced • " + roomCode);
-    } else {
-      setSyncStatus("err", "HTTP " + res.status + " • Local");
-    }
+    if (res.ok) setSyncStatus("ok", "Cloud Synced • " + roomCode);
+    else setSyncStatus("err", "HTTP " + res.status + " • Local");
   } catch (err) {
     setSyncStatus("err", "Offline • Local Save");
   }
@@ -2287,11 +2453,7 @@ async function pullFromCloud() {
   isSyncing = true;
   try {
     const res = await fetch(cleanUrl + "/rooms/" + encodeURIComponent(roomCode) + ".json");
-    if (!res.ok) {
-      setSyncStatus("err", "HTTP " + res.status + " • Local");
-      isSyncing = false;
-      return;
-    }
+    if (!res.ok) { setSyncStatus("err", "HTTP " + res.status + " • Local"); isSyncing = false; return; }
     const remote = await res.json();
     setSyncStatus("ok", "Cloud Synced • " + roomCode);
     if (remote && typeof remote === "object") {
@@ -2300,11 +2462,14 @@ async function pullFromCloud() {
           bookings: Array.isArray(remote.bookings) ? remote.bookings : appState.bookings,
           checkins: Array.isArray(remote.checkins) ? remote.checkins : appState.checkins,
           staffUsers: Array.isArray(remote.staffUsers) && remote.staffUsers.length ? remote.staffUsers : appState.staffUsers,
+          rolePermissions: remote.rolePermissions ? Object.assign({}, DEFAULT_ROLE_PERMISSIONS, remote.rolePermissions) : appState.rolePermissions,
+          waitingRoom: Array.isArray(remote.waitingRoom) ? remote.waitingRoom : appState.waitingRoom,
           hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
           roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio
         });
+        syncPrimaryActiveTeamMirror();
         saveLocalState();
         renderAll();
       } else if ((!remote.bookings || remote.bookings.length === 0) && appState.bookings.length > 0) {
@@ -2326,7 +2491,7 @@ function setSyncStatus(type, label) {
   txt.textContent = label;
 }
 
-// ================= ROOM TIMER =================
+// ================= ROOM TIMER & STAGES =================
 function getEffectiveRemaining() {
   let rem = (appState.timer && typeof appState.timer.remainingSec === "number") ? appState.timer.remainingSec : 2700;
   if (appState.timer && appState.timer.running && appState.timer.lastTick) {
@@ -2343,8 +2508,10 @@ function updateTimerUI() {
   const timeStr = mins + ":" + secs;
 
   const el = document.getElementById("timerDisplay");
-  el.textContent = timeStr;
-  el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : "");
+  if (el) {
+    el.textContent = timeStr;
+    el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : "");
+  }
 
   const bigEl = document.getElementById("rdTimerBig");
   if (bigEl) {
@@ -2354,59 +2521,28 @@ function updateTimerUI() {
   }
 
   const statusLine = document.getElementById("timerStatusLine");
-  if (rem === 0 && appState.timer && appState.timer.running) {
-    statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!";
-    statusLine.style.color = "var(--crimson)";
-  } else if (appState.timer && appState.timer.running) {
-    statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)";
-    statusLine.style.color = "var(--emerald)";
-  } else {
-    statusLine.textContent = "⏸ Σε παύση / αναμονή";
-    statusLine.style.color = "var(--muted)";
+  if (statusLine) {
+    if (rem === 0 && appState.timer && appState.timer.running) {
+      statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!"; statusLine.style.color = "var(--crimson)";
+    } else if (appState.timer && appState.timer.running) {
+      statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)";
+    } else {
+      statusLine.textContent = "⏸ Σε παύση / αναμονή"; statusLine.style.color = "var(--muted)";
+    }
   }
 }
 
-function startTimer() {
-  if (appState.timer.running) return;
-  appState.timer.remainingSec = getEffectiveRemaining();
-  appState.timer.running = true;
-  appState.timer.lastTick = Date.now();
-  pushToCloud();
-}
-
-function pauseTimer() {
-  if (!appState.timer.running) return;
-  appState.timer.remainingSec = getEffectiveRemaining();
-  appState.timer.running = false;
-  appState.timer.lastTick = Date.now();
-  pushToCloud();
-}
-
-function addSeconds(deltaSec) {
-  const next = Math.max(0, getEffectiveRemaining() + deltaSec);
-  appState.timer.remainingSec = next;
-  appState.timer.lastTick = Date.now();
-  pushToCloud();
-}
-
-function setCustomTimerMinutes(mins) {
-  appState.timer = {
-    durationSec: mins * 60,
-    remainingSec: mins * 60,
-    running: false,
-    lastTick: Date.now()
-  };
-  pushToCloud();
-}
-
-function resetTimer() {
-  const dur = (appState.timer && appState.timer.durationSec) ? appState.timer.durationSec : 2700;
-  appState.timer = { durationSec: dur, remainingSec: dur, running: false, lastTick: Date.now() };
-  pushToCloud();
-}
+function startTimer() { if (!appState.timer.running) { appState.timer.remainingSec = getEffectiveRemaining(); appState.timer.running = true; appState.timer.lastTick = Date.now(); pushToCloud(); } }
+function pauseTimer() { if (appState.timer.running) { appState.timer.remainingSec = getEffectiveRemaining(); appState.timer.running = false; appState.timer.lastTick = Date.now(); pushToCloud(); } }
+function addSeconds(deltaSec) { appState.timer.remainingSec = Math.max(0, getEffectiveRemaining() + deltaSec); appState.timer.lastTick = Date.now(); pushToCloud(); }
+function setCustomTimerMinutes(mins) { appState.timer = { durationSec: mins * 60, remainingSec: mins * 60, running: false, lastTick: Date.now() }; pushToCloud(); }
+function resetTimer() { const dur = (appState.timer && appState.timer.durationSec) ? appState.timer.durationSec : 2700; appState.timer = { durationSec: dur, remainingSec: dur, running: false, lastTick: Date.now() }; pushToCloud(); }
 
 function setStage(idx) {
-  appState.stage = idx;
+  const slot = getSelectedSlot();
+  if (slot === "B") appState.stageB = idx;
+  else appState.stageA = idx;
+  syncPrimaryActiveTeamMirror();
   pushToCloud();
 }
 
@@ -2421,8 +2557,7 @@ function broadcastHint(msgText) {
 
   appState.liveHint = msgText;
   appState.liveHintTarget = target;
-  appState.hintHistory = [{ text: "[" + targetLabel + "] " + msgText + " — " + sender + " (" + timeStr + ")", id: Date.now() }]
-    .concat(appState.hintHistory || []).slice(0, 8);
+  appState.hintHistory = [{ text: "[" + targetLabel + "] " + msgText + " — " + sender + " (" + timeStr + ")", id: Date.now() }].concat(appState.hintHistory || []).slice(0, 8);
 
   if (playChime) {
     const triggerId = Date.now();
@@ -2437,111 +2572,57 @@ function broadcastHint(msgText) {
   pushToCloud();
 }
 
-function sendPresetHint(text) {
-  broadcastHint(text);
-}
-
+function sendPresetHint(text) { broadcastHint(text); }
 function sendCustomHint() {
   const val = document.getElementById("liveHintInput").value.trim();
   if (!val) return;
   document.getElementById("liveHintInput").value = "";
   broadcastHint(val);
 }
-
-function clearLiveHint() {
-  appState.liveHint = "";
-  appState.liveHintTarget = "ALL";
-  pushToCloud();
-}
+function clearLiveHint() { appState.liveHint = ""; appState.liveHintTarget = "ALL"; pushToCloud(); }
 
 // ================= SWAP / EXCHANGE BOOKING HOURS =================
 function openSwapModal() {
   const bks = (appState.bookings || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  if (bks.length === 0) {
-    alert("Δεν υπάρχουν κρατήσεις για αλλαγή ώρας.");
-    return;
-  }
-  const opts = bks.map(b =>
-    "<option value='" + b.id + "'>" + b.date + " " + b.time + " — " + (b.contactName || b.teamName) + "</option>"
-  ).join("");
+  if (bks.length === 0) { alert("Δεν υπάρχουν κρατήσεις για αλλαγή ώρας."); return; }
+  const opts = bks.map(b => "<option value='" + b.id + "'>" + b.date + " " + b.time + " — " + (b.contactName || b.teamName) + "</option>").join("");
   document.getElementById("swapBkA").innerHTML = opts;
   document.getElementById("swapBkB").innerHTML = opts;
-  if (bks.length > 1) {
-    document.getElementById("swapBkB").selectedIndex = 1;
-  }
+  if (bks.length > 1) document.getElementById("swapBkB").selectedIndex = 1;
   document.getElementById("swapNewDate").value = bks[0].date || "2026-12-12";
   document.getElementById("swapNewTime").value = bks[0].time || "17:00";
   toggleSwapModeUI();
   document.getElementById("swapModal").classList.add("show");
 }
-
-function closeSwapModal() {
-  document.getElementById("swapModal").classList.remove("show");
-}
-
+function closeSwapModal() { document.getElementById("swapModal").classList.remove("show"); }
 function toggleSwapModeUI() {
   const mode = document.getElementById("swapMode").value;
   document.getElementById("swapTargetBookingWrap").style.display = mode === "swap" ? "block" : "none";
   document.getElementById("swapNewSlotWrap").style.display = mode === "move" ? "grid" : "none";
 }
-
 function executeBookingSwap() {
   const mode = document.getElementById("swapMode").value;
   const idA = document.getElementById("swapBkA").value;
   const bkA = (appState.bookings || []).find(b => b.id === idA);
   if (!bkA) return;
-
   if (mode === "swap") {
     const idB = document.getElementById("swapBkB").value;
-    if (idA === idB) {
-      alert("Επιλέξτε δύο διαφορετικές κρατήσεις για ανταλλαγή ώρας.");
-      return;
-    }
+    if (idA === idB) { alert("Επιλέξτε δύο διαφορετικές κρατήσεις."); return; }
     const bkB = (appState.bookings || []).find(b => b.id === idB);
     if (!bkB) return;
-
-    const dateA = bkA.date, timeA = bkA.time;
-    const dateB = bkB.date, timeB = bkB.time;
-
+    const dateA = bkA.date, timeA = bkA.time, dateB = bkB.date, timeB = bkB.time;
     appState.bookings = appState.bookings.map(b => {
-      if (b.id === idA) {
-        return Object.assign({}, b, {
-          date: dateB,
-          time: timeB,
-          notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας από " + timeA + " → " + timeB
-        });
-      }
-      if (b.id === idB) {
-        return Object.assign({}, b, {
-          date: dateA,
-          time: timeA,
-          notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας από " + timeB + " → " + timeA
-        });
-      }
+      if (b.id === idA) return Object.assign({}, b, { date: dateB, time: timeB, notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας " + timeA + " → " + timeB });
+      if (b.id === idB) return Object.assign({}, b, { date: dateA, time: timeA, notes: (b.notes ? b.notes + " | " : "") + "Ανταλλαγή ώρας " + timeB + " → " + timeA });
       return b;
     }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-    closeSwapModal();
-    pushToCloud();
-    alert("✅ Έγινε ανταλλαγή ώρας: " + (bkA.contactName || bkA.teamName) + " (" + timeB + ") ⇄ " + (bkB.contactName || bkB.teamName) + " (" + timeA + ")");
+    closeSwapModal(); pushToCloud();
   } else {
     const newDate = document.getElementById("swapNewDate").value || bkA.date;
     const newTime = document.getElementById("swapNewTime").value || bkA.time;
     const oldTime = bkA.time;
-    appState.bookings = appState.bookings.map(b => {
-      if (b.id === idA) {
-        return Object.assign({}, b, {
-          date: newDate,
-          time: newTime,
-          notes: (b.notes ? b.notes + " | " : "") + "Μεταφορά από " + oldTime + " → " + newTime
-        });
-      }
-      return b;
-    }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-    closeSwapModal();
-    pushToCloud();
-    alert("✅ Η κράτηση μεταφέρθηκε στις " + newDate + " " + newTime);
+    appState.bookings = appState.bookings.map(b => b.id === idA ? Object.assign({}, b, { date: newDate, time: newTime, notes: (b.notes ? b.notes + " | " : "") + "Μεταφορά " + oldTime + " → " + newTime }) : b).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    closeSwapModal(); pushToCloud();
   }
 }
 
@@ -2572,6 +2653,14 @@ function loadBookingIntoCheckin(id) {
   document.getElementById("ciDateTime").value = bk.date + " " + bk.time;
   document.getElementById("ciPhone").value = bk.phone || "";
   document.getElementById("ciPhotobooth").checked = !!bk.photobooth;
+
+  // Auto-pick free dual team slot if available
+  const slotSel = document.getElementById("ciTargetSlot");
+  if (slotSel) {
+    if (!appState.activeTeamA) slotSel.value = "A";
+    else if (!appState.activeTeamB) slotSel.value = "B";
+    else slotSel.value = getSelectedSlot();
+  }
 
   const names = Array.isArray(bk.playerNames) ? bk.playerNames : [];
   let u15Left = Number(bk.u15Count || 0);
@@ -2619,6 +2708,7 @@ function completeCheckIn() {
   const allergies = document.getElementById("ciAllergies").value.trim() || "Καμία αλλεργία";
   const photobooth = document.getElementById("ciPhotobooth").checked;
   const social = document.getElementById("ciSocial").checked;
+  const targetSlot = (document.getElementById("ciTargetSlot") && document.getElementById("ciTargetSlot").value) || getSelectedSlot();
   const players = [];
 
   for (let i = 1; i <= 6; i++) {
@@ -2643,6 +2733,7 @@ function completeCheckIn() {
   const record = {
     id: "ci_" + Date.now(),
     bookingId: currentEditingBookingId,
+    slot: targetSlot,
     teamName: teamName,
     locker: locker,
     dateTime: dateTime,
@@ -2658,13 +2749,10 @@ function completeCheckIn() {
   };
 
   appState.checkins = [record].concat(appState.checkins || []);
-  appState.activeTeam = record;
-  appState.stage = 1;
+  assignTeamToSlot(record, targetSlot);
 
   if (currentEditingBookingId) {
-    appState.bookings = appState.bookings.map(b =>
-      b.id === currentEditingBookingId ? Object.assign({}, b, { status: "checked-in" }) : b
-    );
+    appState.bookings = appState.bookings.map(b => b.id === currentEditingBookingId ? Object.assign({}, b, { status: "checked-in" }) : b);
   }
 
   renderReceipt(record);
@@ -2675,34 +2763,26 @@ function completeCheckIn() {
 function undoCheckInByBookingId(bookingId) {
   const bk = (appState.bookings || []).find(b => b.id === bookingId);
   if (!bk) return;
-  if (!confirm('Αναίρεση Check-In για "' + (bk.contactName || bk.teamName) + '"; Η κράτηση θα επιστρέψει σε κατάσταση «Εκκρεμεί».')) {
-    return;
-  }
-  appState.bookings = (appState.bookings || []).map(b =>
-    b.id === bookingId ? Object.assign({}, b, { status: "pending" }) : b
-  );
+  if (!confirm('Αναίρεση Check-In για "' + (bk.contactName || bk.teamName) + '";')) return;
+  appState.bookings = (appState.bookings || []).map(b => b.id === bookingId ? Object.assign({}, b, { status: "pending" }) : b);
   appState.checkins = (appState.checkins || []).filter(c => c.bookingId !== bookingId);
-  if (appState.activeTeam && appState.activeTeam.bookingId === bookingId) {
-    appState.activeTeam = (appState.checkins && appState.checkins.length > 0) ? appState.checkins[0] : null;
-  }
+  if (appState.activeTeamA && appState.activeTeamA.bookingId === bookingId) { appState.activeTeamA = null; appState.stageA = 0; }
+  if (appState.activeTeamB && appState.activeTeamB.bookingId === bookingId) { appState.activeTeamB = null; appState.stageB = 0; }
+  syncPrimaryActiveTeamMirror();
   pushToCloud();
 }
 
 function undoCheckInByRecordId(checkinId) {
   const rec = (appState.checkins || []).find(c => c.id === checkinId);
   if (!rec) return;
-  if (!confirm('Αναίρεση & διαγραφή του Check-In για "' + rec.teamName + '";')) {
-    return;
-  }
+  if (!confirm('Αναίρεση & διαγραφή του Check-In για "' + rec.teamName + '";')) return;
   appState.checkins = (appState.checkins || []).filter(c => c.id !== checkinId);
   if (rec.bookingId) {
-    appState.bookings = (appState.bookings || []).map(b =>
-      b.id === rec.bookingId ? Object.assign({}, b, { status: "pending" }) : b
-    );
+    appState.bookings = (appState.bookings || []).map(b => b.id === rec.bookingId ? Object.assign({}, b, { status: "pending" }) : b);
   }
-  if (appState.activeTeam && appState.activeTeam.id === checkinId) {
-    appState.activeTeam = (appState.checkins && appState.checkins.length > 0) ? appState.checkins[0] : null;
-  }
+  if (appState.activeTeamA && appState.activeTeamA.id === checkinId) { appState.activeTeamA = null; appState.stageA = 0; }
+  if (appState.activeTeamB && appState.activeTeamB.id === checkinId) { appState.activeTeamB = null; appState.stageB = 0; }
+  syncPrimaryActiveTeamMirror();
   pushToCloud();
 }
 
@@ -2717,7 +2797,7 @@ function renderReceipt(rec) {
     "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη & Όροι Συμμετοχής</div>" +
     "<div class='receipt-divider'></div>" +
     "<div style='display:flex;justify-content:space-between;align-items:center;background:#fef2f2;padding:10px;border-radius:8px;border:1px solid #fecaca;'>" +
-      "<div><strong>Ομάδα:</strong> " + rec.teamName + "<br><strong>Ώρα:</strong> " + rec.dateTime + "<br><small>Υπεύθυνος Υποδοχής: " + (rec.checkedInBy || "Staff") + "</small></div>" +
+      "<div><strong>Ομάδα:</strong> " + rec.teamName + " (" + (rec.slot === "B" ? "Ομάδα Β" : "Ομάδα Α") + ")<br><strong>Ώρα:</strong> " + rec.dateTime + "<br><small>Υπεύθυνος Υποδοχής: " + (rec.checkedInBy || "Staff") + "</small></div>" +
       "<div style='text-align:center;background:#991b1b;color:#fff;padding:6px 12px;border-radius:8px;'>" +
         "<div style='font-size:10px;'>ΑΡ. ΦΥΛΑΞΗΣ</div>" +
         "<div style='font-size:20px;font-weight:900;'>" + rec.locker + "</div>" +
@@ -2736,16 +2816,9 @@ function renderReceipt(rec) {
     "</div>" +
     "<div class='receipt-divider'></div>" +
     "<div style='font-size:11px;color:#334155;'>" +
-      "<strong>Συμφωνηθέντες Όροι:</strong> " +
-      "1) Καμία ηλεκτρονική συσκευή εντός των δωματίων. " +
-      "2) Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση «ΜΗΝ ΑΓΓΙΖΕΤΕ». " +
-      "3) Ευθύνη κάλυψης κόστους σε περίπτωση φθοράς από απροσεξία. " +
-      "4) Υπεύθυνη δήλωση αλλεργιών πριν την κατανάλωση του ελιξιρίου (λεμόνι/ρόδι)." +
+      "<strong>Συμφωνηθέντες Όροι:</strong> 1) Καμία ηλεκτρονική συσκευή εντός των δωματίων. 2) Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση «ΜΗΝ ΑΓΓΙΖΕΤΕ». 3) Ευθύνη κάλυψης κόστους σε περίπτωση φθοράς από απροσεξία. 4) Υπεύθυνη δήλωση αλλεργιών πριν την κατανάλωση του ελιξιρίου (λεμόνι/ρόδι)." +
     "</div>" +
-    "<div style='margin-top:10px;'>" +
-      "<div style='font-size:11px;color:#64748b;'>Υπογραφή Εκπροσώπου:</div>" +
-      "<img src='" + rec.sigData + "' style='max-height:70px;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;' />" +
-    "</div>";
+    (rec.sigData ? "<div style='margin-top:10px;'><div style='font-size:11px;color:#64748b;'>Υπογραφή Εκπροσώπου:</div><img src='" + rec.sigData + "' style='max-height:70px;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px;' /></div>" : "");
 }
 
 function renderCheckinsHistory() {
@@ -2772,26 +2845,13 @@ function renderCheckinsHistory() {
 
 function viewSavedReceipt(id) {
   const rec = (appState.checkins || []).find(c => c.id === id);
-  if (rec) {
-    renderReceipt(rec);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  if (rec) { renderReceipt(rec); window.scrollTo({ top: 0, behavior: "smooth" }); }
 }
 
 function exportCheckinsCSV() {
   const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)", "Χρήστης"]];
   (appState.checkins || []).forEach(c => {
-    rows.push([
-      c.dateTime || c.createdAt,
-      c.teamName,
-      c.locker,
-      (c.players || []).map(p => p.name + " (" + p.type + ")").join("; "),
-      c.allergies,
-      c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
-      c.social ? "ΝΑΙ" : "ΟΧΙ",
-      c.total,
-      c.checkedInBy || "Staff"
-    ]);
+    rows.push([c.dateTime || c.createdAt, c.teamName, c.locker, (c.players || []).map(p => p.name + " (" + p.type + ")").join("; "), c.allergies, c.photobooth ? "ΝΑΙ" : "ΟΧΙ", c.social ? "ΝΑΙ" : "ΟΧΙ", c.total, c.checkedInBy || "Staff"]);
   });
   const csv = rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -2810,6 +2870,7 @@ function setStatusFilter(el) {
 }
 
 function renderBookings() {
+  renderPosNextBooking();
   const filterDate = document.getElementById("filterDate").value;
   const query = document.getElementById("searchBooking").value.trim().toLowerCase();
   const listEl = document.getElementById("bookingsList");
@@ -2825,7 +2886,6 @@ function renderBookings() {
   });
 
   document.getElementById("bookingsCountLabel").textContent = filtered.length;
-
   if (filtered.length === 0) {
     listEl.innerHTML = "<div style='text-align:center;color:var(--muted);padding:20px;'>Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο.</div>";
     return;
@@ -2839,18 +2899,12 @@ function renderBookings() {
     const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
     const badgeTxt = st === "checked-in" ? "✓ CHECKED IN" : st === "cancelled" ? "✕ ΑΚΥΡΩΜΕΝΗ" : "ΕΚΚΡΕΜΕΙ";
     const cleanPhone = (b.phone || "").replace(/[^0-9+]/g, "");
-    const playersHtml = (Array.isArray(b.playerNames) && b.playerNames.length)
-      ? "<div style='font-size:12px;color:var(--sky);'>👤 Παίκτες: " + b.playerNames.join(", ") + "</div>"
-      : "";
-    const notesHtml = b.notes
-      ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>"
-      : "";
-    const callBtn = cleanPhone
-      ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>"
-      : "";
+    const playersHtml = (Array.isArray(b.playerNames) && b.playerNames.length) ? "<div style='font-size:12px;color:var(--sky);'>👤 Παίκτες: " + b.playerNames.join(", ") + "</div>" : "";
+    const notesHtml = b.notes ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>" : "";
+    const callBtn = cleanPhone ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>" : "";
     const checkinActionBtn = st === "checked-in"
       ? "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByBookingId(\"" + b.id + "\")'>↩ Undo Check-In</button>"
-      : "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ Check-In</button>";
+      : "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ POS Check-In</button>";
 
     return "<div class='booking-card " + cardCls + "'>" +
       "<div class='booking-top'>" +
@@ -2860,8 +2914,7 @@ function renderBookings() {
         "</div>" +
         "<span class='badge " + badgeCls + "'>" + badgeTxt + "</span>" +
       "</div>" +
-      playersHtml +
-      notesHtml +
+      playersHtml + notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
         "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
@@ -2873,10 +2926,7 @@ function renderBookings() {
   }).join("");
 }
 
-function quickSwapFromBooking(id) {
-  openSwapModal();
-  document.getElementById("swapBkA").value = id;
-}
+function quickSwapFromBooking(id) { openSwapModal(); document.getElementById("swapBkA").value = id; }
 
 function openEditBookingModal(id) {
   const bk = (appState.bookings || []).find(b => b.id === id);
@@ -2897,9 +2947,7 @@ function openEditBookingModal(id) {
   document.getElementById("editBookingModal").classList.add("show");
 }
 
-function closeEditBookingModal() {
-  document.getElementById("editBookingModal").classList.remove("show");
-}
+function closeEditBookingModal() { document.getElementById("editBookingModal").classList.remove("show"); }
 
 function saveEditedBooking() {
   const id = document.getElementById("editBkId").value;
@@ -2909,28 +2957,23 @@ function saveEditedBooking() {
   const teamName = document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + contactName.split(" ")[0]);
   const newStatus = document.getElementById("editBkStatus").value;
 
-  appState.bookings = (appState.bookings || []).map(b => {
-    if (b.id !== id) return b;
-    return Object.assign({}, b, {
-      date: document.getElementById("editBkDate").value || b.date,
-      time: document.getElementById("editBkTime").value || b.time,
-      contactName: contactName,
-      teamName: teamName,
-      phone: document.getElementById("editBkPhone").value.trim(),
-      status: newStatus,
-      u15Count: Number(document.getElementById("editBkU15").value || 0),
-      o15Count: Number(document.getElementById("editBkO15").value || 0),
-      teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
-      playerNames: playerNames,
-      photobooth: document.getElementById("editBkPhotobooth").checked,
-      notes: document.getElementById("editBkNotes").value.trim()
-    });
-  }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  appState.bookings = (appState.bookings || []).map(b => b.id !== id ? b : Object.assign({}, b, {
+    date: document.getElementById("editBkDate").value || b.date,
+    time: document.getElementById("editBkTime").value || b.time,
+    contactName: contactName, teamName: teamName,
+    phone: document.getElementById("editBkPhone").value.trim(),
+    status: newStatus,
+    u15Count: Number(document.getElementById("editBkU15").value || 0),
+    o15Count: Number(document.getElementById("editBkO15").value || 0),
+    teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
+    playerNames: playerNames,
+    photobooth: document.getElementById("editBkPhotobooth").checked,
+    notes: document.getElementById("editBkNotes").value.trim()
+  })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   if (newStatus !== "checked-in") {
     appState.checkins = (appState.checkins || []).filter(c => c.bookingId !== id);
   }
-
   closeEditBookingModal();
   pushToCloud();
 }
@@ -2944,28 +2987,14 @@ function addManualBooking() {
   const o15 = Number(document.getElementById("newBkO15").value || 0);
   const playerNames = document.getElementById("newBkPlayers").value.split(",").map(s => s.trim()).filter(Boolean);
   const notes = document.getElementById("newBkNotes").value.trim();
-
   const newBk = {
-    id: "bk_" + Date.now(),
-    date: date,
-    time: time,
-    teamName: "Ομάδα " + name.split(" ")[0],
-    contactName: name,
-    phone: phone,
-    u15Count: u15,
-    o15Count: o15,
-    teacherCount: 0,
-    photobooth: false,
-    playerNames: playerNames,
-    notes: notes,
-    status: "pending"
+    id: "bk_" + Date.now(), date: date, time: time, teamName: "Ομάδα " + name.split(" ")[0], contactName: name,
+    phone: phone, u15Count: u15, o15Count: o15, teacherCount: 0, photobooth: false, playerNames: playerNames, notes: notes, status: "pending"
   };
   appState.bookings = mergeBookings(appState.bookings, [newBk]);
   document.getElementById("filterDate").value = date;
-  document.getElementById("newBkName").value = "";
-  document.getElementById("newBkPhone").value = "";
-  document.getElementById("newBkPlayers").value = "";
-  document.getElementById("newBkNotes").value = "";
+  document.getElementById("newBkName").value = ""; document.getElementById("newBkPhone").value = "";
+  document.getElementById("newBkPlayers").value = ""; document.getElementById("newBkNotes").value = "";
   pushToCloud();
 }
 
@@ -3001,39 +3030,22 @@ function handleFileImport(event) {
           const clean = cols.map(c => c.replace(/^"|"$/g, "").trim());
           if (clean.length < 2) continue;
           if (headers[0] === "ΩΡΑ") {
-            const time = clean[0];
-            const contact = clean[1];
+            const time = clean[0], contact = clean[1];
             if (!time || !contact) continue;
             const pList = (clean[4] || "").split(/[,.]/).map(s => s.trim()).filter(Boolean);
             imported.push({
               id: "bk_csv_" + time.replace(":", "") + "_" + i,
               date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
-              time: time,
-              teamName: "Ομάδα " + contact.split(" ")[0],
-              contactName: contact,
-              phone: (clean[2] || "").replace(/^30/, ""),
-              u15Count: Number(clean[3] || 4),
-              o15Count: 0,
-              teacherCount: 0,
-              photobooth: false,
-              playerNames: pList,
-              notes: clean[5] || "",
-              status: "pending"
+              time: time, teamName: "Ομάδα " + contact.split(" ")[0], contactName: contact,
+              phone: (clean[2] || "").replace(/^30/, ""), u15Count: Number(clean[3] || 4), o15Count: 0, teacherCount: 0,
+              photobooth: false, playerNames: pList, notes: clean[5] || "", status: "pending"
             });
           } else {
             imported.push({
-              id: "bk_imp_" + Date.now() + "_" + i,
-              date: clean[0] || "2026-12-12",
-              time: clean[1] || "17:00",
-              teamName: clean[2] || "Ομάδα",
-              contactName: clean[3] || clean[2] || "Ομάδα",
-              phone: clean[4] || "",
-              u15Count: Number(clean[5] || 0),
-              o15Count: Number(clean[6] || 0),
-              teacherCount: Number(clean[7] || 0),
-              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()),
-              notes: clean[9] || "",
-              status: "pending"
+              id: "bk_imp_" + Date.now() + "_" + i, date: clean[0] || "2026-12-12", time: clean[1] || "17:00",
+              teamName: clean[2] || "Ομάδα", contactName: clean[3] || clean[2] || "Ομάδα", phone: clean[4] || "",
+              u15Count: Number(clean[5] || 0), o15Count: Number(clean[6] || 0), teacherCount: Number(clean[7] || 0),
+              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()), notes: clean[9] || "", status: "pending"
             });
           }
         }
@@ -3073,26 +3085,12 @@ function renderResetPage() {
     "</label>"
   ).join("");
   const notesEl = document.getElementById("shiftNotesArea");
-  if (document.activeElement !== notesEl) {
-    notesEl.value = appState.shiftNotes || "";
-  }
+  if (document.activeElement !== notesEl) notesEl.value = appState.shiftNotes || "";
 }
 
-function toggleResetTask(idx) {
-  appState.resetTasks[idx].done = !appState.resetTasks[idx].done;
-  pushToCloud();
-}
-
-function resetChecklistItems() {
-  appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => Object.assign({}, t, { done: false }));
-  pushToCloud();
-}
-
-function saveShiftNotes() {
-  appState.shiftNotes = document.getElementById("shiftNotesArea").value;
-  pushToCloud();
-  alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!");
-}
+function toggleResetTask(idx) { appState.resetTasks[idx].done = !appState.resetTasks[idx].done; pushToCloud(); }
+function resetChecklistItems() { appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => Object.assign({}, t, { done: false })); pushToCloud(); }
+function saveShiftNotes() { appState.shiftNotes = document.getElementById("shiftNotesArea").value; pushToCloud(); alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!"); }
 
 // ================= SIGNATURE PAD =================
 let drawing = false;
@@ -3104,29 +3102,14 @@ function setupSignaturePad() {
     const touch = e.touches ? e.touches[0] : e;
     return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
   }
-  function start(e) {
-    drawing = true;
-    const p = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-  }
+  function start(e) { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
   function move(e) {
-    if (!drawing) return;
-    e.preventDefault();
-    const p = getPos(e);
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineTo(p.x, p.y);
-    ctx.stroke();
+    if (!drawing) return; e.preventDefault();
+    const p = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; ctx.lineTo(p.x, p.y); ctx.stroke();
   }
   function end() { drawing = false; }
-  canvas.addEventListener("mousedown", start);
-  canvas.addEventListener("mousemove", move);
-  window.addEventListener("mouseup", end);
-  canvas.addEventListener("touchstart", start, { passive: false });
-  canvas.addEventListener("touchmove", move, { passive: false });
-  canvas.addEventListener("touchend", end);
+  canvas.addEventListener("mousedown", start); canvas.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
+  canvas.addEventListener("touchstart", start, { passive: false }); canvas.addEventListener("touchmove", move, { passive: false }); canvas.addEventListener("touchend", end);
 }
 
 function resizeSignatureCanvas() {
@@ -3135,9 +3118,7 @@ function resizeSignatureCanvas() {
   const w = canvas.offsetWidth || 320;
   const h = 150;
   if (canvas.width !== w * ratio) {
-    canvas.width = w * ratio;
-    canvas.height = h * ratio;
-    canvas.getContext("2d").scale(ratio, ratio);
+    canvas.width = w * ratio; canvas.height = h * ratio; canvas.getContext("2d").scale(ratio, ratio);
   }
 }
 
@@ -3147,21 +3128,13 @@ function clearSignature() {
 }
 
 // ================= SYNC MODAL =================
-function openSyncModal() {
-  document.getElementById("cfgDbUrl").value = dbUrl;
-  document.getElementById("cfgRoomCode").value = roomCode;
-  document.getElementById("syncModal").classList.add("show");
-}
-function closeSyncModal() {
-  document.getElementById("syncModal").classList.remove("show");
-}
+function openSyncModal() { document.getElementById("cfgDbUrl").value = dbUrl; document.getElementById("cfgRoomCode").value = roomCode; document.getElementById("syncModal").classList.add("show"); }
+function closeSyncModal() { document.getElementById("syncModal").classList.remove("show"); }
 function saveSyncSettings() {
   dbUrl = document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL;
   roomCode = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
-  localStorage.setItem("kos1933_dbUrl", dbUrl);
-  localStorage.setItem("kos1933_roomCode", roomCode);
-  closeSyncModal();
-  pushToCloud();
+  localStorage.setItem("kos1933_dbUrl", dbUrl); localStorage.setItem("kos1933_roomCode", roomCode);
+  closeSyncModal(); pushToCloud();
 }
 async function testFirebaseConnection() {
   const out = document.getElementById("diagOutput");
@@ -3170,13 +3143,9 @@ async function testFirebaseConnection() {
   out.textContent = "Έλεγχος σύνδεσης...";
   try {
     const res = await fetch(cleanUrl + "/rooms/" + encodeURIComponent(code) + ".json");
-    if (res.ok) {
-      out.innerHTML = "<span style='color:#10b981;font-weight:800;'>✅ Επιτυχής σύνδεση (HTTP " + res.status + " OK)!</span> Το Firebase λειτουργεί κανονικά.";
-    } else if (res.status === 401 || res.status === 403) {
-      out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Σφάλμα Δικαιωμάτων (HTTP " + res.status + "):</span> Ανοίξτε Firebase Console → Realtime Database → Rules και θέστε <code>\".read\": true, \".write\": true</code>.";
-    } else {
-      out.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Απάντηση HTTP " + res.status + "</span>";
-    }
+    if (res.ok) out.innerHTML = "<span style='color:#10b981;font-weight:800;'>✅ Επιτυχής σύνδεση (HTTP " + res.status + " OK)!</span>";
+    else if (res.status === 401 || res.status === 403) out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Σφάλμα Δικαιωμάτων (HTTP " + res.status + ")</span>";
+    else out.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Απάντηση HTTP " + res.status + "</span>";
   } catch (err) {
     out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Αποτυχία Δικτύου:</span> " + err.message;
   }
@@ -3184,10 +3153,12 @@ async function testFirebaseConnection() {
 
 // ================= MASTER UI RENDER =================
 function renderAll() {
+  applyRoleLockdownUI();
+  renderDualTeamsCards();
+  renderWaitingRoom();
   renderBookings();
   renderCheckinsHistory();
   renderResetPage();
-  renderStaffUsersList();
   renderSoundboard();
   applyRoomScreenCustomization();
   updateTimerUI();
@@ -3201,17 +3172,11 @@ function renderAll() {
     trackStatusEl.style.color = audioCfg.mainTrackPlaying ? "var(--emerald)" : "var(--text)";
   }
   const presetSel = document.getElementById("mainTrackPresetSelect");
-  if (presetSel && document.activeElement !== presetSel) {
-    presetSel.value = audioCfg.mainTrackPreset || "synth_horror";
-  }
+  if (presetSel && document.activeElement !== presetSel) presetSel.value = audioCfg.mainTrackPreset || "synth_horror";
   const volSlider = document.getElementById("mainMusicVolume");
-  if (volSlider && document.activeElement !== volSlider) {
-    volSlider.value = audioCfg.volume != null ? audioCfg.volume : 65;
-  }
+  if (volSlider && document.activeElement !== volSlider) volSlider.value = audioCfg.volume != null ? audioCfg.volume : 65;
   const targetRoomSel = document.getElementById("audioTargetRoomSelect");
-  if (targetRoomSel && document.activeElement !== targetRoomSel) {
-    targetRoomSel.value = audioCfg.targetRoom || "ALL";
-  }
+  if (targetRoomSel && document.activeElement !== targetRoomSel) targetRoomSel.value = audioCfg.targetRoom || "ALL";
 
   syncRoomAudioPlayback();
 
@@ -3229,15 +3194,14 @@ function renderAll() {
     lastPlayedSfxTriggerId = incomingTriggerId;
     const sfxItem = audioCfg.sfxItem;
     const sfxTargetRoom = (sfxItem && sfxItem.targetRoom) ? sfxItem.targetRoom : (audioCfg.targetRoom || "ALL");
-    if (sfxTargetRoom === "ALL" || sfxTargetRoom === activeRoomDisplayId) {
-      playSoundEffectLocally(sfxItem);
-    }
+    if (sfxTargetRoom === "ALL" || sfxTargetRoom === activeRoomDisplayId) playSoundEffectLocally(sfxItem);
   } else if (!isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
     lastPlayedSfxTriggerId = incomingTriggerId;
   }
 
+  const curStage = getSelectedSlot() === "B" ? Number(appState.stageB || 0) : Number(appState.stageA || 0);
   document.querySelectorAll(".stage-btn").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.dataset.stage) === Number(appState.stage || 0));
+    btn.classList.toggle("active", Number(btn.dataset.stage) === curStage);
   });
 
   const hintEl = document.getElementById("activeHintBanner");
@@ -3250,46 +3214,37 @@ function renderAll() {
     hintEl.style.display = "block";
     hintEl.innerHTML = "<strong>📢 Ενεργό Hint στην Οθόνη:</strong> " + appState.liveHint;
     if (rdHintEl) {
-      if (showHintOnThisRoom) {
-        rdHintEl.classList.add("show");
-        rdHintEl.textContent = appState.liveHint;
-      } else {
-        rdHintEl.classList.remove("show");
-        rdHintEl.textContent = "";
-      }
+      if (showHintOnThisRoom) { rdHintEl.classList.add("show"); rdHintEl.textContent = appState.liveHint; }
+      else { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
     }
   } else {
     hintEl.style.display = "none";
-    if (rdHintEl) {
-      rdHintEl.classList.remove("show");
-      rdHintEl.textContent = "";
-    }
+    if (rdHintEl) { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
   }
 
   const histBox = document.getElementById("hintHistoryBox");
   const hist = appState.hintHistory || [];
   if (hist.length > 0) {
     histBox.innerHTML = "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Πρόσφατα Hints:</div>" +
-      hist.slice(0, 3).map(h =>
-        "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-bottom:4px;'>" + h.text + "</div>"
-      ).join("");
+      hist.slice(0, 3).map(h => "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-bottom:4px;'>" + h.text + "</div>").join("");
   } else {
     histBox.innerHTML = "";
   }
 
+  // Allergy alert across Team A and Team B
   const active = appState.activeTeam;
   const banner = document.getElementById("allergyBanner");
   if (active) {
     document.getElementById("activeTeamBadge").textContent = active.teamName + " (Φύλαξη: " + active.locker + ")";
-    const hasAllergy = active.allergies && !active.allergies.toLowerCase().includes("καμία");
-    if (hasAllergy) {
-      banner.classList.add("show");
-      document.getElementById("allergyBannerText").textContent = 'Ομάδα "' + active.teamName + '": ' + active.allergies;
-    } else {
-      banner.classList.remove("show");
-    }
   } else {
     document.getElementById("activeTeamBadge").textContent = "Καμία ενεργή ομάδα";
+  }
+
+  const allergicTeams = [appState.activeTeamA, appState.activeTeamB].filter(t => t && t.allergies && !t.allergies.toLowerCase().includes("καμία"));
+  if (allergicTeams.length > 0 && banner) {
+    banner.classList.add("show");
+    document.getElementById("allergyBannerText").textContent = allergicTeams.map(t => 'Ομάδα "' + t.teamName + '": ' + t.allergies).join(" | ");
+  } else if (banner) {
     banner.classList.remove("show");
   }
 
@@ -3306,7 +3261,6 @@ bindPinKeypadEvents();
 buildPlayerInputs();
 setupSignaturePad();
 loadLocalState();
-updateStaffUI();
 renderAll();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
