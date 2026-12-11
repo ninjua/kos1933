@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1120" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Κως 1933: Xmas Escape — Live Control, Dual Teams, POS Reception & Roles</title>
+<title>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ DASHBOARD</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -224,6 +224,21 @@
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
 
+  /* RECEPTION RADIO STATION PLAYER */
+  .radio-box {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(56, 189, 248, 0.1));
+    border: 1px solid rgba(167, 139, 250, 0.42);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .playlist-track-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .playlist-track-row.playing-now {
+    border-color: var(--emerald); background: rgba(16, 185, 129, 0.12);
+  }
+
   /* POS RECEPTION BANNER */
   .pos-bar {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
@@ -293,7 +308,7 @@
   }
   .key-btn:active { background: var(--crimson); }
 
-  /* AUDIO-ONLY ROLE MODE (LOCKED TO AUDIO PLAYER) */
+  /* AUDIO-ONLY ROLE MODE */
   .audio-only-overlay {
     position: fixed; inset: 0; z-index: 90;
     background: #070b14;
@@ -398,7 +413,7 @@
   </div>
 </div>
 
-<!-- AUDIO-ONLY ROLE OVERLAY (LOCKED TO AUDIO PLAYER WHEN ROLE HAS audioOnly = true) -->
+<!-- AUDIO-ONLY ROLE OVERLAY -->
 <div id="audioOnlyOverlay" class="audio-only-overlay">
   <div class="audio-only-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
@@ -422,7 +437,7 @@
 <header>
   <div class="brand">
     <h1>Κως 1933 — Xmas Escape</h1>
-    <span>1ο Γυμνάσιο Κω • Dual Teams, POS & Live Sync</span>
+    <span>1ο Γυμνάσιο Κω • Dual Teams, POS, Radio & Live Sync</span>
   </div>
   <div class="header-actions">
     <div class="user-pill" onclick="openStaffModal()" title="Ρόλοι, Δικαιώματα & PIN">
@@ -519,7 +534,7 @@
       </div>
     </div>
 
-    <!-- ROOM MUSIC, VOICE MESSAGES & SOUND EFFECTS REMOTE CONTROLLER (MOUNTED HERE OR IN AUDIO-ONLY OVERLAY) -->
+    <!-- ROOM MUSIC, VOICE MESSAGES & SOUND EFFECTS REMOTE CONTROLLER -->
     <div class="card" id="secAudio">
       <div id="audioControllerHost">
         <div class="card-title">
@@ -714,7 +729,7 @@
 
       <div style="margin-top:12px;">
         <label class="toggle-box">
-          <span>📸 <strong>Photobooth Αναμνηστική Φωτογραφία (+1€)</strong></span>
+          <span>📸 <strong id="ciPhotoboothLabel">Photobooth Αναμνηστική Φωτογραφία (+1€ / άτομο — 0€)</strong></span>
           <input type="checkbox" id="ciPhotobooth" onchange="recalcTotal()" />
         </label>
         <label class="toggle-box">
@@ -749,8 +764,60 @@
     </div>
   </section>
 
-  <!-- TAB 3: RECEPTION POS & BOOKINGS MANAGER -->
+  <!-- TAB 3: RECEPTION RADIO STATION + POS & BOOKINGS MANAGER -->
   <section id="view-bookings" class="view">
+    <!-- RECEPTION CUSTOM RADIO STATION PLAYLIST -->
+    <div class="card">
+      <div class="card-title">
+        <span>📻 Reception Custom Radio Station (Playlist Μουσικής Υποδοχής)</span>
+        <span class="badge role" id="radioStationStatusBadge">⏸ Σταματημένο</span>
+      </div>
+      <div class="radio-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:#ddd6fe;font-weight:800;">ΤΩΡΑ ΠΑΙΖΕΙ ΣΤΗΝ ΥΠΟΔΟΧΗ</div>
+            <div id="radioNowPlayingTitle" style="font-size:14px;font-weight:900;color:#fff;">— Κανένα κομμάτι —</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-emerald btn-sm" onclick="radioPlay()">▶ Play</button>
+            <button type="button" class="btn-gold btn-sm" onclick="radioPause()">⏸ Pause</button>
+            <button type="button" class="btn-sky btn-sm" onclick="radioNextTrack()">⏭ Next</button>
+            <button type="button" class="btn-danger-outline btn-sm" onclick="radioStop()">⏹ Stop</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;margin-bottom:10px;">
+          <label class="toggle-box" style="margin-bottom:0;padding:7px 10px;">
+            <span style="font-size:12px;">🔁 Συνεχής Playlist (Auto-Next Loop)</span>
+            <input type="checkbox" id="radioLoopCheck" checked onchange="updateRadioLoopSetting(this.checked)" />
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;">🔊</span>
+            <input type="range" id="radioVolumeSlider" min="0" max="100" value="55" oninput="updateRadioVolume(this.value)" style="padding:0;" />
+          </div>
+        </div>
+
+        <!-- ADD CUSTOM MUSIC TRACK TO RECEPTION PLAYLIST -->
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Τίτλος Κομματιού / Σταθμού</label>
+            <input type="text" id="newRadioTitle" placeholder="π.χ. Xmas Jazz / Kos Lounge" />
+          </div>
+          <div>
+            <label>Custom Music URL (.mp3 / .ogg / stream)</label>
+            <input type="url" id="newRadioUrl" placeholder="https://.../song.mp3" />
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn-violet btn-xs" style="flex:1;" onclick="addRadioTrack()">+ Προσθήκη Κομματιού στην Playlist</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="addBuiltInRadioMood('xmas_lounge')">+ Preset: Xmas Warm Synth</button>
+          <button type="button" class="btn-secondary btn-xs" onclick="addBuiltInRadioMood('vintage_radio')">+ Preset: 1933 Vinyl Radio</button>
+        </div>
+
+        <div id="radioPlaylistList"></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span>🧾 Υποδοχή POS & Κρατήσεις (<span id="bookingsCountLabel">0</span>)</span>
@@ -1050,7 +1117,7 @@
     </div>
     <div style="margin-bottom:10px;">
       <label class="toggle-box" style="margin-bottom:0;">
-        <span>📸 Προεπιλογή Photobooth (+1€)</span>
+        <span>📸 Προεπιλογή Photobooth (+1€ / άτομο)</span>
         <input type="checkbox" id="editBkPhotobooth" />
       </label>
     </div>
@@ -1080,7 +1147,6 @@
       <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Αλλαγή Χρήστη / PIN</button>
     </div>
 
-    <!-- ADMIN ROLE PERMISSIONS MATRIX -->
     <div style="background:var(--surface-2);padding:11px;border-radius:10px;border:1px solid rgba(245,158,11,0.35);margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
         <strong style="font-size:12px;color:var(--gold);">🛡️ Κλείδωμα Δικαιωμάτων ανά Ρόλο (Admin Only)</strong>
@@ -1165,42 +1231,19 @@ const ROLE_DEFINITIONS = {
 };
 
 const DEFAULT_ROLE_PERMISSIONS = {
-  admin: {
-    tabs: ["live", "checkin", "bookings", "receipt", "reset"],
-    sections: ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"],
-    audioOnly: false
-  },
-  reception: {
-    tabs: ["checkin", "bookings", "receipt", "live"],
-    sections: ["secDualTeams", "secWaitingRoom", "secKpis"],
-    audioOnly: false
-  },
-  nurse: {
-    tabs: ["live", "receipt"],
-    sections: ["secDualTeams", "secWaitingRoom", "secStages"],
-    audioOnly: false
-  },
-  gm_room1: {
-    tabs: ["live", "reset"],
-    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
-    audioOnly: false
-  },
-  gm_room2: {
-    tabs: ["live", "reset"],
-    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
-    audioOnly: false
-  },
-  audio_only: {
-    tabs: ["live"],
-    sections: ["secAudio"],
-    audioOnly: true
-  },
-  photobooth: {
-    tabs: ["live", "receipt"],
-    sections: ["secDualTeams"],
-    audioOnly: false
-  }
+  admin: { tabs: ["live", "checkin", "bookings", "receipt", "reset"], sections: ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"], audioOnly: false },
+  reception: { tabs: ["checkin", "bookings", "receipt", "live"], sections: ["secDualTeams", "secWaitingRoom", "secKpis"], audioOnly: false },
+  nurse: { tabs: ["live", "receipt"], sections: ["secDualTeams", "secWaitingRoom", "secStages"], audioOnly: false },
+  gm_room1: { tabs: ["live", "reset"], sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"], audioOnly: false },
+  gm_room2: { tabs: ["live", "reset"], sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"], audioOnly: false },
+  audio_only: { tabs: ["live"], sections: ["secAudio"], audioOnly: true },
+  photobooth: { tabs: ["live", "receipt"], sections: ["secDualTeams"], audioOnly: false }
 };
+
+const DEFAULT_RADIO_PLAYLIST = [
+  { id: "rad_1", title: "🎄 Xmas Warm Synth (Built-in)", type: "synth", mood: "xmas_lounge", url: "" },
+  { id: "rad_2", title: "📻 Kos 1933 Lounge Vinyl (Built-in)", type: "synth", mood: "vintage_radio", url: "" }
+];
 
 const PRELOADED_BOOKINGS = [
   { "id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα", "status": "pending" },
@@ -1270,6 +1313,13 @@ let appState = {
   shiftNotes: "",
   resetTasks: DEFAULT_RESET_TASKS,
   screenConfigs: DEFAULT_SCREEN_CONFIGS,
+  receptionRadio: {
+    playing: false,
+    currentIndex: 0,
+    volume: 55,
+    loopPlaylist: true,
+    playlist: DEFAULT_RADIO_PLAYLIST
+  },
   roomAudio: {
     mainTrackPlaying: false,
     mainTrackPreset: "synth_horror",
@@ -1309,6 +1359,11 @@ let lastHandledSfxStopId = 0;
 let musicDuckingActive = false;
 let musicDuckingTimer = null;
 
+// Reception Radio local playback state
+let receptionAudioEl = null;
+let receptionSynthInterval = null;
+let lastAppliedRadioSignature = "";
+
 function getRoleLabel(roleKey) {
   return (ROLE_DEFINITIONS[roleKey] && ROLE_DEFINITIONS[roleKey].label) || roleKey || "Προσωπικό";
 }
@@ -1330,10 +1385,234 @@ function getPermissionsForRole(roleKey) {
   };
 }
 
-// ================= DUAL TEAM SLOTS & WAITING ROOM =================
-function getSelectedSlot() {
-  return appState.selectedTeamSlot === "B" ? "B" : "A";
+// ================= RECEPTION CUSTOM RADIO STATION =================
+function stopReceptionLocalAudio() {
+  if (receptionAudioEl) {
+    try { receptionAudioEl.pause(); } catch (e) {}
+    receptionAudioEl.onended = null;
+  }
+  if (receptionSynthInterval) {
+    clearInterval(receptionSynthInterval);
+    receptionSynthInterval = null;
+  }
 }
+
+function startReceptionSynthMood(mood, vol01) {
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  if (receptionSynthInterval) {
+    clearInterval(receptionSynthInterval);
+    receptionSynthInterval = null;
+  }
+  const chordSet = mood === "vintage_radio"
+    ? [196.0, 246.94, 293.66, 392.0]
+    : [261.63, 329.63, 392.0, 493.88];
+  let idx = 0;
+
+  const playNote = () => {
+    if (!webAudioCtx || !appState.receptionRadio || !appState.receptionRadio.playing) return;
+    const freq = chordSet[idx % chordSet.length];
+    idx++;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = mood === "vintage_radio" ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    const gVal = Math.max(0.005, Math.min(0.18, vol01 * 0.14));
+    gain.gain.setValueAtTime(gVal, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.8);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 1.85);
+  };
+
+  playNote();
+  receptionSynthInterval = setInterval(playNote, 1900);
+}
+
+function syncReceptionRadioPlayback() {
+  const rad = appState.receptionRadio || {};
+  const list = Array.isArray(rad.playlist) && rad.playlist.length > 0 ? rad.playlist : DEFAULT_RADIO_PLAYLIST;
+  const idx = Math.max(0, Math.min(list.length - 1, Number(rad.currentIndex || 0)));
+  const track = list[idx];
+  const vol01 = Math.min(1, Math.max(0, Number(rad.volume != null ? rad.volume : 55) / 100));
+  const sig = JSON.stringify({ playing: !!rad.playing, idx: idx, id: track && track.id, url: track && track.url, vol: Math.round(vol01 * 100), loop: !!rad.loopPlaylist });
+
+  if (!rad.playing) {
+    stopReceptionLocalAudio();
+    lastAppliedRadioSignature = sig;
+    return;
+  }
+
+  if (track && track.type === "url" && track.url) {
+    if (receptionSynthInterval) {
+      clearInterval(receptionSynthInterval);
+      receptionSynthInterval = null;
+    }
+    if (!receptionAudioEl || receptionAudioEl.src !== track.url) {
+      stopReceptionLocalAudio();
+      receptionAudioEl = new Audio(track.url);
+      receptionAudioEl.onended = () => {
+        if (appState.receptionRadio && appState.receptionRadio.playing) {
+          radioNextTrack(true);
+        }
+      };
+    }
+    receptionAudioEl.volume = vol01;
+    if (receptionAudioEl.paused) {
+      receptionAudioEl.play().catch(() => {});
+    }
+  } else {
+    if (receptionAudioEl && !receptionAudioEl.paused) receptionAudioEl.pause();
+    if (lastAppliedRadioSignature !== sig) {
+      startReceptionSynthMood((track && track.mood) || "xmas_lounge", vol01);
+    }
+  }
+  lastAppliedRadioSignature = sig;
+}
+
+function radioPlay() {
+  ensureAudioContext();
+  if (!appState.receptionRadio) appState.receptionRadio = { playlist: DEFAULT_RADIO_PLAYLIST, currentIndex: 0, volume: 55, loopPlaylist: true };
+  appState.receptionRadio.playing = true;
+  lastAppliedRadioSignature = "";
+  pushToCloud();
+}
+
+function radioPause() {
+  if (!appState.receptionRadio) return;
+  appState.receptionRadio.playing = false;
+  pushToCloud();
+}
+
+function radioStop() {
+  if (!appState.receptionRadio) return;
+  appState.receptionRadio.playing = false;
+  appState.receptionRadio.currentIndex = 0;
+  pushToCloud();
+}
+
+function radioNextTrack(silent) {
+  const rad = appState.receptionRadio || {};
+  const list = Array.isArray(rad.playlist) && rad.playlist.length > 0 ? rad.playlist : DEFAULT_RADIO_PLAYLIST;
+  let nextIdx = Number(rad.currentIndex || 0) + 1;
+  if (nextIdx >= list.length) {
+    if (rad.loopPlaylist !== false) nextIdx = 0;
+    else {
+      rad.playing = false;
+      pushToCloud();
+      return;
+    }
+  }
+  rad.currentIndex = nextIdx;
+  if (!silent) rad.playing = true;
+  lastAppliedRadioSignature = "";
+  pushToCloud();
+}
+
+function radioSelectTrack(index) {
+  ensureAudioContext();
+  if (!appState.receptionRadio) return;
+  appState.receptionRadio.currentIndex = Number(index);
+  appState.receptionRadio.playing = true;
+  lastAppliedRadioSignature = "";
+  pushToCloud();
+}
+
+function updateRadioVolume(val) {
+  if (!appState.receptionRadio) return;
+  appState.receptionRadio.volume = Number(val);
+  syncReceptionRadioPlayback();
+  saveLocalState();
+}
+
+function updateRadioLoopSetting(checked) {
+  if (!appState.receptionRadio) return;
+  appState.receptionRadio.loopPlaylist = !!checked;
+  pushToCloud();
+}
+
+function addRadioTrack() {
+  const title = document.getElementById("newRadioTitle").value.trim();
+  const url = document.getElementById("newRadioUrl").value.trim();
+  if (!title || !url) {
+    alert("Συμπληρώστε τίτλο κομματιού και URL μουσικής (.mp3 / stream).");
+    return;
+  }
+  const current = (appState.receptionRadio && Array.isArray(appState.receptionRadio.playlist)) ? appState.receptionRadio.playlist : DEFAULT_RADIO_PLAYLIST;
+  appState.receptionRadio.playlist = current.concat([{
+    id: "rad_" + Date.now(),
+    title: title,
+    type: "url",
+    url: url
+  }]);
+  document.getElementById("newRadioTitle").value = "";
+  document.getElementById("newRadioUrl").value = "";
+  pushToCloud();
+}
+
+function addBuiltInRadioMood(moodKey) {
+  const current = (appState.receptionRadio && Array.isArray(appState.receptionRadio.playlist)) ? appState.receptionRadio.playlist : DEFAULT_RADIO_PLAYLIST;
+  const label = moodKey === "vintage_radio" ? "📻 Kos 1933 Lounge Vinyl (Built-in)" : "🎄 Xmas Warm Synth (Built-in)";
+  appState.receptionRadio.playlist = current.concat([{
+    id: "rad_" + Date.now(),
+    title: label,
+    type: "synth",
+    mood: moodKey,
+    url: ""
+  }]);
+  pushToCloud();
+}
+
+function deleteRadioTrack(id) {
+  const current = (appState.receptionRadio && Array.isArray(appState.receptionRadio.playlist)) ? appState.receptionRadio.playlist : DEFAULT_RADIO_PLAYLIST;
+  if (current.length <= 1) { alert("Χρειάζεται τουλάχιστον 1 κομμάτι στην playlist."); return; }
+  appState.receptionRadio.playlist = current.filter(t => t.id !== id);
+  appState.receptionRadio.currentIndex = 0;
+  pushToCloud();
+}
+
+function renderReceptionRadioUI() {
+  const rad = appState.receptionRadio || {};
+  const list = Array.isArray(rad.playlist) && rad.playlist.length > 0 ? rad.playlist : DEFAULT_RADIO_PLAYLIST;
+  const idx = Math.max(0, Math.min(list.length - 1, Number(rad.currentIndex || 0)));
+  const curTrack = list[idx];
+
+  const badge = document.getElementById("radioStationStatusBadge");
+  const nowTitle = document.getElementById("radioNowPlayingTitle");
+  if (badge) {
+    badge.textContent = rad.playing ? "🟢 ON AIR" : "⏸ Σταματημένο";
+    badge.className = "badge " + (rad.playing ? "done" : "role");
+  }
+  if (nowTitle) {
+    nowTitle.textContent = curTrack ? (curTrack.title + " (" + (idx + 1) + "/" + list.length + ")") : "— Κανένα κομμάτι —";
+  }
+  const volEl = document.getElementById("radioVolumeSlider");
+  if (volEl && document.activeElement !== volEl) volEl.value = rad.volume != null ? rad.volume : 55;
+  const loopEl = document.getElementById("radioLoopCheck");
+  if (loopEl) loopEl.checked = rad.loopPlaylist !== false;
+
+  const listEl = document.getElementById("radioPlaylistList");
+  if (listEl) {
+    listEl.innerHTML = list.map((t, i) => {
+      const isCur = i === idx;
+      return "<div class='playlist-track-row " + (isCur ? "playing-now" : "") + "'>" +
+        "<div style='cursor:pointer;flex:1;' onclick='radioSelectTrack(" + i + ")'>" +
+          "<strong>" + (i + 1) + ". " + t.title + "</strong> " +
+          (isCur ? "<span class='badge done'>Επιλεγμένο</span>" : "") +
+          (t.url ? "<div style='font-size:10px;color:var(--muted);word-break:break-all;'>" + t.url + "</div>" : "") +
+        "</div>" +
+        "<div style='display:flex;gap:5px;'>" +
+          "<button type='button' class='btn-emerald btn-xs' onclick='radioSelectTrack(" + i + ")'>▶</button>" +
+          "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteRadioTrack(\"" + t.id + "\")'>✕</button>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+  }
+}
+
+// ================= DUAL TEAM SLOTS & WAITING ROOM =================
+function getSelectedSlot() { return appState.selectedTeamSlot === "B" ? "B" : "A"; }
 
 function selectTeamSlot(slot) {
   appState.selectedTeamSlot = slot === "B" ? "B" : "A";
@@ -1354,25 +1633,15 @@ function syncPrimaryActiveTeamMirror() {
 
 function assignTeamToSlot(record, slot) {
   const target = slot === "B" ? "B" : "A";
-  if (target === "B") {
-    appState.activeTeamB = record;
-    appState.stageB = 1;
-  } else {
-    appState.activeTeamA = record;
-    appState.stageA = 1;
-  }
+  if (target === "B") { appState.activeTeamB = record; appState.stageB = 1; }
+  else { appState.activeTeamA = record; appState.stageA = 1; }
   appState.selectedTeamSlot = target;
   syncPrimaryActiveTeamMirror();
 }
 
 function clearTeamSlot(slot) {
-  if (slot === "B") {
-    appState.activeTeamB = null;
-    appState.stageB = 0;
-  } else {
-    appState.activeTeamA = null;
-    appState.stageA = 0;
-  }
+  if (slot === "B") { appState.activeTeamB = null; appState.stageB = 0; }
+  else { appState.activeTeamA = null; appState.stageA = 0; }
   syncPrimaryActiveTeamMirror();
   pushToCloud();
 }
@@ -1383,11 +1652,7 @@ function addWalkinToWaitingRoom() {
   if (!name) return;
   inp.value = "";
   const entry = {
-    id: "wait_" + Date.now(),
-    teamName: name,
-    phone: "",
-    playersCount: 4,
-    allergies: "Καμία αλλεργία",
+    id: "wait_" + Date.now(), teamName: name, phone: "", playersCount: 4, allergies: "Καμία αλλεργία",
     arrivedAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
   };
   appState.waitingRoom = (appState.waitingRoom || []).concat([entry]);
@@ -1396,23 +1661,12 @@ function addWalkinToWaitingRoom() {
 
 function sendNextBookingToWaitingRoom() {
   const nextBk = getNextPendingBooking();
-  if (!nextBk) {
-    alert("Δεν υπάρχει εκκρεμής κράτηση για το Waiting Room.");
-    return;
-  }
-  const already = (appState.waitingRoom || []).some(w => w.bookingId === nextBk.id);
-  if (already) {
-    alert("Η ομάδα βρίσκεται ήδη στο Waiting Room.");
-    return;
-  }
+  if (!nextBk) { alert("Δεν υπάρχει εκκρεμής κράτηση για το Waiting Room."); return; }
+  if ((appState.waitingRoom || []).some(w => w.bookingId === nextBk.id)) { alert("Η ομάδα βρίσκεται ήδη στο Waiting Room."); return; }
   const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 4);
   appState.waitingRoom = (appState.waitingRoom || []).concat([{
-    id: "wait_" + Date.now(),
-    bookingId: nextBk.id,
-    teamName: nextBk.contactName || nextBk.teamName,
-    phone: nextBk.phone || "",
-    playersCount: count,
-    allergies: "Καμία αλλεργία",
+    id: "wait_" + Date.now(), bookingId: nextBk.id, teamName: nextBk.contactName || nextBk.teamName,
+    phone: nextBk.phone || "", playersCount: count, allergies: "Καμία αλλεργία",
     arrivedAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
   }]);
   pushToCloud();
@@ -1422,19 +1676,14 @@ function seatWaitingTeamIntoSlot(waitId, slot) {
   const item = (appState.waitingRoom || []).find(w => w.id === waitId);
   if (!item) return;
   appState.waitingRoom = (appState.waitingRoom || []).filter(w => w.id !== waitId);
+  const pCount = item.playersCount || 4;
+  const pbFee = item.photobooth ? pCount : 0;
   const rec = {
-    id: "ci_wait_" + Date.now(),
-    bookingId: item.bookingId || null,
-    teamName: item.teamName,
-    locker: "—",
-    dateTime: new Date().toLocaleString("el-GR"),
-    phone: item.phone || "",
-    players: Array.from({ length: item.playersCount || 4 }, (_, i) => ({ name: "Παίκτης " + (i + 1), type: "<15", price: 3 })),
-    allergies: item.allergies || "Καμία αλλεργία",
-    photobooth: false,
-    social: true,
-    total: (item.playersCount || 4) * 3,
-    checkedInBy: (getLoggedStaff() && getLoggedStaff().name) || "Staff",
+    id: "ci_wait_" + Date.now(), bookingId: item.bookingId || null, teamName: item.teamName, locker: "—",
+    dateTime: new Date().toLocaleString("el-GR"), phone: item.phone || "",
+    players: Array.from({ length: pCount }, (_, i) => ({ name: "Παίκτης " + (i + 1), type: "<15", price: 3 })),
+    allergies: item.allergies || "Καμία αλλεργία", photobooth: !!item.photobooth, social: true,
+    total: (pCount * 3) + pbFee, checkedInBy: (getLoggedStaff() && getLoggedStaff().name) || "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
   };
   assignTeamToSlot(rec, slot);
@@ -1513,6 +1762,12 @@ function getNextPendingBooking() {
   return list[0] || null;
 }
 
+function getBookingEstimatedTotal(b) {
+  const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
+  const pbPerPerson = b.photobooth ? count : 0;
+  return (Number(b.u15Count || 0) * 3) + (Number(b.o15Count || 0) * 5) + pbPerPerson;
+}
+
 function renderPosNextBooking() {
   const box = document.getElementById("posNextBookingBox");
   if (!box) return;
@@ -1522,7 +1777,7 @@ function renderPosNextBooking() {
     return;
   }
   const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 0);
-  const est = (Number(nextBk.u15Count || 0) * 3) + (Number(nextBk.o15Count || 0) * 5) + (nextBk.photobooth ? 1 : 0);
+  const est = getBookingEstimatedTotal(nextBk);
   box.innerHTML =
     "<div>" +
       "<div style='font-size:14px;font-weight:900;color:var(--gold);'>🕒 " + nextBk.time + " — " + (nextBk.contactName || nextBk.teamName) + "</div>" +
@@ -1535,10 +1790,7 @@ function renderPosNextBooking() {
 
 function loadNextBookingToCheckin() {
   const nextBk = getNextPendingBooking();
-  if (!nextBk) {
-    alert("Δεν βρέθηκε επόμενη εκκρεμής κράτηση.");
-    return;
-  }
+  if (!nextBk) { alert("Δεν βρέθηκε επόμενη εκκρεμής κράτηση."); return; }
   loadBookingIntoCheckin(nextBk.id);
 }
 
@@ -1553,15 +1805,14 @@ function ensureAudioContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) webAudioCtx = new AudioCtx();
   }
-  if (webAudioCtx && webAudioCtx.state === "suspended") {
-    webAudioCtx.resume().catch(() => {});
-  }
+  if (webAudioCtx && webAudioCtx.state === "suspended") webAudioCtx.resume().catch(() => {});
   return webAudioCtx;
 }
 
 function unlockRoomAudio() {
   ensureAudioContext();
   syncRoomAudioPlayback();
+  syncReceptionRadioPlayback();
 }
 
 function stopAmbientSynth() {
@@ -1581,9 +1832,7 @@ function startAmbientSynth(preset, volume01) {
   const ctx = ensureAudioContext();
   if (!ctx) return;
   if (ambientSynthNodes && ambientSynthActivePreset === preset) {
-    if (ambientSynthNodes.masterGain) {
-      ambientSynthNodes.masterGain.gain.setTargetAtTime(volume01 * 0.28, ctx.currentTime, 0.1);
-    }
+    if (ambientSynthNodes.masterGain) ambientSynthNodes.masterGain.gain.setTargetAtTime(volume01 * 0.28, ctx.currentTime, 0.1);
     return;
   }
   stopAmbientSynth();
@@ -1593,70 +1842,46 @@ function startAmbientSynth(preset, volume01) {
   masterGain.gain.setValueAtTime(volume01 * 0.28, ctx.currentTime);
   masterGain.connect(ctx.destination);
 
-  const osc1 = ctx.createOscillator();
-  const osc2 = ctx.createOscillator();
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
+  const osc1 = ctx.createOscillator(); const osc2 = ctx.createOscillator();
+  const lfo = ctx.createOscillator(); const lfoGain = ctx.createGain();
 
   if (preset === "synth_heartbeat") {
     osc1.type = "sine"; osc1.frequency.setValueAtTime(52, ctx.currentTime);
     osc2.type = "triangle"; osc2.frequency.setValueAtTime(78, ctx.currentTime);
-    lfo.type = "sine"; lfo.frequency.setValueAtTime(1.1, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(8, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(1.1, ctx.currentTime); lfoGain.gain.setValueAtTime(8, ctx.currentTime);
   } else if (preset === "synth_xmas_eerie") {
     osc1.type = "sine"; osc1.frequency.setValueAtTime(220, ctx.currentTime);
     osc2.type = "sine"; osc2.frequency.setValueAtTime(261.63, ctx.currentTime);
-    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(4, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.35, ctx.currentTime); lfoGain.gain.setValueAtTime(4, ctx.currentTime);
   } else {
     osc1.type = "sawtooth"; osc1.frequency.setValueAtTime(65.41, ctx.currentTime);
     osc2.type = "sine"; osc2.frequency.setValueAtTime(98.0, ctx.currentTime);
-    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
-    lfoGain.gain.setValueAtTime(6, ctx.currentTime);
+    lfo.type = "sine"; lfo.frequency.setValueAtTime(0.2, ctx.currentTime); lfoGain.gain.setValueAtTime(6, ctx.currentTime);
   }
 
   const filter = ctx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(280, ctx.currentTime);
+  filter.type = "lowpass"; filter.frequency.setValueAtTime(280, ctx.currentTime);
 
-  lfo.connect(lfoGain);
-  lfoGain.connect(osc1.frequency);
-  osc1.connect(filter);
-  osc2.connect(filter);
-  filter.connect(masterGain);
+  lfo.connect(lfoGain); lfoGain.connect(osc1.frequency);
+  osc1.connect(filter); osc2.connect(filter); filter.connect(masterGain);
 
-  osc1.start();
-  osc2.start();
-  lfo.start();
+  osc1.start(); osc2.start(); lfo.start();
 
   const notes = [261.63, 246.94, 220.0, 196.0, 220.0, 261.63];
   let step = 0;
   const intervalId = setInterval(() => {
     if (!webAudioCtx || !ambientSynthNodes || musicDuckingActive) return;
     if (preset === "synth_xmas_eerie") {
-      const bell = ctx.createOscillator();
-      const bGain = ctx.createGain();
-      bell.type = "sine";
-      bell.frequency.setValueAtTime(notes[step % notes.length] * 2, ctx.currentTime);
-      bGain.gain.setValueAtTime(volume01 * 0.08, ctx.currentTime);
-      bGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
-      bell.connect(bGain);
-      bGain.connect(ctx.destination);
-      bell.start();
-      bell.stop(ctx.currentTime + 1.4);
+      const bell = ctx.createOscillator(); const bGain = ctx.createGain();
+      bell.type = "sine"; bell.frequency.setValueAtTime(notes[step % notes.length] * 2, ctx.currentTime);
+      bGain.gain.setValueAtTime(volume01 * 0.08, ctx.currentTime); bGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+      bell.connect(bGain); bGain.connect(ctx.destination); bell.start(); bell.stop(ctx.currentTime + 1.4);
       step++;
     } else if (preset === "synth_heartbeat") {
-      const thump = ctx.createOscillator();
-      const tGain = ctx.createGain();
-      thump.type = "sine";
-      thump.frequency.setValueAtTime(68, ctx.currentTime);
-      thump.frequency.exponentialRampToValueAtTime(34, ctx.currentTime + 0.25);
-      tGain.gain.setValueAtTime(volume01 * 0.35, ctx.currentTime);
-      tGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
-      thump.connect(tGain);
-      tGain.connect(ctx.destination);
-      thump.start();
-      thump.stop(ctx.currentTime + 0.3);
+      const thump = ctx.createOscillator(); const tGain = ctx.createGain();
+      thump.type = "sine"; thump.frequency.setValueAtTime(68, ctx.currentTime); thump.frequency.exponentialRampToValueAtTime(34, ctx.currentTime + 0.25);
+      tGain.gain.setValueAtTime(volume01 * 0.35, ctx.currentTime); tGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      thump.connect(tGain); tGain.connect(ctx.destination); thump.start(); thump.stop(ctx.currentTime + 0.3);
     }
   }, 1600);
 
@@ -1667,17 +1892,12 @@ function pauseMainMusicTemporarily(maxSafetyMs) {
   musicDuckingActive = true;
   if (musicDuckingTimer) clearTimeout(musicDuckingTimer);
   syncRoomAudioPlayback();
-  musicDuckingTimer = setTimeout(() => {
-    resumeMainMusicAfterSfx();
-  }, maxSafetyMs || 25000);
+  musicDuckingTimer = setTimeout(() => { resumeMainMusicAfterSfx(); }, maxSafetyMs || 25000);
 }
 
 function resumeMainMusicAfterSfx() {
   musicDuckingActive = false;
-  if (musicDuckingTimer) {
-    clearTimeout(musicDuckingTimer);
-    musicDuckingTimer = null;
-  }
+  if (musicDuckingTimer) { clearTimeout(musicDuckingTimer); musicDuckingTimer = null; }
   syncRoomAudioPlayback();
 }
 
@@ -1712,13 +1932,8 @@ function syncRoomAudioPlayback() {
 }
 
 function stopActiveEffectsLocally() {
-  try {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  } catch (e) {}
-  if (activeSfxAudioEl) {
-    try { activeSfxAudioEl.pause(); activeSfxAudioEl.currentTime = 0; } catch (e) {}
-    activeSfxAudioEl = null;
-  }
+  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+  if (activeSfxAudioEl) { try { activeSfxAudioEl.pause(); activeSfxAudioEl.currentTime = 0; } catch (e) {} activeSfxAudioEl = null; }
   resumeMainMusicAfterSfx();
 }
 
@@ -1733,16 +1948,12 @@ function playSoundEffectLocally(sfxItem) {
         window.speechSynthesis.cancel();
         if (shouldPauseMusic) pauseMainMusicTemporarily(30000);
         const utter = new SpeechSynthesisUtterance(sfxItem.payload || sfxItem.label || "");
-        utter.lang = "el-GR";
-        utter.rate = 0.95;
-        utter.pitch = 0.9;
+        utter.lang = "el-GR"; utter.rate = 0.95; utter.pitch = 0.9;
         utter.onend = () => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
         utter.onerror = () => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
         window.speechSynthesis.speak(utter);
       }
-    } catch (e) {
-      if (shouldPauseMusic) resumeMainMusicAfterSfx();
-    }
+    } catch (e) { if (shouldPauseMusic) resumeMainMusicAfterSfx(); }
     return;
   }
 
@@ -1751,14 +1962,11 @@ function playSoundEffectLocally(sfxItem) {
       if (activeSfxAudioEl) { activeSfxAudioEl.pause(); activeSfxAudioEl = null; }
       if (shouldPauseMusic) pauseMainMusicTemporarily(180000);
       const a = new Audio(sfxItem.payload);
-      activeSfxAudioEl = a;
-      a.volume = 1.0;
+      activeSfxAudioEl = a; a.volume = 1.0;
       a.onended = () => { activeSfxAudioEl = null; if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
       a.onerror = () => { activeSfxAudioEl = null; if (shouldPauseMusic) resumeMainMusicAfterSfx(); };
       a.play().catch(() => { if (shouldPauseMusic) resumeMainMusicAfterSfx(); });
-    } catch (e) {
-      if (shouldPauseMusic) resumeMainMusicAfterSfx();
-    }
+    } catch (e) { if (shouldPauseMusic) resumeMainMusicAfterSfx(); }
     return;
   }
 
@@ -1772,17 +1980,11 @@ function playSoundEffectLocally(sfxItem) {
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(190, now);
-    filter.frequency.exponentialRampToValueAtTime(45, now + 1.7);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.75, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-    noise.start(now);
+    const noise = ctx.createBufferSource(); noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter(); filter.type = "lowpass";
+    filter.frequency.setValueAtTime(190, now); filter.frequency.exponentialRampToValueAtTime(45, now + 1.7);
+    const gain = ctx.createGain(); gain.gain.setValueAtTime(0.75, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination); noise.start(now);
   } else if (type === "synth_scream") {
     if (shouldPauseMusic) pauseMainMusicTemporarily(1100);
     const osc = ctx.createOscillator(); const gain = ctx.createGain();
@@ -1915,9 +2117,7 @@ function openAudioSetupModal() {
   document.getElementById("audioSetupModal").classList.add("show");
 }
 
-function closeAudioSetupModal() {
-  document.getElementById("audioSetupModal").classList.remove("show");
-}
+function closeAudioSetupModal() { document.getElementById("audioSetupModal").classList.remove("show"); }
 
 function toggleNewSfxSourceUI() {
   const type = document.getElementById("newSfxType").value;
@@ -1925,13 +2125,9 @@ function toggleNewSfxSourceUI() {
   const label = document.getElementById("newSfxPayloadLabel");
   const input = document.getElementById("newSfxPayload");
   if (type === "tts") {
-    wrap.style.display = "block";
-    label.textContent = "Κείμενο που θα εκφωνηθεί δυνατά στο δωμάτιο";
-    input.placeholder = "π.χ. Προσοχή! Ο χρόνος σας τελειώνει!";
+    wrap.style.display = "block"; label.textContent = "Κείμενο που θα εκφωνηθεί δυνατά στο δωμάτιο"; input.placeholder = "π.χ. Προσοχή! Ο χρόνος σας τελειώνει!";
   } else if (type === "url") {
-    wrap.style.display = "block";
-    label.textContent = "Direct URL αρχείου ήχου (.mp3 / .ogg)";
-    input.placeholder = "https://.../sound-effect-or-voice.mp3";
+    wrap.style.display = "block"; label.textContent = "Direct URL αρχείου ήχου (.mp3 / .ogg)"; input.placeholder = "https://.../sound-effect-or-voice.mp3";
   } else {
     wrap.style.display = "none";
   }
@@ -1979,24 +2175,20 @@ function addCustomSoundButton() {
   appState.roomAudio.soundButtons = current.concat([{
     id: "sfx_" + Date.now(), icon: iconMap[type] || "🔊", label: label, type: type, payload: payload, targetRoom: targetRoom, pauseMusic: pauseMusic
   }]);
-  document.getElementById("newSfxLabel").value = "";
-  document.getElementById("newSfxPayload").value = "";
-  renderAudioButtonsManageList();
-  pushToCloud();
+  document.getElementById("newSfxLabel").value = ""; document.getElementById("newSfxPayload").value = "";
+  renderAudioButtonsManageList(); pushToCloud();
 }
 
 function deleteSoundButton(id) {
   const current = (appState.roomAudio && Array.isArray(appState.roomAudio.soundButtons)) ? appState.roomAudio.soundButtons : DEFAULT_SOUND_BUTTONS;
   appState.roomAudio.soundButtons = current.filter(b => b.id !== id);
-  renderAudioButtonsManageList();
-  pushToCloud();
+  renderAudioButtonsManageList(); pushToCloud();
 }
 
 function saveAudioSetupSettings() {
   if (!appState.roomAudio) appState.roomAudio = {};
   appState.roomAudio.customMainTrackUrl = document.getElementById("customMainTrackUrlInput").value.trim();
-  closeAudioSetupModal();
-  pushToCloud();
+  closeAudioSetupModal(); pushToCloud();
 }
 
 // ================= PITCH BLACK FULLSCREEN ROOM DISPLAY =================
@@ -2005,9 +2197,7 @@ function openRoomDisplay(roomKey) {
   const overlay = document.getElementById("roomDisplayOverlay");
   overlay.classList.add("show");
   if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
-  applyRoomScreenCustomization();
-  updateTimerUI();
-  unlockRoomAudio();
+  applyRoomScreenCustomization(); updateTimerUI(); unlockRoomAudio();
 }
 
 function openRoomScreenConfigModal() {
@@ -2016,9 +2206,7 @@ function openRoomScreenConfigModal() {
   document.getElementById("roomScreenConfigModal").classList.add("show");
 }
 
-function closeRoomScreenConfigModal() {
-  document.getElementById("roomScreenConfigModal").classList.remove("show");
-}
+function closeRoomScreenConfigModal() { document.getElementById("roomScreenConfigModal").classList.remove("show"); }
 
 function loadRoomScreenConfigFields() {
   const key = document.getElementById("cfgScreenSelect").value || "room1";
@@ -2036,8 +2224,7 @@ function saveRoomScreenConfig() {
     timerSize: document.getElementById("cfgScreenTimerSize").value || "xxl",
     showHints: document.getElementById("cfgScreenShowHints").checked
   };
-  closeRoomScreenConfigModal();
-  pushToCloud();
+  closeRoomScreenConfigModal(); pushToCloud();
 }
 
 function applyRoomScreenCustomization() {
@@ -2056,10 +2243,7 @@ function getLoggedStaff() {
   if (loggedStaffMemory) return loggedStaffMemory;
   try {
     const raw = sessionStorage.getItem("kos1933_logged_staff");
-    if (raw) {
-      loggedStaffMemory = JSON.parse(raw);
-      return loggedStaffMemory;
-    }
+    if (raw) { loggedStaffMemory = JSON.parse(raw); return loggedStaffMemory; }
   } catch (e) {}
   return null;
 }
@@ -2087,39 +2271,27 @@ function handlePinInputChange(nextBuffer) {
     const users = (Array.isArray(appState.staffUsers) && appState.staffUsers.length > 0) ? appState.staffUsers : DEFAULT_STAFF_USERS;
     const matched = users.find(u => String(u.pin).trim() === pinBuffer);
     if (matched) {
-      pinBuffer = "";
-      updatePinDotsUI();
-      setLoggedStaff(matched);
+      pinBuffer = ""; updatePinDotsUI(); setLoggedStaff(matched);
       document.getElementById("pinLoginOverlay").classList.add("hidden");
       applyRoleLockdownUI();
       const perms = getPermissionsForRole(matched.role);
       const roleDef = ROLE_DEFINITIONS[matched.role];
-      const startTab = (perms.tabs && perms.tabs.length > 0)
-        ? (perms.tabs.includes(roleDef && roleDef.defaultTab) ? roleDef.defaultTab : perms.tabs[0])
-        : "live";
+      const startTab = (perms.tabs && perms.tabs.length > 0) ? (perms.tabs.includes(roleDef && roleDef.defaultTab) ? roleDef.defaultTab : perms.tabs[0]) : "live";
       switchTab(startTab);
     } else {
-      pinBuffer = "";
-      updatePinDotsUI();
+      pinBuffer = ""; updatePinDotsUI();
       if (errEl) errEl.textContent = "❌ Λάθος PIN. Δοκιμάστε 1933, 1111, 2222, 3333, 4444, 5555";
     }
   }
 }
 
-function pressPinDigit(digit) {
-  if (pinBuffer.length >= 4) return;
-  handlePinInputChange(pinBuffer + String(digit));
-}
-
+function pressPinDigit(digit) { if (pinBuffer.length < 4) handlePinInputChange(pinBuffer + String(digit)); }
 function backspacePin() { handlePinInputChange(pinBuffer.slice(0, -1)); }
 function clearPinInput() { handlePinInputChange(""); }
 
 function bindPinKeypadEvents() {
   document.querySelectorAll(".keypad .key-btn[data-digit]").forEach(btn => {
-    btn.addEventListener("click", function(e) {
-      e.preventDefault(); e.stopPropagation();
-      pressPinDigit(this.getAttribute("data-digit"));
-    });
+    btn.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); pressPinDigit(this.getAttribute("data-digit")); });
   });
   const clrBtn = document.getElementById("pinClearBtn");
   if (clrBtn) clrBtn.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); clearPinInput(); });
@@ -2128,9 +2300,7 @@ function bindPinKeypadEvents() {
 }
 
 function logoutStaff() {
-  setLoggedStaff(null);
-  closeStaffModal();
-  clearPinInput();
+  setLoggedStaff(null); closeStaffModal(); clearPinInput();
   document.getElementById("audioOnlyOverlay").classList.remove("show");
   document.getElementById("pinLoginOverlay").classList.remove("hidden");
 }
@@ -2143,11 +2313,7 @@ function applyRoleLockdownUI() {
   const audioHost = document.getElementById("audioControllerHost");
   const audioOnlyMount = document.getElementById("audioOnlyMount");
 
-  if (!staff) {
-    overlay.classList.remove("hidden");
-    audioOverlay.classList.remove("show");
-    return;
-  }
+  if (!staff) { overlay.classList.remove("hidden"); audioOverlay.classList.remove("show"); return; }
 
   overlay.classList.add("hidden");
   const roleText = getRoleLabel(staff.role);
@@ -2158,37 +2324,27 @@ function applyRoleLockdownUI() {
   const allowedTabs = perms.tabs || ["live"];
   const allowedSections = perms.sections || [];
 
-  // Lock out unauthorized tabs in bottom nav
   document.querySelectorAll(".nav-btn").forEach(btn => {
     const t = btn.getAttribute("data-tab");
     btn.classList.toggle("locked", !allowedTabs.includes(t));
   });
 
-  // Ensure active tab is permitted
   const activeView = document.querySelector(".view.active");
   const currentTabName = activeView ? activeView.id.replace("view-", "") : "live";
-  if (!allowedTabs.includes(currentTabName) && allowedTabs.length > 0) {
-    switchTab(allowedTabs[0]);
-  }
+  if (!allowedTabs.includes(currentTabName) && allowedTabs.length > 0) switchTab(allowedTabs[0]);
 
-  // Lock out unauthorized sections on Live view
   ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"].forEach(secId => {
     const el = document.getElementById(secId);
     if (el) el.style.display = allowedSections.includes(secId) ? "" : "none";
   });
 
-  // If role has audioOnly = true, mount the audio controller inside the dedicated locked overlay
   if (perms.audioOnly && allowedSections.includes("secAudio")) {
-    if (audioHost && audioOnlyMount && audioHost.parentElement !== audioOnlyMount) {
-      audioOnlyMount.appendChild(audioHost);
-    }
+    if (audioHost && audioOnlyMount && audioHost.parentElement !== audioOnlyMount) audioOnlyMount.appendChild(audioHost);
     if (audioCard) audioCard.style.display = "none";
     document.getElementById("audioOnlyRoleTitle").textContent = staff.name + " (" + roleText + ")";
     audioOverlay.classList.add("show");
   } else {
-    if (audioHost && audioCard && audioHost.parentElement !== audioCard) {
-      audioCard.appendChild(audioHost);
-    }
+    if (audioHost && audioCard && audioHost.parentElement !== audioCard) audioCard.appendChild(audioHost);
     audioOverlay.classList.remove("show");
   }
 
@@ -2196,15 +2352,8 @@ function applyRoleLockdownUI() {
   renderRolePermissionsMatrix();
 }
 
-function openStaffModal() {
-  renderRolePermissionsMatrix();
-  renderStaffUsersList();
-  document.getElementById("staffModal").classList.add("show");
-}
-
-function closeStaffModal() {
-  document.getElementById("staffModal").classList.remove("show");
-}
+function openStaffModal() { renderRolePermissionsMatrix(); renderStaffUsersList(); document.getElementById("staffModal").classList.add("show"); }
+function closeStaffModal() { document.getElementById("staffModal").classList.remove("show"); }
 
 function renderRolePermissionsMatrix() {
   const container = document.getElementById("rolePermissionsMatrix");
@@ -2212,22 +2361,14 @@ function renderRolePermissionsMatrix() {
   if (!container || !sel) return;
   const rk = sel.value || "reception";
   const perms = getPermissionsForRole(rk);
-
   const allTabs = [
-    { key: "live", label: "Tab Live" },
-    { key: "checkin", label: "Tab Check-In" },
-    { key: "bookings", label: "Tab POS / Κρατήσεις" },
-    { key: "receipt", label: "Tab Απόδειξη" },
-    { key: "reset", label: "Tab Reset" }
+    { key: "live", label: "Tab Live" }, { key: "checkin", label: "Tab Check-In" },
+    { key: "bookings", label: "Tab POS / Κρατήσεις" }, { key: "receipt", label: "Tab Απόδειξη" }, { key: "reset", label: "Tab Reset" }
   ];
   const allSecs = [
-    { key: "secDualTeams", label: "Δύο Ομάδες (Α & Β)" },
-    { key: "secWaitingRoom", label: "Waiting Room" },
-    { key: "secTimer", label: "Χρονόμετρο & Οθόνη" },
-    { key: "secAudio", label: "Audio Player & Εφέ" },
-    { key: "secHints", label: "Αποστολή Hints" },
-    { key: "secStages", label: "Πορεία Σταδίων" },
-    { key: "secKpis", label: "Στατιστικά / Έσοδα" }
+    { key: "secDualTeams", label: "Δύο Ομάδες (Α & Β)" }, { key: "secWaitingRoom", label: "Waiting Room" },
+    { key: "secTimer", label: "Χρονόμετρο & Οθόνη" }, { key: "secAudio", label: "Audio Player & Εφέ" },
+    { key: "secHints", label: "Αποστολή Hints" }, { key: "secStages", label: "Πορεία Σταδίων" }, { key: "secKpis", label: "Στατιστικά / Έσοδα" }
   ];
 
   container.innerHTML =
@@ -2237,21 +2378,11 @@ function renderRolePermissionsMatrix() {
     "</label>" +
     "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Επιτρεπόμενα Tabs:</div>" +
     "<div class='perm-grid'>" +
-      allTabs.map(t =>
-        "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'>" +
-          "<span style='font-size:11px;'>" + t.label + "</span>" +
-          "<input type='checkbox' " + ((perms.tabs || []).includes(t.key) ? "checked" : "") + " onchange='toggleRoleTab(\"" + rk + "\", \"" + t.key + "\", this.checked)' />" +
-        "</label>"
-      ).join("") +
+      allTabs.map(t => "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'><span style='font-size:11px;'>" + t.label + "</span><input type='checkbox' " + ((perms.tabs || []).includes(t.key) ? "checked" : "") + " onchange='toggleRoleTab(\"" + rk + "\", \"" + t.key + "\", this.checked)' /></label>").join("") +
     "</div>" +
     "<div style='font-size:11px;color:var(--muted);margin:8px 0 4px 0;'>Επιτρεπόμενα Blocks στο Live:</div>" +
     "<div class='perm-grid'>" +
-      allSecs.map(s =>
-        "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'>" +
-          "<span style='font-size:11px;'>" + s.label + "</span>" +
-          "<input type='checkbox' " + ((perms.sections || []).includes(s.key) ? "checked" : "") + " onchange='toggleRoleSection(\"" + rk + "\", \"" + s.key + "\", this.checked)' />" +
-        "</label>"
-      ).join("") +
+      allSecs.map(s => "<label class='toggle-box' style='margin-bottom:0;padding:7px 9px;'><span style='font-size:11px;'>" + s.label + "</span><input type='checkbox' " + ((perms.sections || []).includes(s.key) ? "checked" : "") + " onchange='toggleRoleSection(\"" + rk + "\", \"" + s.key + "\", this.checked)' /></label>").join("") +
     "</div>";
 }
 
@@ -2260,41 +2391,21 @@ function ensureRolePermObj(rk) {
   if (!appState.rolePermissions[rk]) appState.rolePermissions[rk] = JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS[rk] || DEFAULT_ROLE_PERMISSIONS.reception));
   return appState.rolePermissions[rk];
 }
-
 function toggleRoleAudioOnly(rk, checked) {
   const obj = ensureRolePermObj(rk);
   obj.audioOnly = !!checked;
-  if (checked) {
-    obj.tabs = ["live"];
-    if (!(obj.sections || []).includes("secAudio")) obj.sections = ["secAudio"];
-  }
+  if (checked) { obj.tabs = ["live"]; if (!(obj.sections || []).includes("secAudio")) obj.sections = ["secAudio"]; }
   pushToCloud();
 }
-
-function toggleRoleTab(rk, tabKey, checked) {
-  const obj = ensureRolePermObj(rk);
-  const set = new Set(obj.tabs || []);
-  if (checked) set.add(tabKey); else set.delete(tabKey);
-  obj.tabs = Array.from(set);
-  pushToCloud();
-}
-
-function toggleRoleSection(rk, secKey, checked) {
-  const obj = ensureRolePermObj(rk);
-  const set = new Set(obj.sections || []);
-  if (checked) set.add(secKey); else set.delete(secKey);
-  obj.sections = Array.from(set);
-  pushToCloud();
-}
+function toggleRoleTab(rk, tabKey, checked) { const obj = ensureRolePermObj(rk); const set = new Set(obj.tabs || []); if (checked) set.add(tabKey); else set.delete(tabKey); obj.tabs = Array.from(set); pushToCloud(); }
+function toggleRoleSection(rk, secKey, checked) { const obj = ensureRolePermObj(rk); const set = new Set(obj.sections || []); if (checked) set.add(secKey); else set.delete(secKey); obj.sections = Array.from(set); pushToCloud(); }
 
 function renderStaffUsersList() {
   const el = document.getElementById("staffUsersList");
   if (!el) return;
   const users = appState.staffUsers || DEFAULT_STAFF_USERS;
   el.innerHTML = users.map(u => {
-    const roleOptions = Object.keys(ROLE_DEFINITIONS).map(rk =>
-      "<option value='" + rk + "' " + (u.role === rk ? "selected" : "") + ">" + ROLE_DEFINITIONS[rk].label + "</option>"
-    ).join("");
+    const roleOptions = Object.keys(ROLE_DEFINITIONS).map(rk => "<option value='" + rk + "' " + (u.role === rk ? "selected" : "") + ">" + ROLE_DEFINITIONS[rk].label + "</option>").join("");
     return "<div class='log-item' style='padding:8px 10px;flex-wrap:wrap;'>" +
       "<div><strong>" + u.name + "</strong> <span class='badge role'>" + getRoleLabel(u.role) + "</span></div>" +
       "<div style='display:flex;align-items:center;gap:6px;'>" +
@@ -2309,30 +2420,17 @@ function renderStaffUsersList() {
 function changeStaffRole(userId, newRole) {
   appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).map(u => u.id === userId ? Object.assign({}, u, { role: newRole }) : u);
   const current = getLoggedStaff();
-  if (current && current.id === userId) {
-    setLoggedStaff(Object.assign({}, current, { role: newRole }));
-  }
+  if (current && current.id === userId) setLoggedStaff(Object.assign({}, current, { role: newRole }));
   pushToCloud();
 }
-
 function addStaffUser() {
-  const name = document.getElementById("newStaffName").value.trim();
-  const role = document.getElementById("newStaffRole").value || "reception";
-  const pin = document.getElementById("newStaffPin").value.trim();
-  if (!name || !/^\d{4}$/.test(pin)) {
-    alert("Συμπληρώστε όνομα και έναν 4-ψήφιο αριθμητικό κωδικό PIN.");
-    return;
-  }
+  const name = document.getElementById("newStaffName").value.trim(), role = document.getElementById("newStaffRole").value || "reception", pin = document.getElementById("newStaffPin").value.trim();
+  if (!name || !/^\d{4}$/.test(pin)) { alert("Συμπληρώστε όνομα και έναν 4-ψήφιο αριθμητικό κωδικό PIN."); return; }
   appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).concat([{ id: "u_" + Date.now(), name: name, role: role, pin: pin }]);
-  document.getElementById("newStaffName").value = "";
-  document.getElementById("newStaffPin").value = "";
+  document.getElementById("newStaffName").value = ""; document.getElementById("newStaffPin").value = "";
   pushToCloud();
 }
-
-function deleteStaffUser(id) {
-  appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).filter(u => u.id !== id);
-  pushToCloud();
-}
+function deleteStaffUser(id) { appState.staffUsers = (appState.staffUsers || DEFAULT_STAFF_USERS).filter(u => u.id !== id); pushToCloud(); }
 
 window.addEventListener("keydown", function(e) {
   const overlay = document.getElementById("pinLoginOverlay");
@@ -2354,9 +2452,8 @@ function switchTab(tab, btn) {
   const target = document.getElementById("view-" + tab);
   if (target) target.classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  if (btn) {
-    btn.classList.add("active");
-  } else {
+  if (btn) btn.classList.add("active");
+  else {
     const idxMap = { live: 0, checkin: 1, bookings: 2, receipt: 3, reset: 4 };
     const navBtns = document.querySelectorAll(".nav-btn");
     if (navBtns[idxMap[tab]]) navBtns[idxMap[tab]].classList.add("active");
@@ -2401,7 +2498,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v11"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v12"));
     if (saved && typeof saved === "object") appState = Object.assign({}, appState, saved);
   } catch (e) {}
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
@@ -2413,6 +2510,12 @@ function loadLocalState() {
   if (!Array.isArray(appState.waitingRoom)) appState.waitingRoom = [];
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) appState.resetTasks = DEFAULT_RESET_TASKS;
   if (!appState.screenConfigs) appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
+  if (!appState.receptionRadio) {
+    appState.receptionRadio = { playing: false, currentIndex: 0, volume: 55, loopPlaylist: true, playlist: DEFAULT_RADIO_PLAYLIST };
+  }
+  if (!Array.isArray(appState.receptionRadio.playlist) || appState.receptionRadio.playlist.length === 0) {
+    appState.receptionRadio.playlist = DEFAULT_RADIO_PLAYLIST;
+  }
   if (!appState.roomAudio) {
     appState.roomAudio = {
       mainTrackPlaying: false, mainTrackPreset: "synth_horror", customMainTrackUrl: "",
@@ -2426,7 +2529,7 @@ function loadLocalState() {
 }
 
 function saveLocalState() {
-  try { localStorage.setItem("kos1933_state_v11", JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem("kos1933_state_v12", JSON.stringify(appState)); } catch (e) {}
 }
 
 async function pushToCloud() {
@@ -2467,6 +2570,7 @@ async function pullFromCloud() {
           hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
+          receptionRadio: remote.receptionRadio ? Object.assign({}, appState.receptionRadio, remote.receptionRadio) : appState.receptionRadio,
           roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio
         });
         syncPrimaryActiveTeamMirror();
@@ -2485,8 +2589,7 @@ async function pullFromCloud() {
 }
 
 function setSyncStatus(type, label) {
-  const dot = document.getElementById("syncDot");
-  const txt = document.getElementById("syncText");
+  const dot = document.getElementById("syncDot"); const txt = document.getElementById("syncText");
   dot.className = "dot " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
   txt.textContent = label;
 }
@@ -2508,10 +2611,7 @@ function updateTimerUI() {
   const timeStr = mins + ":" + secs;
 
   const el = document.getElementById("timerDisplay");
-  if (el) {
-    el.textContent = timeStr;
-    el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : "");
-  }
+  if (el) { el.textContent = timeStr; el.className = "timer-display" + (rem <= 300 ? " danger" : rem <= 600 ? " warn" : ""); }
 
   const bigEl = document.getElementById("rdTimerBig");
   if (bigEl) {
@@ -2522,13 +2622,9 @@ function updateTimerUI() {
 
   const statusLine = document.getElementById("timerStatusLine");
   if (statusLine) {
-    if (rem === 0 && appState.timer && appState.timer.running) {
-      statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!"; statusLine.style.color = "var(--crimson)";
-    } else if (appState.timer && appState.timer.running) {
-      statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)";
-    } else {
-      statusLine.textContent = "⏸ Σε παύση / αναμονή"; statusLine.style.color = "var(--muted)";
-    }
+    if (rem === 0 && appState.timer && appState.timer.running) { statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!"; statusLine.style.color = "var(--crimson)"; }
+    else if (appState.timer && appState.timer.running) { statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)"; }
+    else { statusLine.textContent = "⏸ Σε παύση / αναμονή"; statusLine.style.color = "var(--muted)"; }
   }
 }
 
@@ -2555,8 +2651,7 @@ function broadcastHint(msgText) {
   const timeStr = new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
   const targetLabel = target === "room1" ? "Δωμ. 1" : target === "room2" ? "Δωμ. 2" : "Όλες οι Οθόνες";
 
-  appState.liveHint = msgText;
-  appState.liveHintTarget = target;
+  appState.liveHint = msgText; appState.liveHintTarget = target;
   appState.hintHistory = [{ text: "[" + targetLabel + "] " + msgText + " — " + sender + " (" + timeStr + ")", id: Date.now() }].concat(appState.hintHistory || []).slice(0, 8);
 
   if (playChime) {
@@ -2573,12 +2668,7 @@ function broadcastHint(msgText) {
 }
 
 function sendPresetHint(text) { broadcastHint(text); }
-function sendCustomHint() {
-  const val = document.getElementById("liveHintInput").value.trim();
-  if (!val) return;
-  document.getElementById("liveHintInput").value = "";
-  broadcastHint(val);
-}
+function sendCustomHint() { const val = document.getElementById("liveHintInput").value.trim(); if (!val) return; document.getElementById("liveHintInput").value = ""; broadcastHint(val); }
 function clearLiveHint() { appState.liveHint = ""; appState.liveHintTarget = "ALL"; pushToCloud(); }
 
 // ================= SWAP / EXCHANGE BOOKING HOURS =================
@@ -2586,13 +2676,11 @@ function openSwapModal() {
   const bks = (appState.bookings || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (bks.length === 0) { alert("Δεν υπάρχουν κρατήσεις για αλλαγή ώρας."); return; }
   const opts = bks.map(b => "<option value='" + b.id + "'>" + b.date + " " + b.time + " — " + (b.contactName || b.teamName) + "</option>").join("");
-  document.getElementById("swapBkA").innerHTML = opts;
-  document.getElementById("swapBkB").innerHTML = opts;
+  document.getElementById("swapBkA").innerHTML = opts; document.getElementById("swapBkB").innerHTML = opts;
   if (bks.length > 1) document.getElementById("swapBkB").selectedIndex = 1;
   document.getElementById("swapNewDate").value = bks[0].date || "2026-12-12";
   document.getElementById("swapNewTime").value = bks[0].time || "17:00";
-  toggleSwapModeUI();
-  document.getElementById("swapModal").classList.add("show");
+  toggleSwapModeUI(); document.getElementById("swapModal").classList.add("show");
 }
 function closeSwapModal() { document.getElementById("swapModal").classList.remove("show"); }
 function toggleSwapModeUI() {
@@ -2601,8 +2689,7 @@ function toggleSwapModeUI() {
   document.getElementById("swapNewSlotWrap").style.display = mode === "move" ? "grid" : "none";
 }
 function executeBookingSwap() {
-  const mode = document.getElementById("swapMode").value;
-  const idA = document.getElementById("swapBkA").value;
+  const mode = document.getElementById("swapMode").value, idA = document.getElementById("swapBkA").value;
   const bkA = (appState.bookings || []).find(b => b.id === idA);
   if (!bkA) return;
   if (mode === "swap") {
@@ -2618,29 +2705,49 @@ function executeBookingSwap() {
     }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     closeSwapModal(); pushToCloud();
   } else {
-    const newDate = document.getElementById("swapNewDate").value || bkA.date;
-    const newTime = document.getElementById("swapNewTime").value || bkA.time;
-    const oldTime = bkA.time;
+    const newDate = document.getElementById("swapNewDate").value || bkA.date, newTime = document.getElementById("swapNewTime").value || bkA.time, oldTime = bkA.time;
     appState.bookings = appState.bookings.map(b => b.id === idA ? Object.assign({}, b, { date: newDate, time: newTime, notes: (b.notes ? b.notes + " | " : "") + "Μεταφορά " + oldTime + " → " + newTime }) : b).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     closeSwapModal(); pushToCloud();
   }
 }
 
-// ================= CHECK-IN & UNDO CHECK-IN LOGIC =================
+// ================= CHECK-IN (1€ PER PERSON PHOTOBOOTH) & UNDO =================
 function toggleAllergyChip(el) {
   document.querySelectorAll("#allergyChips .chip").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
   document.getElementById("ciAllergies").value = el.dataset.val;
 }
 
-function recalcTotal() {
-  let total = 0;
+function getSelectedPlayersCount() {
+  let count = 0;
   for (let i = 1; i <= 6; i++) {
-    const type = document.getElementById("pType_" + i).value;
-    if (type === "u15") total += 3;
-    else if (type === "o15") total += 5;
+    const pName = document.getElementById("pName_" + i).value.trim();
+    const pType = document.getElementById("pType_" + i).value;
+    if (pType !== "none" || pName) count++;
   }
-  if (document.getElementById("ciPhotobooth").checked) total += 1;
+  return count;
+}
+
+function recalcTotal() {
+  let ticketsTotal = 0;
+  let playerCount = 0;
+  for (let i = 1; i <= 6; i++) {
+    const pName = document.getElementById("pName_" + i).value.trim();
+    const type = document.getElementById("pType_" + i).value;
+    if (type !== "none" || pName) {
+      playerCount++;
+      if (type === "u15") ticketsTotal += 3;
+      else if (type === "o15") ticketsTotal += 5;
+      else if (type !== "teacher") ticketsTotal += 3;
+    }
+  }
+  const pbChecked = document.getElementById("ciPhotobooth").checked;
+  const pbFee = pbChecked ? (playerCount * 1) : 0;
+  const pbLbl = document.getElementById("ciPhotoboothLabel");
+  if (pbLbl) {
+    pbLbl.textContent = "Photobooth Αναμνηστική Φωτογραφία (1€ / άτομο × " + playerCount + " = +" + pbFee + "€)";
+  }
+  const total = ticketsTotal + pbFee;
   document.getElementById("ciTotalPrice").textContent = total + "€";
   return total;
 }
@@ -2654,7 +2761,6 @@ function loadBookingIntoCheckin(id) {
   document.getElementById("ciPhone").value = bk.phone || "";
   document.getElementById("ciPhotobooth").checked = !!bk.photobooth;
 
-  // Auto-pick free dual team slot if available
   const slotSel = document.getElementById("ciTargetSlot");
   if (slotSel) {
     if (!appState.activeTeamA) slotSel.value = "A";
@@ -2687,17 +2793,11 @@ function loadBookingIntoCheckin(id) {
 
 function clearCheckinForm() {
   currentEditingBookingId = null;
-  document.getElementById("ciTeamName").value = "";
-  document.getElementById("ciLocker").value = "";
-  document.getElementById("ciPhone").value = "";
-  document.getElementById("ciAllergies").value = "Καμία αλλεργία";
+  document.getElementById("ciTeamName").value = ""; document.getElementById("ciLocker").value = "";
+  document.getElementById("ciPhone").value = ""; document.getElementById("ciAllergies").value = "Καμία αλλεργία";
   document.getElementById("ciPhotobooth").checked = false;
-  for (let i = 1; i <= 6; i++) {
-    document.getElementById("pName_" + i).value = "";
-    document.getElementById("pType_" + i).value = "none";
-  }
-  clearSignature();
-  recalcTotal();
+  for (let i = 1; i <= 6; i++) { document.getElementById("pName_" + i).value = ""; document.getElementById("pType_" + i).value = "none"; }
+  clearSignature(); recalcTotal();
 }
 
 function completeCheckIn() {
@@ -2721,31 +2821,18 @@ function completeCheckIn() {
     }
   }
 
-  if (players.length === 0) {
-    alert("Προσθέστε τουλάχιστον 1 παίκτη πριν ολοκληρώσετε το Check-In.");
-    return;
-  }
+  if (players.length === 0) { alert("Προσθέστε τουλάχιστον 1 παίκτη πριν ολοκληρώσετε το Check-In."); return; }
 
   const total = recalcTotal();
+  const photoboothFee = photobooth ? players.length : 0;
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
   const staff = getLoggedStaff();
 
   const record = {
-    id: "ci_" + Date.now(),
-    bookingId: currentEditingBookingId,
-    slot: targetSlot,
-    teamName: teamName,
-    locker: locker,
-    dateTime: dateTime,
-    phone: phone,
-    players: players,
-    allergies: allergies,
-    photobooth: photobooth,
-    social: social,
-    total: total,
-    sigData: sigData,
-    checkedInBy: staff ? staff.name : "Staff",
-    createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
+    id: "ci_" + Date.now(), bookingId: currentEditingBookingId, slot: targetSlot, teamName: teamName, locker: locker,
+    dateTime: dateTime, phone: phone, players: players, allergies: allergies, photobooth: photobooth,
+    photoboothFee: photoboothFee, social: social, total: total, sigData: sigData,
+    checkedInBy: staff ? staff.name : "Staff", createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
   };
 
   appState.checkins = [record].concat(appState.checkins || []);
@@ -2755,35 +2842,27 @@ function completeCheckIn() {
     appState.bookings = appState.bookings.map(b => b.id === currentEditingBookingId ? Object.assign({}, b, { status: "checked-in" }) : b);
   }
 
-  renderReceipt(record);
-  pushToCloud();
-  switchTab("receipt");
+  renderReceipt(record); pushToCloud(); switchTab("receipt");
 }
 
 function undoCheckInByBookingId(bookingId) {
   const bk = (appState.bookings || []).find(b => b.id === bookingId);
-  if (!bk) return;
-  if (!confirm('Αναίρεση Check-In για "' + (bk.contactName || bk.teamName) + '";')) return;
+  if (!bk || !confirm('Αναίρεση Check-In για "' + (bk.contactName || bk.teamName) + '";')) return;
   appState.bookings = (appState.bookings || []).map(b => b.id === bookingId ? Object.assign({}, b, { status: "pending" }) : b);
   appState.checkins = (appState.checkins || []).filter(c => c.bookingId !== bookingId);
   if (appState.activeTeamA && appState.activeTeamA.bookingId === bookingId) { appState.activeTeamA = null; appState.stageA = 0; }
   if (appState.activeTeamB && appState.activeTeamB.bookingId === bookingId) { appState.activeTeamB = null; appState.stageB = 0; }
-  syncPrimaryActiveTeamMirror();
-  pushToCloud();
+  syncPrimaryActiveTeamMirror(); pushToCloud();
 }
 
 function undoCheckInByRecordId(checkinId) {
   const rec = (appState.checkins || []).find(c => c.id === checkinId);
-  if (!rec) return;
-  if (!confirm('Αναίρεση & διαγραφή του Check-In για "' + rec.teamName + '";')) return;
+  if (!rec || !confirm('Αναίρεση & διαγραφή του Check-In για "' + rec.teamName + '";')) return;
   appState.checkins = (appState.checkins || []).filter(c => c.id !== checkinId);
-  if (rec.bookingId) {
-    appState.bookings = (appState.bookings || []).map(b => b.id === rec.bookingId ? Object.assign({}, b, { status: "pending" }) : b);
-  }
+  if (rec.bookingId) appState.bookings = (appState.bookings || []).map(b => b.id === rec.bookingId ? Object.assign({}, b, { status: "pending" }) : b);
   if (appState.activeTeamA && appState.activeTeamA.id === checkinId) { appState.activeTeamA = null; appState.stageA = 0; }
   if (appState.activeTeamB && appState.activeTeamB.id === checkinId) { appState.activeTeamB = null; appState.stageB = 0; }
-  syncPrimaryActiveTeamMirror();
-  pushToCloud();
+  syncPrimaryActiveTeamMirror(); pushToCloud();
 }
 
 function renderReceipt(rec) {
@@ -2791,7 +2870,8 @@ function renderReceipt(rec) {
   const rowsHtml = rec.players.map((p, idx) =>
     "<tr><td>" + (idx + 1) + ". " + p.name + "</td><td>" + p.type + "</td><td style='text-align:right;'>" + p.price + "€</td></tr>"
   ).join("");
-  const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth Αναμνηστική Φωτογραφία</td><td style='text-align:right;'>1€</td></tr>" : "";
+  const pbFee = rec.photobooth ? (rec.photoboothFee != null ? rec.photoboothFee : rec.players.length) : 0;
+  const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth (1€ × " + rec.players.length + " άτομα)</td><td style='text-align:right;'>" + pbFee + "€</td></tr>" : "";
   document.getElementById("receiptContent").innerHTML =
     "<h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>" +
     "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη & Όροι Συμμετοχής</div>" +
@@ -2811,7 +2891,7 @@ function renderReceipt(rec) {
     "<div class='receipt-divider'></div>" +
     "<div style='font-size:12px;'>" +
       "<strong>Δηλωμένες Αλλεργίες:</strong> " + rec.allergies + "<br>" +
-      "<strong>Photobooth (+1€):</strong> " + (rec.photobooth ? "ΝΑΙ (Πληρωμένο)" : "ΟΧΙ") + "<br>" +
+      "<strong>Photobooth (1€/άτομο):</strong> " + (rec.photobooth ? "ΝΑΙ (" + pbFee + "€)" : "ΟΧΙ") + "<br>" +
       "<strong>Άδεια Social Media:</strong> " + (rec.social ? "ΝΑΙ" : "ΟΧΙ") +
     "</div>" +
     "<div class='receipt-divider'></div>" +
@@ -2825,10 +2905,7 @@ function renderCheckinsHistory() {
   const list = appState.checkins || [];
   document.getElementById("historyCountLabel").textContent = list.length;
   const el = document.getElementById("checkinsHistoryList");
-  if (list.length === 0) {
-    el.innerHTML = "<div style='color:var(--muted);font-size:12px;text-align:center;padding:12px;'>Δεν υπάρχουν ακόμα καταχωρημένα Check-Ins.</div>";
-    return;
-  }
+  if (list.length === 0) { el.innerHTML = "<div style='color:var(--muted);font-size:12px;text-align:center;padding:12px;'>Δεν υπάρχουν ακόμα καταχωρημένα Check-Ins.</div>"; return; }
   el.innerHTML = list.map(c =>
     "<div class='log-item'>" +
       "<div>" +
@@ -2843,10 +2920,7 @@ function renderCheckinsHistory() {
   ).join("");
 }
 
-function viewSavedReceipt(id) {
-  const rec = (appState.checkins || []).find(c => c.id === id);
-  if (rec) { renderReceipt(rec); window.scrollTo({ top: 0, behavior: "smooth" }); }
-}
+function viewSavedReceipt(id) { const rec = (appState.checkins || []).find(c => c.id === id); if (rec) { renderReceipt(rec); window.scrollTo({ top: 0, behavior: "smooth" }); } }
 
 function exportCheckinsCSV() {
   const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)", "Χρήστης"]];
@@ -2855,18 +2929,13 @@ function exportCheckinsCSV() {
   });
   const csv = rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "kos1933_checkins_" + new Date().toISOString().slice(0, 10) + ".csv";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kos1933_checkins_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
 }
 
 // ================= BOOKINGS RENDERING & EDITING =================
 function setStatusFilter(el) {
   document.querySelectorAll("#view-bookings .chip").forEach(c => c.classList.remove("selected"));
-  el.classList.add("selected");
-  statusFilter = el.dataset.status;
-  renderBookings();
+  el.classList.add("selected"); statusFilter = el.dataset.status; renderBookings();
 }
 
 function renderBookings() {
@@ -2886,14 +2955,11 @@ function renderBookings() {
   });
 
   document.getElementById("bookingsCountLabel").textContent = filtered.length;
-  if (filtered.length === 0) {
-    listEl.innerHTML = "<div style='text-align:center;color:var(--muted);padding:20px;'>Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο.</div>";
-    return;
-  }
+  if (filtered.length === 0) { listEl.innerHTML = "<div style='text-align:center;color:var(--muted);padding:20px;'>Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο.</div>"; return; }
 
   listEl.innerHTML = filtered.map(b => {
     const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
-    const estPrice = (Number(b.u15Count || 0) * 3) + (Number(b.o15Count || 0) * 5) + (b.photobooth ? 1 : 0);
+    const estPrice = getBookingEstimatedTotal(b);
     const st = b.status || "pending";
     const cardCls = st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : "";
     const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
@@ -2929,342 +2995,4 @@ function renderBookings() {
 function quickSwapFromBooking(id) { openSwapModal(); document.getElementById("swapBkA").value = id; }
 
 function openEditBookingModal(id) {
-  const bk = (appState.bookings || []).find(b => b.id === id);
-  if (!bk) return;
-  document.getElementById("editBkId").value = bk.id;
-  document.getElementById("editBkDate").value = bk.date || "2026-12-12";
-  document.getElementById("editBkTime").value = bk.time || "17:00";
-  document.getElementById("editBkContact").value = bk.contactName || "";
-  document.getElementById("editBkTeam").value = bk.teamName || "";
-  document.getElementById("editBkPhone").value = bk.phone || "";
-  document.getElementById("editBkStatus").value = bk.status || "pending";
-  document.getElementById("editBkU15").value = Number(bk.u15Count || 0);
-  document.getElementById("editBkO15").value = Number(bk.o15Count || 0);
-  document.getElementById("editBkTeacher").value = Number(bk.teacherCount || 0);
-  document.getElementById("editBkPlayers").value = Array.isArray(bk.playerNames) ? bk.playerNames.join(", ") : "";
-  document.getElementById("editBkPhotobooth").checked = !!bk.photobooth;
-  document.getElementById("editBkNotes").value = bk.notes || "";
-  document.getElementById("editBookingModal").classList.add("show");
-}
-
-function closeEditBookingModal() { document.getElementById("editBookingModal").classList.remove("show"); }
-
-function saveEditedBooking() {
-  const id = document.getElementById("editBkId").value;
-  const playersRaw = document.getElementById("editBkPlayers").value;
-  const playerNames = playersRaw.split(",").map(s => s.trim()).filter(Boolean);
-  const contactName = document.getElementById("editBkContact").value.trim() || "Ομάδα";
-  const teamName = document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + contactName.split(" ")[0]);
-  const newStatus = document.getElementById("editBkStatus").value;
-
-  appState.bookings = (appState.bookings || []).map(b => b.id !== id ? b : Object.assign({}, b, {
-    date: document.getElementById("editBkDate").value || b.date,
-    time: document.getElementById("editBkTime").value || b.time,
-    contactName: contactName, teamName: teamName,
-    phone: document.getElementById("editBkPhone").value.trim(),
-    status: newStatus,
-    u15Count: Number(document.getElementById("editBkU15").value || 0),
-    o15Count: Number(document.getElementById("editBkO15").value || 0),
-    teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
-    playerNames: playerNames,
-    photobooth: document.getElementById("editBkPhotobooth").checked,
-    notes: document.getElementById("editBkNotes").value.trim()
-  })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-  if (newStatus !== "checked-in") {
-    appState.checkins = (appState.checkins || []).filter(c => c.bookingId !== id);
-  }
-  closeEditBookingModal();
-  pushToCloud();
-}
-
-function addManualBooking() {
-  const date = document.getElementById("newBkDate").value;
-  const time = document.getElementById("newBkTime").value;
-  const name = document.getElementById("newBkName").value.trim() || "Νέα Ομάδα";
-  const phone = document.getElementById("newBkPhone").value.trim();
-  const u15 = Number(document.getElementById("newBkU15").value || 0);
-  const o15 = Number(document.getElementById("newBkO15").value || 0);
-  const playerNames = document.getElementById("newBkPlayers").value.split(",").map(s => s.trim()).filter(Boolean);
-  const notes = document.getElementById("newBkNotes").value.trim();
-  const newBk = {
-    id: "bk_" + Date.now(), date: date, time: time, teamName: "Ομάδα " + name.split(" ")[0], contactName: name,
-    phone: phone, u15Count: u15, o15Count: o15, teacherCount: 0, photobooth: false, playerNames: playerNames, notes: notes, status: "pending"
-  };
-  appState.bookings = mergeBookings(appState.bookings, [newBk]);
-  document.getElementById("filterDate").value = date;
-  document.getElementById("newBkName").value = ""; document.getElementById("newBkPhone").value = "";
-  document.getElementById("newBkPlayers").value = ""; document.getElementById("newBkNotes").value = "";
-  pushToCloud();
-}
-
-function deleteBooking(id) {
-  if (!confirm("Διαγραφή αυτής της κράτησης;")) return;
-  appState.bookings = appState.bookings.filter(b => b.id !== id);
-  pushToCloud();
-}
-
-function reloadPreloaded1212() {
-  appState.bookings = mergeBookings(appState.bookings, PRELOADED_BOOKINGS);
-  document.getElementById("filterDate").value = "2026-12-12";
-  pushToCloud();
-  alert("Φορτώθηκαν και συγχρονίστηκαν οι 11 κρατήσεις για 12/12/2026!");
-}
-
-function handleFileImport(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const text = e.target.result;
-    let imported = [];
-    try {
-      if (file.name.endsWith(".json")) {
-        const parsed = JSON.parse(text);
-        imported = Array.isArray(parsed) ? parsed : (parsed.bookings || []);
-      } else {
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
-        const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
-          const clean = cols.map(c => c.replace(/^"|"$/g, "").trim());
-          if (clean.length < 2) continue;
-          if (headers[0] === "ΩΡΑ") {
-            const time = clean[0], contact = clean[1];
-            if (!time || !contact) continue;
-            const pList = (clean[4] || "").split(/[,.]/).map(s => s.trim()).filter(Boolean);
-            imported.push({
-              id: "bk_csv_" + time.replace(":", "") + "_" + i,
-              date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
-              time: time, teamName: "Ομάδα " + contact.split(" ")[0], contactName: contact,
-              phone: (clean[2] || "").replace(/^30/, ""), u15Count: Number(clean[3] || 4), o15Count: 0, teacherCount: 0,
-              photobooth: false, playerNames: pList, notes: clean[5] || "", status: "pending"
-            });
-          } else {
-            imported.push({
-              id: "bk_imp_" + Date.now() + "_" + i, date: clean[0] || "2026-12-12", time: clean[1] || "17:00",
-              teamName: clean[2] || "Ομάδα", contactName: clean[3] || clean[2] || "Ομάδα", phone: clean[4] || "",
-              u15Count: Number(clean[5] || 0), o15Count: Number(clean[6] || 0), teacherCount: Number(clean[7] || 0),
-              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()), notes: clean[9] || "", status: "pending"
-            });
-          }
-        }
-      }
-      if (imported.length > 0) {
-        appState.bookings = mergeBookings(appState.bookings, imported);
-        document.getElementById("filterDate").value = "ALL";
-        pushToCloud();
-        alert("Εισήχθησαν επιτυχώς " + imported.length + " κρατήσεις!");
-      } else {
-        alert("Δεν βρέθηκαν έγκυρες κρατήσεις στο αρχείο.");
-      }
-    } catch (err) {
-      alert("Σφάλμα ανάγνωσης αρχείου: " + err.message);
-    }
-    event.target.value = "";
-  };
-  reader.readAsText(file, "UTF-8");
-}
-
-function exportAllData() {
-  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "kos1933_backup_" + new Date().toISOString().slice(0, 10) + ".json";
-  a.click();
-}
-
-// ================= RESET CHECKLIST & SHIFT NOTES =================
-function renderResetPage() {
-  const container = document.getElementById("resetChecklistContainer");
-  const tasks = appState.resetTasks || DEFAULT_RESET_TASKS;
-  container.innerHTML = tasks.map((t, idx) =>
-    "<label class='toggle-box' style='margin-bottom:8px;'>" +
-      "<span style='text-decoration:" + (t.done ? "line-through" : "none") + ";color:" + (t.done ? "var(--muted)" : "var(--text)") + ";font-size:13px;'>" + t.text + "</span>" +
-      "<input type='checkbox' " + (t.done ? "checked" : "") + " onchange='toggleResetTask(" + idx + ")' />" +
-    "</label>"
-  ).join("");
-  const notesEl = document.getElementById("shiftNotesArea");
-  if (document.activeElement !== notesEl) notesEl.value = appState.shiftNotes || "";
-}
-
-function toggleResetTask(idx) { appState.resetTasks[idx].done = !appState.resetTasks[idx].done; pushToCloud(); }
-function resetChecklistItems() { appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => Object.assign({}, t, { done: false })); pushToCloud(); }
-function saveShiftNotes() { appState.shiftNotes = document.getElementById("shiftNotesArea").value; pushToCloud(); alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!"); }
-
-// ================= SIGNATURE PAD =================
-let drawing = false;
-function setupSignaturePad() {
-  const canvas = document.getElementById("sigCanvas");
-  const ctx = canvas.getContext("2d");
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const touch = e.touches ? e.touches[0] : e;
-    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
-  }
-  function start(e) { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-  function move(e) {
-    if (!drawing) return; e.preventDefault();
-    const p = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; ctx.lineTo(p.x, p.y); ctx.stroke();
-  }
-  function end() { drawing = false; }
-  canvas.addEventListener("mousedown", start); canvas.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
-  canvas.addEventListener("touchstart", start, { passive: false }); canvas.addEventListener("touchmove", move, { passive: false }); canvas.addEventListener("touchend", end);
-}
-
-function resizeSignatureCanvas() {
-  const canvas = document.getElementById("sigCanvas");
-  const ratio = Math.max(window.devicePixelRatio || 1, 1);
-  const w = canvas.offsetWidth || 320;
-  const h = 150;
-  if (canvas.width !== w * ratio) {
-    canvas.width = w * ratio; canvas.height = h * ratio; canvas.getContext("2d").scale(ratio, ratio);
-  }
-}
-
-function clearSignature() {
-  const canvas = document.getElementById("sigCanvas");
-  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-}
-
-// ================= SYNC MODAL =================
-function openSyncModal() { document.getElementById("cfgDbUrl").value = dbUrl; document.getElementById("cfgRoomCode").value = roomCode; document.getElementById("syncModal").classList.add("show"); }
-function closeSyncModal() { document.getElementById("syncModal").classList.remove("show"); }
-function saveSyncSettings() {
-  dbUrl = document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL;
-  roomCode = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
-  localStorage.setItem("kos1933_dbUrl", dbUrl); localStorage.setItem("kos1933_roomCode", roomCode);
-  closeSyncModal(); pushToCloud();
-}
-async function testFirebaseConnection() {
-  const out = document.getElementById("diagOutput");
-  const cleanUrl = (document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL).replace(/\/+$/, "");
-  const code = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
-  out.textContent = "Έλεγχος σύνδεσης...";
-  try {
-    const res = await fetch(cleanUrl + "/rooms/" + encodeURIComponent(code) + ".json");
-    if (res.ok) out.innerHTML = "<span style='color:#10b981;font-weight:800;'>✅ Επιτυχής σύνδεση (HTTP " + res.status + " OK)!</span>";
-    else if (res.status === 401 || res.status === 403) out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Σφάλμα Δικαιωμάτων (HTTP " + res.status + ")</span>";
-    else out.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Απάντηση HTTP " + res.status + "</span>";
-  } catch (err) {
-    out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Αποτυχία Δικτύου:</span> " + err.message;
-  }
-}
-
-// ================= MASTER UI RENDER =================
-function renderAll() {
-  applyRoleLockdownUI();
-  renderDualTeamsCards();
-  renderWaitingRoom();
-  renderBookings();
-  renderCheckinsHistory();
-  renderResetPage();
-  renderSoundboard();
-  applyRoomScreenCustomization();
-  updateTimerUI();
-
-  const audioCfg = appState.roomAudio || {};
-  const trackStatusEl = document.getElementById("mainTrackStatus");
-  if (trackStatusEl) {
-    trackStatusEl.textContent = audioCfg.mainTrackPlaying
-      ? "🟢 Παίζει τώρα στην Οθόνη (" + (audioCfg.targetRoom === "ALL" ? "Όλα τα Δωμάτια" : audioCfg.targetRoom === "room1" ? "Δωμ. 1" : "Δωμ. 2") + ")"
-      : "⏸ Σταματημένο";
-    trackStatusEl.style.color = audioCfg.mainTrackPlaying ? "var(--emerald)" : "var(--text)";
-  }
-  const presetSel = document.getElementById("mainTrackPresetSelect");
-  if (presetSel && document.activeElement !== presetSel) presetSel.value = audioCfg.mainTrackPreset || "synth_horror";
-  const volSlider = document.getElementById("mainMusicVolume");
-  if (volSlider && document.activeElement !== volSlider) volSlider.value = audioCfg.volume != null ? audioCfg.volume : 65;
-  const targetRoomSel = document.getElementById("audioTargetRoomSelect");
-  if (targetRoomSel && document.activeElement !== targetRoomSel) targetRoomSel.value = audioCfg.targetRoom || "ALL";
-
-  syncRoomAudioPlayback();
-
-  const overlay = document.getElementById("roomDisplayOverlay");
-  const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
-
-  const incomingStopId = Number(audioCfg.sfxStopId || 0);
-  if (incomingStopId > lastHandledSfxStopId) {
-    lastHandledSfxStopId = incomingStopId;
-    if (isRoomDisplayOpen) stopActiveEffectsLocally();
-  }
-
-  const incomingTriggerId = Number(audioCfg.sfxTriggerId || 0);
-  if (isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
-    lastPlayedSfxTriggerId = incomingTriggerId;
-    const sfxItem = audioCfg.sfxItem;
-    const sfxTargetRoom = (sfxItem && sfxItem.targetRoom) ? sfxItem.targetRoom : (audioCfg.targetRoom || "ALL");
-    if (sfxTargetRoom === "ALL" || sfxTargetRoom === activeRoomDisplayId) playSoundEffectLocally(sfxItem);
-  } else if (!isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
-    lastPlayedSfxTriggerId = incomingTriggerId;
-  }
-
-  const curStage = getSelectedSlot() === "B" ? Number(appState.stageB || 0) : Number(appState.stageA || 0);
-  document.querySelectorAll(".stage-btn").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.dataset.stage) === curStage);
-  });
-
-  const hintEl = document.getElementById("activeHintBanner");
-  const rdHintEl = document.getElementById("rdHintBox");
-  const screenCfg = (appState.screenConfigs && appState.screenConfigs[activeRoomDisplayId]) || DEFAULT_SCREEN_CONFIGS[activeRoomDisplayId];
-  const hintTarget = appState.liveHintTarget || "ALL";
-  const showHintOnThisRoom = (screenCfg.showHints !== false) && (hintTarget === "ALL" || hintTarget === activeRoomDisplayId);
-
-  if (appState.liveHint) {
-    hintEl.style.display = "block";
-    hintEl.innerHTML = "<strong>📢 Ενεργό Hint στην Οθόνη:</strong> " + appState.liveHint;
-    if (rdHintEl) {
-      if (showHintOnThisRoom) { rdHintEl.classList.add("show"); rdHintEl.textContent = appState.liveHint; }
-      else { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
-    }
-  } else {
-    hintEl.style.display = "none";
-    if (rdHintEl) { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
-  }
-
-  const histBox = document.getElementById("hintHistoryBox");
-  const hist = appState.hintHistory || [];
-  if (hist.length > 0) {
-    histBox.innerHTML = "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Πρόσφατα Hints:</div>" +
-      hist.slice(0, 3).map(h => "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-bottom:4px;'>" + h.text + "</div>").join("");
-  } else {
-    histBox.innerHTML = "";
-  }
-
-  // Allergy alert across Team A and Team B
-  const active = appState.activeTeam;
-  const banner = document.getElementById("allergyBanner");
-  if (active) {
-    document.getElementById("activeTeamBadge").textContent = active.teamName + " (Φύλαξη: " + active.locker + ")";
-  } else {
-    document.getElementById("activeTeamBadge").textContent = "Καμία ενεργή ομάδα";
-  }
-
-  const allergicTeams = [appState.activeTeamA, appState.activeTeamB].filter(t => t && t.allergies && !t.allergies.toLowerCase().includes("καμία"));
-  if (allergicTeams.length > 0 && banner) {
-    banner.classList.add("show");
-    document.getElementById("allergyBannerText").textContent = allergicTeams.map(t => 'Ομάδα "' + t.teamName + '": ' + t.allergies).join(" | ");
-  } else if (banner) {
-    banner.classList.remove("show");
-  }
-
-  document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
-  const cis = appState.checkins || [];
-  document.getElementById("kpiCheckins").textContent = cis.length;
-  const totalPlayers = cis.reduce((acc, c) => acc + (c.players ? c.players.length : 0), 0);
-  document.getElementById("kpiPlayers").textContent = totalPlayers;
-  const rev = cis.reduce((acc, c) => acc + Number(c.total || 0), 0);
-  document.getElementById("kpiRevenue").textContent = rev + "€";
-}
-
-bindPinKeypadEvents();
-buildPlayerInputs();
-setupSignaturePad();
-loadLocalState();
-renderAll();
-pullFromCloud();
-setInterval(updateTimerUI, 1000);
-setInterval(pullFromCloud, 2500);
-</script>
-</body>
-</html>
+  const bk = (appState.bookings || []).find(b => b.id
