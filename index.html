@@ -22,7 +22,7 @@
     --violet: #a78bfa;
     --radius: 14px;
   }
-  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -714,7 +714,7 @@
 
       <div style="margin-top:12px;">
         <label class="toggle-box">
-          <span>📸 <strong>Photobooth Αναμνηστική Φωτογραφία (1€ / άτομο)</strong></span>
+          <span>📸 <strong>Photobooth Αναμνηστική Φωτογραφία (+1€)</strong></span>
           <input type="checkbox" id="ciPhotobooth" onchange="recalcTotal()" />
         </label>
         <label class="toggle-box">
@@ -725,10 +725,10 @@
 
       <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
         <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
-- Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
-- Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
-- Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
-- Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
+        - Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
+        - Απαγορεύεται αυστηρά να αγγίξετε αντικείμενα με σήμανση <strong>«ΜΗΝ ΑΓΓΙΖΕΤΕ»</strong>.<br>
+        - Σε περίπτωση φθοράς/ζημιάς από απροσεξία, η ομάδα καλύπτει το κόστος αποκατάστασης.<br>
+        - Δηλώθηκαν υπεύθυνα τυχόν αλλεργίες πριν την κατανάλωση του ελιξιρίου.
       </div>
 
       <label>✍️ Ψηφιακή Υπογραφή Εκπροσώπου Ομάδας</label>
@@ -1050,7 +1050,7 @@
     </div>
     <div style="margin-bottom:10px;">
       <label class="toggle-box" style="margin-bottom:0;">
-        <span>📸 Προεπιλογή Photobooth (1€ / άτομο)</span>
+        <span>📸 Προεπιλογή Photobooth (+1€)</span>
         <input type="checkbox" id="editBkPhotobooth" />
       </label>
     </div>
@@ -1153,7 +1153,6 @@
 
 <script>
 const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
-const PHOTOBOOTH_FEE_PER_PERSON = 1;
 
 const ROLE_DEFINITIONS = {
   admin: { label: "Admin (Πλήρης Πρόσβαση)", defaultTab: "live" },
@@ -1523,7 +1522,7 @@ function renderPosNextBooking() {
     return;
   }
   const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 0);
-  const est = (Number(nextBk.u15Count || 0) * 3) + (Number(nextBk.o15Count || 0) * 5) + (nextBk.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+  const est = (Number(nextBk.u15Count || 0) * 3) + (Number(nextBk.o15Count || 0) * 5) + (nextBk.photobooth ? 1 : 0);
   box.innerHTML =
     "<div>" +
       "<div style='font-size:14px;font-weight:900;color:var(--gold);'>🕒 " + nextBk.time + " — " + (nextBk.contactName || nextBk.teamName) + "</div>" +
@@ -2636,17 +2635,12 @@ function toggleAllergyChip(el) {
 
 function recalcTotal() {
   let total = 0;
-  let activePlayers = 0;
   for (let i = 1; i <= 6; i++) {
-    const nameVal = document.getElementById("pName_" + i).value.trim();
     const type = document.getElementById("pType_" + i).value;
-    if (type !== "none" || nameVal) {
-      activePlayers++;
-      if (type === "u15") total += 3;
-      else if (type === "o15") total += 5;
-    }
+    if (type === "u15") total += 3;
+    else if (type === "o15") total += 5;
   }
-  if (document.getElementById("ciPhotobooth").checked) total += activePlayers * PHOTOBOOTH_FEE_PER_PERSON;
+  if (document.getElementById("ciPhotobooth").checked) total += 1;
   document.getElementById("ciTotalPrice").textContent = total + "€";
   return total;
 }
@@ -2797,8 +2791,7 @@ function renderReceipt(rec) {
   const rowsHtml = rec.players.map((p, idx) =>
     "<tr><td>" + (idx + 1) + ". " + p.name + "</td><td>" + p.type + "</td><td style='text-align:right;'>" + p.price + "€</td></tr>"
   ).join("");
-  const pbFee = rec.photobooth ? (rec.players.length * PHOTOBOOTH_FEE_PER_PERSON) : 0;
-  const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth (" + rec.players.length + " άτομα × 1€)</td><td style='text-align:right;'>" + pbFee + "€</td></tr>" : "";
+  const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth Αναμνηστική Φωτογραφία</td><td style='text-align:right;'>1€</td></tr>" : "";
   document.getElementById("receiptContent").innerHTML =
     "<h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>" +
     "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη & Όροι Συμμετοχής</div>" +
@@ -2818,7 +2811,7 @@ function renderReceipt(rec) {
     "<div class='receipt-divider'></div>" +
     "<div style='font-size:12px;'>" +
       "<strong>Δηλωμένες Αλλεργίες:</strong> " + rec.allergies + "<br>" +
-      "<strong>Photobooth (1€ / άτομο):</strong> " + (rec.photobooth ? "ΝΑΙ (" + pbFee + "€)" : "ΟΧΙ") + "<br>" +
+      "<strong>Photobooth (+1€):</strong> " + (rec.photobooth ? "ΝΑΙ (Πληρωμένο)" : "ΟΧΙ") + "<br>" +
       "<strong>Άδεια Social Media:</strong> " + (rec.social ? "ΝΑΙ" : "ΟΧΙ") +
     "</div>" +
     "<div class='receipt-divider'></div>" +
@@ -2900,7 +2893,7 @@ function renderBookings() {
 
   listEl.innerHTML = filtered.map(b => {
     const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
-    const estPrice = (Number(b.u15Count || 0) * 3) + (Number(b.o15Count || 0) * 5) + (b.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+    const estPrice = (Number(b.u15Count || 0) * 3) + (Number(b.o15Count || 0) * 5) + (b.photobooth ? 1 : 0);
     const st = b.status || "pending";
     const cardCls = st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : "";
     const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
