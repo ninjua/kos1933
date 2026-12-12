@@ -323,7 +323,7 @@
     border-radius: 18px; padding: 18px;
   }
 
-  /* PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY */
+  /* PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS + CODE->HINT FLOW */
   .room-display-overlay {
     position: fixed; inset: 0; z-index: 200;
     background: #000000; color: #ffffff;
@@ -342,6 +342,62 @@
     font-weight: 800; line-height: 1.25; color: #ffffff; display: none;
   }
   .rd-hint-box.show { display: block; }
+
+  /* ROOM CODE CHALLENGE & REVEALED HINT OVERLAY */
+  .rd-code-panel {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    max-width: 540px; width: 100%; cursor: default;
+  }
+  .rd-code-panel.show { display: flex; }
+  .rd-code-prompt {
+    font-size: clamp(24px, 4.5vw, 40px);
+    font-weight: 900; color: var(--gold); margin-bottom: 16px; letter-spacing: 1px;
+  }
+  .rd-code-display {
+    font-size: clamp(34px, 7vw, 56px);
+    font-weight: 900; letter-spacing: 10px;
+    background: #111827; border: 2px solid var(--sky); color: #ffffff;
+    border-radius: 14px; padding: 14px 24px; min-width: 240px; margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rd-code-display.shake {
+    border-color: var(--crimson); color: #fda4af;
+    animation: codeShake 0.35s ease;
+  }
+  @keyframes codeShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+  .rd-code-err {
+    color: #fda4af; font-size: 16px; font-weight: 800; min-height: 24px; margin-bottom: 10px;
+  }
+  .rd-numpad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px;
+  }
+  .rd-num-btn {
+    background: #111827; border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; font-size: 24px; font-weight: 900; padding: 16px 0; border-radius: 12px;
+  }
+  .rd-num-btn:hover { border-color: var(--sky); }
+  .rd-num-btn.ok { background: var(--emerald); color: #052e16; border-color: var(--emerald); }
+  .rd-num-btn.clr { background: rgba(225, 29, 72, 0.22); color: #fda4af; border-color: rgba(225, 29, 72, 0.5); }
+
+  .rd-revealed-panel {
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    max-width: 90%; text-align: center; cursor: default;
+  }
+  .rd-revealed-panel.show { display: flex; }
+  .rd-revealed-badge {
+    font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--emerald); margin-bottom: 14px;
+  }
+  .rd-revealed-hint {
+    font-size: clamp(28px, 5vw, 52px); font-weight: 900; line-height: 1.25; color: #ffffff;
+  }
+  .rd-return-countdown {
+    margin-top: 22px; font-size: 15px; font-weight: 700; color: var(--muted);
+  }
 
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
@@ -428,10 +484,38 @@
   </div>
 </div>
 
-<!-- PITCH BLACK ROOM DISPLAY: STRICTLY TIMER + HINTS ONLY -->
+<!-- PITCH BLACK ROOM DISPLAY: TIMER + HINTS + CODE->HINT FLOW -->
 <div id="roomDisplayOverlay" class="room-display-overlay" onclick="unlockRoomAudio()">
   <div id="rdTimerBig" class="rd-timer">45:00</div>
   <div id="rdHintBox" class="rd-hint-box"></div>
+
+  <!-- CODE CHALLENGE PANEL ON ROOM SCREEN -->
+  <div id="rdCodePanel" class="rd-code-panel" onclick="event.stopPropagation()">
+    <div id="rdCodePrompt" class="rd-code-prompt">ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ</div>
+    <div id="rdCodeDisplay" class="rd-code-display">----</div>
+    <div id="rdCodeErr" class="rd-code-err"></div>
+    <div class="rd-numpad">
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('1')">1</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('2')">2</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('3')">3</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('4')">4</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('5')">5</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('6')">6</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('7')">7</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('8')">8</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('9')">9</button>
+      <button type="button" class="rd-num-btn clr" onclick="clearRoomCodeBuffer()">✕</button>
+      <button type="button" class="rd-num-btn" onclick="pressRoomCodeDigit('0')">0</button>
+      <button type="button" class="rd-num-btn ok" onclick="submitRoomCode()">✓</button>
+    </div>
+  </div>
+
+  <!-- REVEALED HINT AFTER CODE BEFORE RETURNING TO TIMER -->
+  <div id="rdRevealedPanel" class="rd-revealed-panel" onclick="event.stopPropagation()">
+    <div class="rd-revealed-badge">🔓 ΚΩΔΙΚΟΣ ΕΓΚΥΡΟΣ • HINT</div>
+    <div id="rdRevealedHintText" class="rd-revealed-hint"></div>
+    <div id="rdReturnCountdown" class="rd-return-countdown"></div>
+  </div>
 </div>
 
 <!-- SINGLE HEADER -->
@@ -604,6 +688,48 @@
         </div>
         <div id="soundboardGrid" class="sfx-grid"></div>
       </div>
+    </div>
+
+    <!-- CODE PROMPT -> HINT -> BACK TO TIMER ON ROOM SCREEN -->
+    <div class="card" id="secCodeChallenge">
+      <div class="card-title">
+        <span>🔐 Κωδικός στην Οθόνη → Hint → Επιστροφή στο Χρονόμετρο</span>
+        <span id="codeChallengeStatusBadge" class="badge sky">Έτοιμο</span>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div>
+          <label>Οθόνη Δωματίου</label>
+          <select id="ccTargetRoom">
+            <option value="ALL">📺 Όλες οι Οθόνες</option>
+            <option value="room1">📺 Οθόνη Δωμ. 1</option>
+            <option value="room2">📺 Οθόνη Δωμ. 2</option>
+          </select>
+        </div>
+        <div>
+          <label>Αναμενόμενος Κωδικός (κενό = οποιοσδήποτε)</label>
+          <input type="text" id="ccExpectedCode" placeholder="π.χ. 1933" />
+        </div>
+        <div>
+          <label>Διάρκεια Hint πριν το Timer (δευτ.)</label>
+          <input type="number" id="ccReturnSec" min="2" max="60" value="8" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label>Μήνυμα Ζήτησης Κωδικού</label>
+          <input type="text" id="ccPromptText" value="ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ" />
+        </div>
+        <div>
+          <label>Hint που θα εμφανιστεί μετά τον κωδικό</label>
+          <input type="text" id="ccHintText" placeholder="π.χ. Κοιτάξτε κάτω από το κρεβάτι του χειρουργείου!" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-gold" style="flex:2;" onclick="triggerRoomCodeChallenge()">🔐 Εμφάνιση Ζήτησης Κωδικού στην Οθόνη</button>
+        <button type="button" class="btn-emerald btn-sm" onclick="forceRevealChallengeHintNow()">💡 Εμφάνιση Hint Τώρα</button>
+        <button type="button" class="btn-danger-outline btn-sm" onclick="cancelRoomCodeChallenge()">↺ Επιστροφή στο Timer</button>
+      </div>
+      <div id="ccLiveStatusLine" style="font-size:11px;color:var(--muted);margin-top:8px;"></div>
     </div>
 
     <!-- HINT SENDER TO ROOM SCREENS -->
@@ -1277,7 +1403,7 @@ const ROLE_DEFINITIONS = {
 const DEFAULT_ROLE_PERMISSIONS = {
   admin: {
     tabs: ["live", "checkin", "bookings", "receipt", "reset"],
-    sections: ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"],
+    sections: ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secCodeChallenge", "secHints", "secStages", "secKpis"],
     audioOnly: false
   },
   reception: {
@@ -1292,12 +1418,12 @@ const DEFAULT_ROLE_PERMISSIONS = {
   },
   gm_room1: {
     tabs: ["live", "reset"],
-    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
+    sections: ["secDualTeams", "secTimer", "secAudio", "secCodeChallenge", "secHints", "secStages"],
     audioOnly: false
   },
   gm_room2: {
     tabs: ["live", "reset"],
-    sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
+    sections: ["secDualTeams", "secTimer", "secAudio", "secCodeChallenge", "secHints", "secStages"],
     audioOnly: false
   },
   helper: {
@@ -1377,6 +1503,16 @@ let appState = {
   liveHint: "",
   liveHintTarget: "ALL",
   hintHistory: [],
+  codeChallenge: {
+    triggerId: 0,
+    targetRoom: "ALL",
+    promptText: "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ",
+    expectedCode: "",
+    hintText: "",
+    returnSec: 8,
+    phase: "idle", // "idle" | "asking" | "revealed"
+    revealUntil: 0
+  },
   shiftNotes: "",
   resetTasks: DEFAULT_RESET_TASKS,
   screenConfigs: DEFAULT_SCREEN_CONFIGS,
@@ -1409,6 +1545,11 @@ let pinBuffer = "";
 let loggedStaffMemory = null;
 let activeRoomDisplayId = "room1";
 
+// Room code challenge local state
+let roomCodeBuffer = "";
+let lastSeenChallengeTriggerId = 0;
+let challengeReturnTimerId = null;
+
 let webAudioCtx = null;
 let ambientSynthNodes = null;
 let ambientSynthActivePreset = "";
@@ -1440,6 +1581,218 @@ function getPermissionsForRole(roleKey) {
     sections: Array.isArray(custom.sections) ? custom.sections : base.sections,
     audioOnly: typeof custom.audioOnly === "boolean" ? custom.audioOnly : base.audioOnly
   };
+}
+
+// ================= CODE CHALLENGE -> HINT -> BACK TO TIMER =================
+function ensureCodeChallengeState() {
+  if (!appState.codeChallenge || typeof appState.codeChallenge !== "object") {
+    appState.codeChallenge = {
+      triggerId: 0,
+      targetRoom: "ALL",
+      promptText: "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ",
+      expectedCode: "",
+      hintText: "",
+      returnSec: 8,
+      phase: "idle",
+      revealUntil: 0
+    };
+  }
+  return appState.codeChallenge;
+}
+
+function triggerRoomCodeChallenge() {
+  const cc = ensureCodeChallengeState();
+  const targetRoom = document.getElementById("ccTargetRoom").value || "ALL";
+  const expectedCode = document.getElementById("ccExpectedCode").value.trim();
+  const returnSec = Math.max(2, Math.min(120, Number(document.getElementById("ccReturnSec").value || 8)));
+  const promptText = document.getElementById("ccPromptText").value.trim() || "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ";
+  const hintText = document.getElementById("ccHintText").value.trim() || "💡 Συνεχίστε την έρευνά σας στον χώρο!";
+
+  if (challengeReturnTimerId) {
+    clearTimeout(challengeReturnTimerId);
+    challengeReturnTimerId = null;
+  }
+
+  cc.triggerId = Date.now();
+  cc.targetRoom = targetRoom;
+  cc.expectedCode = expectedCode;
+  cc.returnSec = returnSec;
+  cc.promptText = promptText;
+  cc.hintText = hintText;
+  cc.phase = "asking";
+  cc.revealUntil = 0;
+
+  roomCodeBuffer = "";
+  lastSeenChallengeTriggerId = cc.triggerId;
+  pushToCloud();
+}
+
+function revealChallengeHintAndScheduleReturn() {
+  const cc = ensureCodeChallengeState();
+  const sec = Math.max(2, Math.min(120, Number(cc.returnSec || 8)));
+  cc.phase = "revealed";
+  cc.revealUntil = Date.now() + sec * 1000;
+  roomCodeBuffer = "";
+
+  // Also play chime if room display is open for target
+  const targetRoom = cc.targetRoom || "ALL";
+  const overlay = document.getElementById("roomDisplayOverlay");
+  if (overlay && overlay.classList.contains("show") && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId)) {
+    playSoundEffectLocally({ id: "code_hint_chime", type: "synth_chime", label: "Hint", targetRoom: targetRoom, pauseMusic: false });
+  }
+
+  if (challengeReturnTimerId) clearTimeout(challengeReturnTimerId);
+  challengeReturnTimerId = setTimeout(() => {
+    finishCodeChallengeBackToTimer();
+  }, sec * 1000);
+
+  pushToCloud();
+}
+
+function forceRevealChallengeHintNow() {
+  const cc = ensureCodeChallengeState();
+  if (!cc.hintText) {
+    const inpHint = document.getElementById("ccHintText");
+    cc.hintText = (inpHint && inpHint.value.trim()) || "💡 Συνεχίστε την έρευνά σας στον χώρο!";
+  }
+  if (!cc.returnSec) {
+    cc.returnSec = Math.max(2, Number((document.getElementById("ccReturnSec") && document.getElementById("ccReturnSec").value) || 8));
+  }
+  revealChallengeHintAndScheduleReturn();
+}
+
+function finishCodeChallengeBackToTimer() {
+  if (challengeReturnTimerId) {
+    clearTimeout(challengeReturnTimerId);
+    challengeReturnTimerId = null;
+  }
+  const cc = ensureCodeChallengeState();
+  cc.phase = "idle";
+  cc.revealUntil = 0;
+  roomCodeBuffer = "";
+  pushToCloud();
+}
+
+function cancelRoomCodeChallenge() {
+  finishCodeChallengeBackToTimer();
+}
+
+function pressRoomCodeDigit(digit) {
+  unlockRoomAudio();
+  const errEl = document.getElementById("rdCodeErr");
+  if (errEl) errEl.textContent = "";
+  if (roomCodeBuffer.length >= 12) return;
+  roomCodeBuffer += String(digit);
+  updateRoomCodeDisplayUI();
+}
+
+function clearRoomCodeBuffer() {
+  roomCodeBuffer = "";
+  const errEl = document.getElementById("rdCodeErr");
+  if (errEl) errEl.textContent = "";
+  updateRoomCodeDisplayUI();
+}
+
+function updateRoomCodeDisplayUI() {
+  const disp = document.getElementById("rdCodeDisplay");
+  if (!disp) return;
+  disp.textContent = roomCodeBuffer.length > 0 ? roomCodeBuffer : "----";
+}
+
+function submitRoomCode() {
+  unlockRoomAudio();
+  const cc = ensureCodeChallengeState();
+  const expected = String(cc.expectedCode || "").trim();
+  const entered = String(roomCodeBuffer || "").trim();
+
+  if (expected && entered.toLowerCase() !== expected.toLowerCase()) {
+    const disp = document.getElementById("rdCodeDisplay");
+    const errEl = document.getElementById("rdCodeErr");
+    if (errEl) errEl.textContent = "❌ Λάθος κωδικός — δοκιμάστε ξανά";
+    if (disp) {
+      disp.classList.remove("shake");
+      void disp.offsetWidth;
+      disp.classList.add("shake");
+    }
+    roomCodeBuffer = "";
+    updateRoomCodeDisplayUI();
+    return;
+  }
+
+  revealChallengeHintAndScheduleReturn();
+}
+
+function renderRoomCodeChallengeUI() {
+  const cc = ensureCodeChallengeState();
+  const overlay = document.getElementById("roomDisplayOverlay");
+  const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
+  const targetRoom = cc.targetRoom || "ALL";
+  const appliesToThisRoom = isRoomDisplayOpen && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId);
+
+  const codePanel = document.getElementById("rdCodePanel");
+  const revealedPanel = document.getElementById("rdRevealedPanel");
+  const timerEl = document.getElementById("rdTimerBig");
+  const hintBox = document.getElementById("rdHintBox");
+
+  const incomingTrig = Number(cc.triggerId || 0);
+  if (incomingTrig > lastSeenChallengeTriggerId) {
+    lastSeenChallengeTriggerId = incomingTrig;
+    roomCodeBuffer = "";
+    const errEl = document.getElementById("rdCodeErr");
+    if (errEl) errEl.textContent = "";
+  }
+
+  // Control panel status badge & line
+  const badge = document.getElementById("codeChallengeStatusBadge");
+  const statusLine = document.getElementById("ccLiveStatusLine");
+  if (badge && statusLine) {
+    if (cc.phase === "asking") {
+      badge.textContent = "🔐 ΖΗΤΑΕΙ ΚΩΔΙΚΟ";
+      badge.className = "badge";
+      statusLine.textContent = "Ενεργή ζήτηση κωδικού (" + getRoomBadgeLabel(targetRoom) + ") — Κωδικός: " + (cc.expectedCode || "Οποιοσδήποτε");
+    } else if (cc.phase === "revealed") {
+      const remSec = Math.max(0, Math.ceil(((cc.revealUntil || 0) - Date.now()) / 1000));
+      badge.textContent = "💡 HINT (" + remSec + "s)";
+      badge.className = "badge done";
+      statusLine.textContent = "Εμφανίζεται το Hint (" + cc.hintText + ") — Επιστροφή στο Timer σε " + remSec + "s";
+    } else {
+      badge.textContent = "Έτοιμο";
+      badge.className = "badge sky";
+      statusLine.textContent = "Η οθόνη δωματίου δείχνει το κανονικό χρονόμετρο.";
+    }
+  }
+
+  if (!appliesToThisRoom || cc.phase === "idle") {
+    if (codePanel) codePanel.classList.remove("show");
+    if (revealedPanel) revealedPanel.classList.remove("show");
+    if (timerEl) timerEl.style.display = "";
+    return;
+  }
+
+  if (cc.phase === "asking") {
+    if (timerEl) timerEl.style.display = "none";
+    if (hintBox) hintBox.classList.remove("show");
+    if (revealedPanel) revealedPanel.classList.remove("show");
+    if (codePanel) codePanel.classList.add("show");
+    const promptEl = document.getElementById("rdCodePrompt");
+    if (promptEl) promptEl.textContent = cc.promptText || "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ";
+    updateRoomCodeDisplayUI();
+  } else if (cc.phase === "revealed") {
+    const now = Date.now();
+    if (cc.revealUntil && now >= cc.revealUntil) {
+      finishCodeChallengeBackToTimer();
+      return;
+    }
+    if (timerEl) timerEl.style.display = "none";
+    if (hintBox) hintBox.classList.remove("show");
+    if (codePanel) codePanel.classList.remove("show");
+    if (revealedPanel) revealedPanel.classList.add("show");
+    const revHint = document.getElementById("rdRevealedHintText");
+    const revCd = document.getElementById("rdReturnCountdown");
+    if (revHint) revHint.textContent = cc.hintText || "";
+    const left = Math.max(0, Math.ceil(((cc.revealUntil || now) - now) / 1000));
+    if (revCd) revCd.textContent = "Επιστροφή στο χρονόμετρο σε " + left + "\"...";
+  }
 }
 
 // ================= FULL BOOKING DISCOUNT & CHANGE (ΡΕΣΤΑ) =================
@@ -2210,6 +2563,7 @@ function openRoomDisplay(roomKey) {
   overlay.classList.add("show");
   if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
   applyRoomScreenCustomization();
+  renderRoomCodeChallengeUI();
   updateTimerUI();
   unlockRoomAudio();
 }
@@ -2373,7 +2727,7 @@ function applyRoleLockdownUI() {
     switchTab(allowedTabs[0]);
   }
 
-  ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"].forEach(secId => {
+  ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secCodeChallenge", "secHints", "secStages", "secKpis"].forEach(secId => {
     const el = document.getElementById(secId);
     if (el) el.style.display = allowedSections.includes(secId) ? "" : "none";
   });
@@ -2425,6 +2779,7 @@ function renderRolePermissionsMatrix() {
     { key: "secWaitingRoom", label: "Waiting Room" },
     { key: "secTimer", label: "Χρονόμετρο & Οθόνη" },
     { key: "secAudio", label: "Audio Player & Εφέ" },
+    { key: "secCodeChallenge", label: "Κωδικός → Hint" },
     { key: "secHints", label: "Αποστολή Hints" },
     { key: "secStages", label: "Πορεία Σταδίων" },
     { key: "secKpis", label: "Στατιστικά / Έσοδα" }
@@ -2536,11 +2891,29 @@ function deleteStaffUser(id) {
 }
 
 window.addEventListener("keydown", function(e) {
-  const overlay = document.getElementById("pinLoginOverlay");
-  if (overlay && !overlay.classList.contains("hidden")) {
+  const pinOverlay = document.getElementById("pinLoginOverlay");
+  if (pinOverlay && !pinOverlay.classList.contains("hidden")) {
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressPinDigit(e.key); }
     else if (e.key === "Backspace") { e.preventDefault(); backspacePin(); }
     else if (e.key === "Escape" || e.key === "Delete") { e.preventDefault(); clearPinInput(); }
+    return;
+  }
+
+  const cc = ensureCodeChallengeState();
+  const roomOverlay = document.getElementById("roomDisplayOverlay");
+  const targetRoom = cc.targetRoom || "ALL";
+  if (roomOverlay && roomOverlay.classList.contains("show") && cc.phase === "asking" && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId)) {
+    if (/^[0-9a-zA-Z]$/.test(e.key) && e.key.length === 1) {
+      e.preventDefault();
+      pressRoomCodeDigit(e.key);
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      roomCodeBuffer = roomCodeBuffer.slice(0, -1);
+      updateRoomCodeDisplayUI();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      submitRoomCode();
+    }
   }
 });
 
@@ -2623,6 +2996,7 @@ function loadLocalState() {
   if (!Array.isArray(appState.waitingRoom)) appState.waitingRoom = [];
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) appState.resetTasks = DEFAULT_RESET_TASKS;
   if (!appState.screenConfigs) appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
+  ensureCodeChallengeState();
   if (!appState.roomAudio) {
     appState.roomAudio = {
       mainTrackPlaying: false, mainTrackPreset: "synth_horror", customMainTrackUrl: "",
@@ -2675,6 +3049,7 @@ async function pullFromCloud() {
           rolePermissions: remote.rolePermissions ? Object.assign({}, DEFAULT_ROLE_PERMISSIONS, remote.rolePermissions) : appState.rolePermissions,
           waitingRoom: Array.isArray(remote.waitingRoom) ? remote.waitingRoom : appState.waitingRoom,
           hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
+          codeChallenge: remote.codeChallenge ? Object.assign({}, ensureCodeChallengeState(), remote.codeChallenge) : appState.codeChallenge,
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
           roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio
@@ -2738,6 +3113,16 @@ function updateTimerUI() {
       statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)";
     } else {
       statusLine.textContent = "⏸ Σε παύση / αναμονή"; statusLine.style.color = "var(--muted)";
+    }
+  }
+
+  // Keep revealed hint countdown and auto-return to timer in sync every second
+  const cc = ensureCodeChallengeState();
+  if (cc.phase === "revealed") {
+    if (cc.revealUntil && Date.now() >= cc.revealUntil) {
+      finishCodeChallengeBackToTimer();
+    } else {
+      renderRoomCodeChallengeUI();
     }
   }
 }
@@ -3462,6 +3847,7 @@ function renderAll() {
   renderResetPage();
   renderSoundboard();
   applyRoomScreenCustomization();
+  renderRoomCodeChallengeUI();
   updateTimerUI();
 
   const audioCfg = appState.roomAudio || {};
@@ -3505,11 +3891,15 @@ function renderAll() {
     btn.classList.toggle("active", Number(btn.dataset.stage) === curStage);
   });
 
+  const cc = ensureCodeChallengeState();
+  const ccTarget = cc.targetRoom || "ALL";
+  const codeChallengeActiveHere = isRoomDisplayOpen && cc.phase !== "idle" && (ccTarget === "ALL" || ccTarget === activeRoomDisplayId);
+
   const hintEl = document.getElementById("activeHintBanner");
   const rdHintEl = document.getElementById("rdHintBox");
   const screenCfg = (appState.screenConfigs && appState.screenConfigs[activeRoomDisplayId]) || DEFAULT_SCREEN_CONFIGS[activeRoomDisplayId];
   const hintTarget = appState.liveHintTarget || "ALL";
-  const showHintOnThisRoom = (screenCfg.showHints !== false) && (hintTarget === "ALL" || hintTarget === activeRoomDisplayId);
+  const showHintOnThisRoom = !codeChallengeActiveHere && (screenCfg.showHints !== false) && (hintTarget === "ALL" || hintTarget === activeRoomDisplayId);
 
   if (appState.liveHint) {
     hintEl.style.display = "block";
@@ -3527,44 +3917,52 @@ function renderAll() {
   const hist = appState.hintHistory || [];
   if (hist.length > 0) {
     histBox.innerHTML = "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Πρόσφατα Hints:</div>" +
-      hist.slice(0, 3).map(h => "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:6px;margin-bottom:4px;'>" + h.text + "</div>").join("");
+      hist.slice(0, 3).map(h => "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:var(--surface-2);border-radius:6px;margin-bottom:4px;'>• " + h.text + "</div>").join("");
   } else {
     histBox.innerHTML = "";
   }
 
-  const active = appState.activeTeam;
-  const banner = document.getElementById("allergyBanner");
-  if (active) {
-    document.getElementById("activeTeamBadge").textContent = active.teamName + " (Φύλαξη: " + active.locker + ")";
-  } else {
-    document.getElementById("activeTeamBadge").textContent = "Καμία ενεργή ομάδα";
-  }
+  const activeSlots = [
+    appState.activeTeamA ? ("🅰️ " + appState.activeTeamA.teamName + " [" + (STAGE_NAMES[appState.stageA || 0] || "") + "]") : null,
+    appState.activeTeamB ? ("🅱️ " + appState.activeTeamB.teamName + " [" + (STAGE_NAMES[appState.stageB || 0] || "") + "]") : null
+  ].filter(Boolean);
+  document.getElementById("activeTeamBadge").textContent = activeSlots.length > 0 ? activeSlots.join(" • ") : "Καμία ενεργή ομάδα";
 
-  const allergicTeams = [appState.activeTeamA, appState.activeTeamB].filter(t => t && t.allergies && !t.allergies.toLowerCase().includes("καμία"));
-  if (allergicTeams.length > 0 && banner) {
+  const banner = document.getElementById("allergyBanner");
+  const bannerTxt = document.getElementById("allergyBannerText");
+  const allergyAlerts = [];
+  if (appState.activeTeamA && appState.activeTeamA.allergies && !appState.activeTeamA.allergies.toLowerCase().includes("καμία")) {
+    allergyAlerts.push("🅰️ " + appState.activeTeamA.teamName + " (Φύλαξη " + appState.activeTeamA.locker + "): " + appState.activeTeamA.allergies);
+  }
+  if (appState.activeTeamB && appState.activeTeamB.allergies && !appState.activeTeamB.allergies.toLowerCase().includes("καμία")) {
+    allergyAlerts.push("🅱️ " + appState.activeTeamB.teamName + " (Φύλαξη " + appState.activeTeamB.locker + "): " + appState.activeTeamB.allergies);
+  }
+  if (allergyAlerts.length > 0) {
     banner.classList.add("show");
-    document.getElementById("allergyBannerText").textContent = allergicTeams.map(t => 'Ομάδα "' + t.teamName + '": ' + t.allergies).join(" | ");
-  } else if (banner) {
+    bannerTxt.innerHTML = allergyAlerts.join("<br>");
+  } else {
     banner.classList.remove("show");
   }
 
-  document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
-  const cis = appState.checkins || [];
-  document.getElementById("kpiCheckins").textContent = cis.length;
-  const totalPlayers = cis.reduce((acc, c) => acc + (c.players ? c.players.length : 0), 0);
+  const totalBookings = (appState.bookings || []).filter(b => (b.status || "pending") !== "cancelled").length;
+  const totalCheckins = (appState.checkins || []).length;
+  const totalPlayers = (appState.checkins || []).reduce((sum, c) => sum + (c.players ? c.players.length : 0), 0);
+  const totalRevenue = (appState.checkins || []).reduce((sum, c) => sum + Number(c.total || 0), 0);
+  document.getElementById("kpiBookings").textContent = totalBookings;
+  document.getElementById("kpiCheckins").textContent = totalCheckins;
   document.getElementById("kpiPlayers").textContent = totalPlayers;
-  const rev = cis.reduce((acc, c) => acc + Number(c.total || 0), 0);
-  document.getElementById("kpiRevenue").textContent = formatEuro(rev);
+  document.getElementById("kpiRevenue").textContent = formatEuro(totalRevenue);
 }
 
-bindPinKeypadEvents();
 buildPlayerInputs();
 setupSignaturePad();
+bindPinKeypadEvents();
 loadLocalState();
 renderAll();
+recalcTotal();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
-setInterval(pullFromCloud, 2500);
+setInterval(pullFromCloud, 4000);
 </script>
 </body>
 </html>
