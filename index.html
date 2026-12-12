@@ -192,6 +192,14 @@
   }
   .toggle-box input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--crimson); }
 
+  .discount-box {
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+
   .sig-wrap {
     background: #ffffff; border-radius: 12px; border: 2px dashed #94a3b8;
     position: relative; overflow: hidden; touch-action: none;
@@ -393,7 +401,7 @@
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--muted);line-height:1.5;">
       <strong>1933</strong> Admin • <strong>1111</strong> Υποδοχή • <strong>2222</strong> Νοσοκόμα<br>
-      <strong>3333</strong> GM Δωμ. 1 • <strong>4444</strong> GM Δωμ. 2 • <strong>5555</strong> Audio DJ
+      <strong>3333</strong> GM Δωμ. 1 • <strong>4444</strong> GM Δωμ. 2 • <strong>5555</strong> Helper
     </div>
   </div>
 </div>
@@ -403,8 +411,8 @@
   <div class="audio-only-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:11px;color:var(--sky);font-weight:800;">🔒 ΚΛΕΙΔΩΜΕΝΟΣ ΡΟΛΟΣ • AUDIO PLAYER ONLY</div>
-        <h2 style="margin:2px 0 0 0;font-size:17px;" id="audioOnlyRoleTitle">Χειριστής Ήχου Δωματίων</h2>
+        <div style="font-size:11px;color:var(--sky);font-weight:800;">🔒 ΚΛΕΙΔΩΜΕΝΟΣ ΡΟΛΟΣ • HELPER AUDIO PLAYER</div>
+        <h2 style="margin:2px 0 0 0;font-size:17px;" id="audioOnlyRoleTitle">Helper Ήχου Δωματίων</h2>
       </div>
       <button type="button" class="btn-danger-outline btn-sm" onclick="logoutStaff()">🔒 Έξοδος / Αλλαγή PIN</button>
     </div>
@@ -723,6 +731,29 @@
         </label>
       </div>
 
+      <!-- FULL BOOKING DISCOUNT -->
+      <div class="discount-box">
+        <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:8px;">🏷️ Έκπτωση Ολόκληρης Κράτησης (Full Booking Discount)</div>
+        <div class="grid-3">
+          <div>
+            <label>Τύπος Έκπτωσης</label>
+            <select id="ciDiscountType" onchange="recalcTotal()">
+              <option value="none">Χωρίς έκπτωση</option>
+              <option value="percent">Ποσοστό (%)</option>
+              <option value="amount">Ποσό (€)</option>
+            </select>
+          </div>
+          <div>
+            <label>Τιμή Έκπτωσης</label>
+            <input type="number" id="ciDiscountValue" min="0" step="0.5" value="0" oninput="recalcTotal()" placeholder="π.χ. 20 ή 5" />
+          </div>
+          <div>
+            <label>Αιτιολογία / Κωδικός</label>
+            <input type="text" id="ciDiscountReason" placeholder="π.χ. Ολόκληρη κράτηση / Προσφορά" />
+          </div>
+        </div>
+      </div>
+
       <div style="background:var(--surface-2);padding:12px;border-radius:10px;margin:12px 0;font-size:12px;color:var(--muted);">
         <strong style="color:#fff;display:block;margin-bottom:4px;">Όροι Συμμετοχής & Ασφάλειας:</strong>
 - Απαγορεύονται κινητά, φακοί, smartwatches & ηλεκτρονικές συσκευές.<br>
@@ -740,8 +771,11 @@
         <button type="button" class="btn-secondary btn-sm" onclick="clearSignature()">Καθαρισμός Υπογραφής</button>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;">
-        <span style="font-weight:700;">Σύνολο Πληρωμής:</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;gap:8px;flex-wrap:wrap;">
+        <div>
+          <span style="font-weight:700;">Σύνολο Πληρωμής:</span>
+          <div id="ciDiscountSummary" style="font-size:11px;color:var(--gold);"></div>
+        </div>
         <span id="ciTotalPrice" style="font-size:22px;font-weight:900;color:var(--emerald);">0€</span>
       </div>
 
@@ -813,6 +847,20 @@
           <div><label>Τηλέφωνο</label><input type="tel" id="newBkPhone" placeholder="69..." /></div>
           <div><label>Παίκτες (<15 - 3€)</label><input type="number" id="newBkU15" value="4" min="0" max="6" /></div>
           <div><label>Παίκτες (15+ - 5€)</label><input type="number" id="newBkO15" value="0" min="0" max="6" /></div>
+        </div>
+        <div style="margin-top:8px;" class="grid-2">
+          <div>
+            <label>Έκπτωση Κράτησης</label>
+            <select id="newBkDiscountType">
+              <option value="none">Χωρίς έκπτωση</option>
+              <option value="percent">Ποσοστό (%)</option>
+              <option value="amount">Ποσό (€)</option>
+            </select>
+          </div>
+          <div>
+            <label>Τιμή Έκπτωσης</label>
+            <input type="number" id="newBkDiscountValue" min="0" step="0.5" value="0" placeholder="0" />
+          </div>
         </div>
         <div style="margin-top:8px;">
           <label>Ονόματα Παικτών (χωρισμένα με κόμμα)</label>
@@ -1044,6 +1092,24 @@
       <div><label>15+ ετών (5€)</label><input type="number" id="editBkO15" min="0" max="6" /></div>
       <div><label>Εκπ/κοί (0€)</label><input type="number" id="editBkTeacher" min="0" max="6" /></div>
     </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div>
+        <label>Έκπτωση Κράτησης</label>
+        <select id="editBkDiscountType">
+          <option value="none">Χωρίς έκπτωση</option>
+          <option value="percent">Ποσοστό (%)</option>
+          <option value="amount">Ποσό (€)</option>
+        </select>
+      </div>
+      <div>
+        <label>Τιμή Έκπτωσης</label>
+        <input type="number" id="editBkDiscountValue" min="0" step="0.5" value="0" />
+      </div>
+      <div>
+        <label>Αιτιολογία Έκπτωσης</label>
+        <input type="text" id="editBkDiscountReason" placeholder="π.χ. Ολόκληρη κράτηση" />
+      </div>
+    </div>
     <div style="margin-bottom:10px;">
       <label>Ονόματα Παικτών (χωρισμένα με κόμμα)</label>
       <input type="text" id="editBkPlayers" placeholder="Παίκτης 1, Παίκτης 2..." />
@@ -1089,7 +1155,7 @@
           <option value="nurse">Νοσοκόμα</option>
           <option value="gm_room1">GM Δωμ. 1</option>
           <option value="gm_room2">GM Δωμ. 2</option>
-          <option value="audio_only">Audio Player Only</option>
+          <option value="helper">Helper Audio Only</option>
           <option value="photobooth">Photobooth</option>
         </select>
       </div>
@@ -1111,7 +1177,7 @@
             <option value="nurse">Νοσοκόμα</option>
             <option value="gm_room1">GM Δωμ. 1</option>
             <option value="gm_room2">GM Δωμ. 2</option>
-            <option value="audio_only">🎵 Audio Player Only</option>
+            <option value="helper">🎵 Helper Audio Only</option>
             <option value="photobooth">Photobooth</option>
           </select>
         </div>
@@ -1161,7 +1227,7 @@ const ROLE_DEFINITIONS = {
   nurse: { label: "Νοσοκόμα (Ελιξίριο & Αλλεργίες)", defaultTab: "live" },
   gm_room1: { label: "Game Master Δωμ. 1", defaultTab: "live" },
   gm_room2: { label: "Game Master Δωμ. 2", defaultTab: "live" },
-  audio_only: { label: "🎵 Audio Player Only (Κλειδωμένο)", defaultTab: "live" },
+  helper: { label: "🎵 Helper Audio Only (Κλειδωμένο)", defaultTab: "live" },
   photobooth: { label: "Photobooth & Έξοδος", defaultTab: "live" }
 };
 
@@ -1191,7 +1257,7 @@ const DEFAULT_ROLE_PERMISSIONS = {
     sections: ["secDualTeams", "secTimer", "secAudio", "secHints", "secStages"],
     audioOnly: false
   },
-  audio_only: {
+  helper: {
     tabs: ["live"],
     sections: ["secAudio"],
     audioOnly: true
@@ -1204,17 +1270,17 @@ const DEFAULT_ROLE_PERMISSIONS = {
 };
 
 const PRELOADED_BOOKINGS = [
-  { "id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα", "status": "pending" },
-  { "id": "bk_20261212_1735", "date": "2026-12-12", "time": "17:35", "teamName": "Ομάδα Παναγιώτης", "contactName": "Παναγιώτης Καραμαγκιολας", "phone": "6986657195", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"], "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης", "status": "pending" },
-  { "id": "bk_20261212_1810", "date": "2026-12-12", "time": "18:10", "teamName": "Ομάδα Αγάπη", "contactName": "Αγάπη Κοντογιαννη", "phone": "6970025694", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"], "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη", "status": "pending" },
-  { "id": "bk_20261212_1845", "date": "2026-12-12", "time": "18:45", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Σανούλη", "phone": "6938245024", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"], "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη", "status": "pending" },
-  { "id": "bk_20261212_1920", "date": "2026-12-12", "time": "19:20", "teamName": "Ομάδα Χρυσώ", "contactName": "Χρυσώ Καλλούδη", "phone": "6999614444", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"], "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα", "status": "pending" },
-  { "id": "bk_20261212_1955", "date": "2026-12-12", "time": "19:55", "teamName": "Ομάδα Ευφροσύνη", "contactName": "Ευφροσύνη Κατσαμούντι", "phone": "6943894373", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"], "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά", "status": "pending" },
-  { "id": "bk_20261212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Ανθή", "contactName": "Ανθή Χρυδίδη", "phone": "6988655428", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"], "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη", "status": "pending" },
-  { "id": "bk_20261212_2105", "date": "2026-12-12", "time": "21:05", "teamName": "Ομάδα Ντίνος", "contactName": "Ντίνος Τσάππος", "phone": "6944334615", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"], "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία", "status": "pending" },
-  { "id": "bk_20261212_2140", "date": "2026-12-12", "time": "21:40", "teamName": "Ομάδα Νίκος", "contactName": "Νίκος Μπραέσσας", "phone": "6932281758", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"], "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ", "status": "pending" },
-  { "id": "bk_20261212_2215", "date": "2026-12-12", "time": "22:15", "teamName": "Ομάδα Τάνια", "contactName": "Τάνια Νικόλοβα", "phone": "6993520617", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"], "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ", "status": "pending" },
-  { "id": "bk_20261212_2250", "date": "2026-12-12", "time": "22:50", "teamName": "Ομάδα Διαμαντής", "contactName": "Διαμαντής", "phone": "6936981599", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"], "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης", "status": "pending" }
+  { "id": "bk_20261212_1700", "date": "2026-12-12", "time": "17:00", "teamName": "Ομάδα Ντάνιελ", "contactName": "Ντάνιελ", "phone": "6944684837", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Ντάνιελ", "Ανκέλο", "Σόνια", "Αλίσια", "Γκέρτα"], "notes": "Παίκτες: Ντάνιελ, Ανκέλο, Σόνια, Αλίσια, Γκέρτα", "status": "pending" },
+  { "id": "bk_20261212_1735", "date": "2026-12-12", "time": "17:35", "teamName": "Ομάδα Παναγιώτης", "contactName": "Παναγιώτης Καραμαγκιολας", "phone": "6986657195", "u15Count": 6, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Παναγιώτης Καραμαγκιολας", "Μιχαήλ Χατζηστρατης", "Βασίλης Αρχοντάκης", "Γιώργης Γαρεφαλακης", "Ιπποκράτης Ριτσιαρδης"], "notes": "Παίκτες: Παναγιώτης Καραμαγκιολας, Μιχαήλ Χατζηστρατης, Βασίλης Αρχοντάκης, Γιώργης Γαρεφαλακης, Ιπποκράτης Ριτσιαρδης", "status": "pending" },
+  { "id": "bk_20261212_1810", "date": "2026-12-12", "time": "18:10", "teamName": "Ομάδα Αγάπη", "contactName": "Αγάπη Κοντογιαννη", "phone": "6970025694", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Μιχαελα κουλιανου", "μαριλενα μάρκου", "Αγάπη Κοντογιαννη"], "notes": "Παίκτες: Μιχαελα κουλιανου, μαριλενα μάρκου, Αγάπη Κοντογιαννη", "status": "pending" },
+  { "id": "bk_20261212_1845", "date": "2026-12-12", "time": "18:45", "teamName": "Ομάδα Μαρία", "contactName": "Μαρία Σανούλη", "phone": "6938245024", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Ιλάιντα Παπουτσαλάκη", "Χατιτζέ Παπουτσαλάκη", "Μαρία Σανούλη"], "notes": "Παίκτες: Ιλάιντα Παπουτσαλάκη, Χατιτζέ Παπουτσαλάκη, Μαρία Σανούλη", "status": "pending" },
+  { "id": "bk_20261212_1920", "date": "2026-12-12", "time": "19:20", "teamName": "Ομάδα Χρυσώ", "contactName": "Χρυσώ Καλλούδη", "phone": "6999614444", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Χρυσώ", "Μαργαρίτα", "Χριστιάνα", "Αλεξάνδρα"], "notes": "Παίκτες: Χρυσώ, Μαργαρίτα, Χριστιάνα, Αλεξάνδρα", "status": "pending" },
+  { "id": "bk_20261212_1955", "date": "2026-12-12", "time": "19:55", "teamName": "Ομάδα Ευφροσύνη", "contactName": "Ευφροσύνη Κατσαμούντι", "phone": "6943894373", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Ευφροσύνη", "Νίκος", "Κλεϊντι", "Αρντά"], "notes": "Παίκτες: Ευφροσύνη, Νίκος, Κλεϊντι, Αρντά", "status": "pending" },
+  { "id": "bk_20261212_2030", "date": "2026-12-12", "time": "20:30", "teamName": "Ομάδα Ανθή", "contactName": "Ανθή Χρυδίδη", "phone": "6988655428", "u15Count": 3, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Ανθή", "Αγγελική", "Νεφέλη"], "notes": "Παίκτες: Ανθή, Αγγελική, Νεφέλη", "status": "pending" },
+  { "id": "bk_20261212_2105", "date": "2026-12-12", "time": "21:05", "teamName": "Ομάδα Ντίνος", "contactName": "Ντίνος Τσάππος", "phone": "6944334615", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Καραγκιοζης Μιχαηλ", "Κωνσταντίνος Τσαππος", "Μακρή Στεφάνια", "Λυσγαρη Ευαγγελία"], "notes": "Παίκτες: Καραγκιοζης Μιχαηλ, Κωνσταντίνος Τσαππος, Μακρή Στεφάνια, Λυσγαρη Ευαγγελία", "status": "pending" },
+  { "id": "bk_20261212_2140", "date": "2026-12-12", "time": "21:40", "teamName": "Ομάδα Νίκος", "contactName": "Νίκος Μπραέσσας", "phone": "6932281758", "u15Count": 5, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["ΝΙΚΟΣ", "ΜΑΡΙΟΣ", "ΧΑΡΗΣ", "ΛΟΥΚΑΣ", "ΓΙΩΡΓΟΣ"], "notes": "Παίκτες: ΝΙΚΟΣ, ΜΑΡΙΟΣ, ΧΑΡΗΣ, ΛΟΥΚΑΣ, ΓΙΩΡΓΟΣ", "status": "pending" },
+  { "id": "bk_20261212_2215", "date": "2026-12-12", "time": "22:15", "teamName": "Ομάδα Τάνια", "contactName": "Τάνια Νικόλοβα", "phone": "6993520617", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["ΤΑΝΙΑ", "ΚΕΊΣΙ", "ΔΙΟΝΥΣΙΑ", "ΙΩΑΝΝΑ"], "notes": "Παίκτες: ΤΑΝΙΑ, ΚΕΊΣΙ, ΔΙΟΝΥΣΙΑ, ΙΩΑΝΝΑ", "status": "pending" },
+  { "id": "bk_20261212_2250", "date": "2026-12-12", "time": "22:50", "teamName": "Ομάδα Διαμαντής", "contactName": "Διαμαντής", "phone": "6936981599", "u15Count": 4, "o15Count": 0, "teacherCount": 0, "photobooth": false, "discountType": "none", "discountValue": 0, "discountReason": "", "playerNames": ["Κλεα", "Σακης", "Διαμαντης", "Ερμης"], "notes": "Παίκτες: Κλεα, Σακης, Διαμαντης, Ερμης", "status": "pending" }
 ];
 
 const DEFAULT_STAFF_USERS = [
@@ -1223,7 +1289,7 @@ const DEFAULT_STAFF_USERS = [
   { id: "u_nurse", name: "Νοσοκόμα", role: "nurse", pin: "2222" },
   { id: "u_gm1", name: "GM Δωμ. 1", role: "gm_room1", pin: "3333" },
   { id: "u_gm2", name: "GM Δωμ. 2", role: "gm_room2", pin: "4444" },
-  { id: "u_dj", name: "Audio DJ", role: "audio_only", pin: "5555" }
+  { id: "u_helper", name: "Helper", role: "helper", pin: "5555" }
 ];
 
 const DEFAULT_SOUND_BUTTONS = [
@@ -1311,7 +1377,8 @@ let musicDuckingActive = false;
 let musicDuckingTimer = null;
 
 function getRoleLabel(roleKey) {
-  return (ROLE_DEFINITIONS[roleKey] && ROLE_DEFINITIONS[roleKey].label) || roleKey || "Προσωπικό";
+  const normalized = roleKey === "audio_only" ? "helper" : roleKey;
+  return (ROLE_DEFINITIONS[normalized] && ROLE_DEFINITIONS[normalized].label) || normalized || "Προσωπικό";
 }
 
 function getRoomBadgeLabel(roomKey) {
@@ -1321,14 +1388,46 @@ function getRoomBadgeLabel(roomKey) {
 }
 
 function getPermissionsForRole(roleKey) {
-  const base = DEFAULT_ROLE_PERMISSIONS[roleKey] || DEFAULT_ROLE_PERMISSIONS.reception;
-  const custom = appState.rolePermissions && appState.rolePermissions[roleKey];
+  const normalized = roleKey === "audio_only" ? "helper" : roleKey;
+  const base = DEFAULT_ROLE_PERMISSIONS[normalized] || DEFAULT_ROLE_PERMISSIONS.reception;
+  const custom = appState.rolePermissions && (appState.rolePermissions[normalized] || appState.rolePermissions[roleKey]);
   if (!custom) return base;
   return {
     tabs: Array.isArray(custom.tabs) ? custom.tabs : base.tabs,
     sections: Array.isArray(custom.sections) ? custom.sections : base.sections,
     audioOnly: typeof custom.audioOnly === "boolean" ? custom.audioOnly : base.audioOnly
   };
+}
+
+// ================= FULL BOOKING DISCOUNT CALCULATION =================
+function computeDiscountedTotal(subtotal, discountType, discountValue) {
+  const base = Math.max(0, Number(subtotal || 0));
+  const val = Math.max(0, Number(discountValue || 0));
+  if (discountType === "percent") {
+    const pct = Math.min(100, val);
+    const discountAmount = (base * pct) / 100;
+    return {
+      subtotal: base,
+      discountAmount: discountAmount,
+      finalTotal: Math.max(0, Math.round((base - discountAmount) * 100) / 100),
+      label: pct > 0 ? ("-" + pct + "% (-" + discountAmount.toFixed(2).replace(/\.00$/, "") + "€)") : ""
+    };
+  }
+  if (discountType === "amount") {
+    const discountAmount = Math.min(base, val);
+    return {
+      subtotal: base,
+      discountAmount: discountAmount,
+      finalTotal: Math.max(0, Math.round((base - discountAmount) * 100) / 100),
+      label: discountAmount > 0 ? ("-" + discountAmount.toFixed(2).replace(/\.00$/, "") + "€") : ""
+    };
+  }
+  return { subtotal: base, discountAmount: 0, finalTotal: base, label: "" };
+}
+
+function formatEuro(val) {
+  const num = Number(val || 0);
+  return (Number.isInteger(num) ? String(num) : num.toFixed(2).replace(".", ",")) + "€";
 }
 
 // ================= DUAL TEAM SLOTS & WAITING ROOM =================
@@ -1434,6 +1533,10 @@ function seatWaitingTeamIntoSlot(waitId, slot) {
     allergies: item.allergies || "Καμία αλλεργία",
     photobooth: false,
     social: true,
+    subtotal: (item.playersCount || 4) * 3,
+    discountType: "none",
+    discountValue: 0,
+    discountReason: "",
     total: (item.playersCount || 4) * 3,
     checkedInBy: (getLoggedStaff() && getLoggedStaff().name) || "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
@@ -1514,6 +1617,12 @@ function getNextPendingBooking() {
   return list[0] || null;
 }
 
+function getBookingEstimatedPrice(bk) {
+  const count = (Number(bk.u15Count || 0) + Number(bk.o15Count || 0) + Number(bk.teacherCount || 0)) || (bk.playerNames ? bk.playerNames.length : 0);
+  const sub = (Number(bk.u15Count || 0) * 3) + (Number(bk.o15Count || 0) * 5) + (bk.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+  return computeDiscountedTotal(sub, bk.discountType, bk.discountValue);
+}
+
 function renderPosNextBooking() {
   const box = document.getElementById("posNextBookingBox");
   if (!box) return;
@@ -1523,11 +1632,12 @@ function renderPosNextBooking() {
     return;
   }
   const count = (Number(nextBk.u15Count || 0) + Number(nextBk.o15Count || 0) + Number(nextBk.teacherCount || 0)) || (nextBk.playerNames ? nextBk.playerNames.length : 0);
-  const est = (Number(nextBk.u15Count || 0) * 3) + (Number(nextBk.o15Count || 0) * 5) + (nextBk.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+  const pricing = getBookingEstimatedPrice(nextBk);
+  const discTag = pricing.label ? " • 🏷️ Έκπτωση " + pricing.label : "";
   box.innerHTML =
     "<div>" +
       "<div style='font-size:14px;font-weight:900;color:var(--gold);'>🕒 " + nextBk.time + " — " + (nextBk.contactName || nextBk.teamName) + "</div>" +
-      "<div style='font-size:11px;color:var(--muted);'>📅 " + nextBk.date + " • 👥 " + count + " παίκτες (~" + est + "€) • 📞 " + (nextBk.phone || "—") + "</div>" +
+      "<div style='font-size:11px;color:var(--muted);'>📅 " + nextBk.date + " • 👥 " + count + " παίκτες (~" + formatEuro(pricing.finalTotal) + discTag + ") • 📞 " + (nextBk.phone || "—") + "</div>" +
     "</div>" +
     "<div style='display:flex;gap:6px;'>" +
       "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + nextBk.id + "\")'>Άνοιγμα στο Check-In</button>" +
@@ -2094,7 +2204,7 @@ function handlePinInputChange(nextBuffer) {
       document.getElementById("pinLoginOverlay").classList.add("hidden");
       applyRoleLockdownUI();
       const perms = getPermissionsForRole(matched.role);
-      const roleDef = ROLE_DEFINITIONS[matched.role];
+      const roleDef = ROLE_DEFINITIONS[matched.role === "audio_only" ? "helper" : matched.role];
       const startTab = (perms.tabs && perms.tabs.length > 0)
         ? (perms.tabs.includes(roleDef && roleDef.defaultTab) ? roleDef.defaultTab : perms.tabs[0])
         : "live";
@@ -2159,26 +2269,22 @@ function applyRoleLockdownUI() {
   const allowedTabs = perms.tabs || ["live"];
   const allowedSections = perms.sections || [];
 
-  // Lock out unauthorized tabs in bottom nav
   document.querySelectorAll(".nav-btn").forEach(btn => {
     const t = btn.getAttribute("data-tab");
     btn.classList.toggle("locked", !allowedTabs.includes(t));
   });
 
-  // Ensure active tab is permitted
   const activeView = document.querySelector(".view.active");
   const currentTabName = activeView ? activeView.id.replace("view-", "") : "live";
   if (!allowedTabs.includes(currentTabName) && allowedTabs.length > 0) {
     switchTab(allowedTabs[0]);
   }
 
-  // Lock out unauthorized sections on Live view
   ["secDualTeams", "secWaitingRoom", "secTimer", "secAudio", "secHints", "secStages", "secKpis"].forEach(secId => {
     const el = document.getElementById(secId);
     if (el) el.style.display = allowedSections.includes(secId) ? "" : "none";
   });
 
-  // If role has audioOnly = true, mount the audio controller inside the dedicated locked overlay
   if (perms.audioOnly && allowedSections.includes("secAudio")) {
     if (audioHost && audioOnlyMount && audioHost.parentElement !== audioOnlyMount) {
       audioOnlyMount.appendChild(audioHost);
@@ -2293,11 +2399,12 @@ function renderStaffUsersList() {
   if (!el) return;
   const users = appState.staffUsers || DEFAULT_STAFF_USERS;
   el.innerHTML = users.map(u => {
+    const currentRole = u.role === "audio_only" ? "helper" : u.role;
     const roleOptions = Object.keys(ROLE_DEFINITIONS).map(rk =>
-      "<option value='" + rk + "' " + (u.role === rk ? "selected" : "") + ">" + ROLE_DEFINITIONS[rk].label + "</option>"
+      "<option value='" + rk + "' " + (currentRole === rk ? "selected" : "") + ">" + ROLE_DEFINITIONS[rk].label + "</option>"
     ).join("");
     return "<div class='log-item' style='padding:8px 10px;flex-wrap:wrap;'>" +
-      "<div><strong>" + u.name + "</strong> <span class='badge role'>" + getRoleLabel(u.role) + "</span></div>" +
+      "<div><strong>" + u.name + "</strong> <span class='badge role'>" + getRoleLabel(currentRole) + "</span></div>" +
       "<div style='display:flex;align-items:center;gap:6px;'>" +
         "<select onchange='changeStaffRole(\"" + u.id + "\", this.value)' style='padding:4px 6px;font-size:11px;width:auto;'>" + roleOptions + "</select>" +
         "<span class='badge'>PIN: " + u.pin + "</span>" +
@@ -2402,7 +2509,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v11"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v12"));
     if (saved && typeof saved === "object") appState = Object.assign({}, appState, saved);
   } catch (e) {}
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
@@ -2410,7 +2517,16 @@ function loadLocalState() {
     saveLocalState();
   }
   if (!Array.isArray(appState.staffUsers) || appState.staffUsers.length === 0) appState.staffUsers = DEFAULT_STAFF_USERS;
+  appState.staffUsers = appState.staffUsers.map(u => {
+    if (u.role === "audio_only" || u.id === "u_dj") {
+      return Object.assign({}, u, { name: u.name === "Audio DJ" ? "Helper" : u.name, role: "helper" });
+    }
+    return u;
+  });
   if (!appState.rolePermissions) appState.rolePermissions = JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS));
+  if (appState.rolePermissions.audio_only && !appState.rolePermissions.helper) {
+    appState.rolePermissions.helper = appState.rolePermissions.audio_only;
+  }
   if (!Array.isArray(appState.waitingRoom)) appState.waitingRoom = [];
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) appState.resetTasks = DEFAULT_RESET_TASKS;
   if (!appState.screenConfigs) appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
@@ -2427,7 +2543,7 @@ function loadLocalState() {
 }
 
 function saveLocalState() {
-  try { localStorage.setItem("kos1933_state_v11", JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem("kos1933_state_v12", JSON.stringify(appState)); } catch (e) {}
 }
 
 async function pushToCloud() {
@@ -2635,20 +2751,31 @@ function toggleAllergyChip(el) {
 }
 
 function recalcTotal() {
-  let total = 0;
+  let subtotal = 0;
   let activePlayers = 0;
   for (let i = 1; i <= 6; i++) {
     const nameVal = document.getElementById("pName_" + i).value.trim();
     const type = document.getElementById("pType_" + i).value;
     if (type !== "none" || nameVal) {
       activePlayers++;
-      if (type === "u15") total += 3;
-      else if (type === "o15") total += 5;
+      if (type === "u15") subtotal += 3;
+      else if (type === "o15") subtotal += 5;
     }
   }
-  if (document.getElementById("ciPhotobooth").checked) total += activePlayers * PHOTOBOOTH_FEE_PER_PERSON;
-  document.getElementById("ciTotalPrice").textContent = total + "€";
-  return total;
+  if (document.getElementById("ciPhotobooth").checked) subtotal += activePlayers * PHOTOBOOTH_FEE_PER_PERSON;
+
+  const discType = document.getElementById("ciDiscountType").value;
+  const discVal = Number(document.getElementById("ciDiscountValue").value || 0);
+  const pricing = computeDiscountedTotal(subtotal, discType, discVal);
+
+  document.getElementById("ciTotalPrice").textContent = formatEuro(pricing.finalTotal);
+  const sumEl = document.getElementById("ciDiscountSummary");
+  if (sumEl) {
+    sumEl.textContent = pricing.label
+      ? ("Αρχικό: " + formatEuro(pricing.subtotal) + " • Έκπτωση " + pricing.label)
+      : "";
+  }
+  return pricing.finalTotal;
 }
 
 function loadBookingIntoCheckin(id) {
@@ -2659,8 +2786,10 @@ function loadBookingIntoCheckin(id) {
   document.getElementById("ciDateTime").value = bk.date + " " + bk.time;
   document.getElementById("ciPhone").value = bk.phone || "";
   document.getElementById("ciPhotobooth").checked = !!bk.photobooth;
+  document.getElementById("ciDiscountType").value = bk.discountType || "none";
+  document.getElementById("ciDiscountValue").value = Number(bk.discountValue || 0);
+  document.getElementById("ciDiscountReason").value = bk.discountReason || "";
 
-  // Auto-pick free dual team slot if available
   const slotSel = document.getElementById("ciTargetSlot");
   if (slotSel) {
     if (!appState.activeTeamA) slotSel.value = "A";
@@ -2698,6 +2827,9 @@ function clearCheckinForm() {
   document.getElementById("ciPhone").value = "";
   document.getElementById("ciAllergies").value = "Καμία αλλεργία";
   document.getElementById("ciPhotobooth").checked = false;
+  document.getElementById("ciDiscountType").value = "none";
+  document.getElementById("ciDiscountValue").value = "0";
+  document.getElementById("ciDiscountReason").value = "";
   for (let i = 1; i <= 6; i++) {
     document.getElementById("pName_" + i).value = "";
     document.getElementById("pType_" + i).value = "none";
@@ -2714,6 +2846,9 @@ function completeCheckIn() {
   const allergies = document.getElementById("ciAllergies").value.trim() || "Καμία αλλεργία";
   const photobooth = document.getElementById("ciPhotobooth").checked;
   const social = document.getElementById("ciSocial").checked;
+  const discountType = document.getElementById("ciDiscountType").value || "none";
+  const discountValue = Number(document.getElementById("ciDiscountValue").value || 0);
+  const discountReason = document.getElementById("ciDiscountReason").value.trim();
   const targetSlot = (document.getElementById("ciTargetSlot") && document.getElementById("ciTargetSlot").value) || getSelectedSlot();
   const players = [];
 
@@ -2732,7 +2867,8 @@ function completeCheckIn() {
     return;
   }
 
-  const total = recalcTotal();
+  const rawSubtotal = players.reduce((s, p) => s + p.price, 0) + (photobooth ? players.length * PHOTOBOOTH_FEE_PER_PERSON : 0);
+  const pricing = computeDiscountedTotal(rawSubtotal, discountType, discountValue);
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
   const staff = getLoggedStaff();
 
@@ -2748,7 +2884,13 @@ function completeCheckIn() {
     allergies: allergies,
     photobooth: photobooth,
     social: social,
-    total: total,
+    subtotal: pricing.subtotal,
+    discountType: discountType,
+    discountValue: discountValue,
+    discountAmount: pricing.discountAmount,
+    discountLabel: pricing.label,
+    discountReason: discountReason,
+    total: pricing.finalTotal,
     sigData: sigData,
     checkedInBy: staff ? staff.name : "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
@@ -2758,7 +2900,12 @@ function completeCheckIn() {
   assignTeamToSlot(record, targetSlot);
 
   if (currentEditingBookingId) {
-    appState.bookings = appState.bookings.map(b => b.id === currentEditingBookingId ? Object.assign({}, b, { status: "checked-in" }) : b);
+    appState.bookings = appState.bookings.map(b => b.id === currentEditingBookingId ? Object.assign({}, b, {
+      status: "checked-in",
+      discountType: discountType,
+      discountValue: discountValue,
+      discountReason: discountReason
+    }) : b);
   }
 
   renderReceipt(record);
@@ -2799,6 +2946,12 @@ function renderReceipt(rec) {
   ).join("");
   const pbFee = rec.photobooth ? (rec.players.length * PHOTOBOOTH_FEE_PER_PERSON) : 0;
   const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth (" + rec.players.length + " άτομα × 1€)</td><td style='text-align:right;'>" + pbFee + "€</td></tr>" : "";
+  const hasDisc = Number(rec.discountAmount || 0) > 0;
+  const subRow = hasDisc ? "<tr style='color:#475569;'><td colspan='2'>Υποσύνολο</td><td style='text-align:right;'>" + formatEuro(rec.subtotal != null ? rec.subtotal : (rec.total + rec.discountAmount)) + "</td></tr>" : "";
+  const discRow = hasDisc
+    ? "<tr style='color:#b45309;font-weight:700;'><td colspan='2'>🏷️ Έκπτωση Κράτησης (" + (rec.discountLabel || "") + (rec.discountReason ? " — " + rec.discountReason : "") + ")</td><td style='text-align:right;'>-" + formatEuro(rec.discountAmount) + "</td></tr>"
+    : "";
+
   document.getElementById("receiptContent").innerHTML =
     "<h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>" +
     "<div style='font-size:12px;color:#475569;'>1ο Γυμνάσιο Κω • Xmas Edition — Απόδειξη & Όροι Συμμετοχής</div>" +
@@ -2812,8 +2965,8 @@ function renderReceipt(rec) {
     "</div>" +
     "<table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;'>" +
       "<thead><tr style='border-bottom:1px solid #cbd5e1;text-align:left;'><th>Παίκτης</th><th>Κατηγορία</th><th style='text-align:right;'>Ποσό</th></tr></thead>" +
-      "<tbody>" + rowsHtml + pbRow + "</tbody>" +
-      "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + rec.total + "€</td></tr></tfoot>" +
+      "<tbody>" + rowsHtml + pbRow + subRow + discRow + "</tbody>" +
+      "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + formatEuro(rec.total) + "</td></tr></tfoot>" +
     "</table>" +
     "<div class='receipt-divider'></div>" +
     "<div style='font-size:12px;'>" +
@@ -2836,18 +2989,19 @@ function renderCheckinsHistory() {
     el.innerHTML = "<div style='color:var(--muted);font-size:12px;text-align:center;padding:12px;'>Δεν υπάρχουν ακόμα καταχωρημένα Check-Ins.</div>";
     return;
   }
-  el.innerHTML = list.map(c =>
-    "<div class='log-item'>" +
+  el.innerHTML = list.map(c => {
+    const discInfo = c.discountLabel ? " • 🏷️ " + c.discountLabel : "";
+    return "<div class='log-item'>" +
       "<div>" +
         "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span style='color:var(--gold);'>(Φύλαξη: " + c.locker + ")</span></div>" +
-        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + c.total + "€ • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
+        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + formatEuro(c.total) + discInfo + " • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
       "</div>" +
       "<div style='display:flex;gap:6px;'>" +
         "<button type='button' class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Απόδειξη</button>" +
         "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByRecordId(\"" + c.id + "\")'>↩ Undo</button>" +
       "</div>" +
-    "</div>"
-  ).join("");
+    "</div>";
+  }).join("");
 }
 
 function viewSavedReceipt(id) {
@@ -2856,9 +3010,21 @@ function viewSavedReceipt(id) {
 }
 
 function exportCheckinsCSV() {
-  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Σύνολο (€)", "Χρήστης"]];
+  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Έκπτωση", "Αιτιολογία Έκπτωσης", "Σύνολο (€)", "Χρήστης"]];
   (appState.checkins || []).forEach(c => {
-    rows.push([c.dateTime || c.createdAt, c.teamName, c.locker, (c.players || []).map(p => p.name + " (" + p.type + ")").join("; "), c.allergies, c.photobooth ? "ΝΑΙ" : "ΟΧΙ", c.social ? "ΝΑΙ" : "ΟΧΙ", c.total, c.checkedInBy || "Staff"]);
+    rows.push([
+      c.dateTime || c.createdAt,
+      c.teamName,
+      c.locker,
+      (c.players || []).map(p => p.name + " (" + p.type + ")").join("; "),
+      c.allergies,
+      c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
+      c.social ? "ΝΑΙ" : "ΟΧΙ",
+      c.discountLabel || "—",
+      c.discountReason || "—",
+      c.total,
+      c.checkedInBy || "Staff"
+    ]);
   });
   const csv = rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -2886,7 +3052,7 @@ function renderBookings() {
     if (filterDate !== "ALL" && b.date !== filterDate) return false;
     if (statusFilter !== "ALL" && (b.status || "pending") !== statusFilter) return false;
     if (query) {
-      const hay = [b.time, b.teamName, b.contactName, b.phone, b.notes, (b.playerNames || []).join(" ")].join(" ").toLowerCase();
+      const hay = [b.time, b.teamName, b.contactName, b.phone, b.notes, b.discountReason, (b.playerNames || []).join(" ")].join(" ").toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -2900,13 +3066,16 @@ function renderBookings() {
 
   listEl.innerHTML = filtered.map(b => {
     const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
-    const estPrice = (Number(b.u15Count || 0) * 3) + (Number(b.o15Count || 0) * 5) + (b.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+    const pricing = getBookingEstimatedPrice(b);
     const st = b.status || "pending";
     const cardCls = st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : "";
     const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
     const badgeTxt = st === "checked-in" ? "✓ CHECKED IN" : st === "cancelled" ? "✕ ΑΚΥΡΩΜΕΝΗ" : "ΕΚΚΡΕΜΕΙ";
     const cleanPhone = (b.phone || "").replace(/[^0-9+]/g, "");
     const playersHtml = (Array.isArray(b.playerNames) && b.playerNames.length) ? "<div style='font-size:12px;color:var(--sky);'>👤 Παίκτες: " + b.playerNames.join(", ") + "</div>" : "";
+    const discHtml = pricing.label
+      ? "<div style='font-size:12px;color:var(--gold);font-weight:700;'>🏷️ Έκπτωση Κράτησης: " + pricing.label + (b.discountReason ? " (" + b.discountReason + ")" : "") + "</div>"
+      : "";
     const notesHtml = b.notes ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>" : "";
     const callBtn = cleanPhone ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>" : "";
     const checkinActionBtn = st === "checked-in"
@@ -2917,11 +3086,11 @@ function renderBookings() {
       "<div class='booking-top'>" +
         "<div>" +
           "<div style='font-weight:800;font-size:15px;'>" + b.time + " — " + (b.contactName || b.teamName) + "</div>" +
-          "<div style='font-size:12px;color:var(--muted);'>📅 " + b.date + " • 👥 " + count + " παίκτες (~" + estPrice + "€) • 📞 " + (b.phone || "—") + "</div>" +
+          "<div style='font-size:12px;color:var(--muted);'>📅 " + b.date + " • 👥 " + count + " παίκτες (~" + formatEuro(pricing.finalTotal) + ") • 📞 " + (b.phone || "—") + "</div>" +
         "</div>" +
         "<span class='badge " + badgeCls + "'>" + badgeTxt + "</span>" +
       "</div>" +
-      playersHtml + notesHtml +
+      playersHtml + discHtml + notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
         "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
@@ -2948,6 +3117,9 @@ function openEditBookingModal(id) {
   document.getElementById("editBkU15").value = Number(bk.u15Count || 0);
   document.getElementById("editBkO15").value = Number(bk.o15Count || 0);
   document.getElementById("editBkTeacher").value = Number(bk.teacherCount || 0);
+  document.getElementById("editBkDiscountType").value = bk.discountType || "none";
+  document.getElementById("editBkDiscountValue").value = Number(bk.discountValue || 0);
+  document.getElementById("editBkDiscountReason").value = bk.discountReason || "";
   document.getElementById("editBkPlayers").value = Array.isArray(bk.playerNames) ? bk.playerNames.join(", ") : "";
   document.getElementById("editBkPhotobooth").checked = !!bk.photobooth;
   document.getElementById("editBkNotes").value = bk.notes || "";
@@ -2973,6 +3145,9 @@ function saveEditedBooking() {
     u15Count: Number(document.getElementById("editBkU15").value || 0),
     o15Count: Number(document.getElementById("editBkO15").value || 0),
     teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
+    discountType: document.getElementById("editBkDiscountType").value || "none",
+    discountValue: Number(document.getElementById("editBkDiscountValue").value || 0),
+    discountReason: document.getElementById("editBkDiscountReason").value.trim(),
     playerNames: playerNames,
     photobooth: document.getElementById("editBkPhotobooth").checked,
     notes: document.getElementById("editBkNotes").value.trim()
@@ -2992,15 +3167,20 @@ function addManualBooking() {
   const phone = document.getElementById("newBkPhone").value.trim();
   const u15 = Number(document.getElementById("newBkU15").value || 0);
   const o15 = Number(document.getElementById("newBkO15").value || 0);
+  const discountType = document.getElementById("newBkDiscountType").value || "none";
+  const discountValue = Number(document.getElementById("newBkDiscountValue").value || 0);
   const playerNames = document.getElementById("newBkPlayers").value.split(",").map(s => s.trim()).filter(Boolean);
   const notes = document.getElementById("newBkNotes").value.trim();
   const newBk = {
     id: "bk_" + Date.now(), date: date, time: time, teamName: "Ομάδα " + name.split(" ")[0], contactName: name,
-    phone: phone, u15Count: u15, o15Count: o15, teacherCount: 0, photobooth: false, playerNames: playerNames, notes: notes, status: "pending"
+    phone: phone, u15Count: u15, o15Count: o15, teacherCount: 0, photobooth: false,
+    discountType: discountType, discountValue: discountValue, discountReason: "",
+    playerNames: playerNames, notes: notes, status: "pending"
   };
   appState.bookings = mergeBookings(appState.bookings, [newBk]);
   document.getElementById("filterDate").value = date;
   document.getElementById("newBkName").value = ""; document.getElementById("newBkPhone").value = "";
+  document.getElementById("newBkDiscountType").value = "none"; document.getElementById("newBkDiscountValue").value = "0";
   document.getElementById("newBkPlayers").value = ""; document.getElementById("newBkNotes").value = "";
   pushToCloud();
 }
@@ -3045,14 +3225,17 @@ function handleFileImport(event) {
               date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
               time: time, teamName: "Ομάδα " + contact.split(" ")[0], contactName: contact,
               phone: (clean[2] || "").replace(/^30/, ""), u15Count: Number(clean[3] || 4), o15Count: 0, teacherCount: 0,
-              photobooth: false, playerNames: pList, notes: clean[5] || "", status: "pending"
+              photobooth: false, discountType: "none", discountValue: 0, discountReason: "",
+              playerNames: pList, notes: clean[5] || "", status: "pending"
             });
           } else {
             imported.push({
               id: "bk_imp_" + Date.now() + "_" + i, date: clean[0] || "2026-12-12", time: clean[1] || "17:00",
               teamName: clean[2] || "Ομάδα", contactName: clean[3] || clean[2] || "Ομάδα", phone: clean[4] || "",
               u15Count: Number(clean[5] || 0), o15Count: Number(clean[6] || 0), teacherCount: Number(clean[7] || 0),
-              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()), notes: clean[9] || "", status: "pending"
+              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()),
+              discountType: "none", discountValue: 0, discountReason: "",
+              notes: clean[9] || "", status: "pending"
             });
           }
         }
@@ -3238,7 +3421,6 @@ function renderAll() {
     histBox.innerHTML = "";
   }
 
-  // Allergy alert across Team A and Team B
   const active = appState.activeTeam;
   const banner = document.getElementById("allergyBanner");
   if (active) {
@@ -3261,7 +3443,7 @@ function renderAll() {
   const totalPlayers = cis.reduce((acc, c) => acc + (c.players ? c.players.length : 0), 0);
   document.getElementById("kpiPlayers").textContent = totalPlayers;
   const rev = cis.reduce((acc, c) => acc + Number(c.total || 0), 0);
-  document.getElementById("kpiRevenue").textContent = rev + "€";
+  document.getElementById("kpiRevenue").textContent = formatEuro(rev);
 }
 
 bindPinKeypadEvents();
