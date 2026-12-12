@@ -200,6 +200,14 @@
     margin-top: 10px;
   }
 
+  .change-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
   .sig-wrap {
     background: #ffffff; border-radius: 12px; border: 2px dashed #94a3b8;
     position: relative; overflow: hidden; touch-action: none;
@@ -771,12 +779,35 @@
         <button type="button" class="btn-secondary btn-sm" onclick="clearSignature()">Καθαρισμός Υπογραφής</button>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px 0;padding:12px;background:rgba(16,185,129,0.12);border:1px solid var(--emerald);border-radius:12px;gap:8px;flex-wrap:wrap;">
         <div>
           <span style="font-weight:700;">Σύνολο Πληρωμής:</span>
           <div id="ciDiscountSummary" style="font-size:11px;color:var(--gold);"></div>
         </div>
         <span id="ciTotalPrice" style="font-size:22px;font-weight:900;color:var(--emerald);">0€</span>
+      </div>
+
+      <!-- CASH & CHANGE (ΡΕΣΤΑ) CALCULATOR -->
+      <div class="change-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:800;color:var(--sky);">💶 Μετρητά & Υπολογισμός Ρέστων</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-xs" onclick="setCheckinCashExact()">Ακριβές Ποσό</button>
+            <button type="button" class="btn-secondary btn-xs" onclick="addCheckinCash(10)">+10€</button>
+            <button type="button" class="btn-secondary btn-xs" onclick="addCheckinCash(20)">+20€</button>
+            <button type="button" class="btn-secondary btn-xs" onclick="addCheckinCash(50)">+50€</button>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <label>Μετρητά που δόθηκαν (€)</label>
+            <input type="number" id="ciCashReceived" min="0" step="0.5" placeholder="π.χ. 20" oninput="recalcTotal()" />
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--muted);">ΡΕΣΤΑ ΠΡΟΣ ΕΠΙΣΤΡΟΦΗ</div>
+            <div id="ciChangeDue" style="font-size:20px;font-weight:900;color:var(--sky);">—</div>
+          </div>
+        </div>
       </div>
 
       <button type="button" class="btn-primary btn-block" onclick="completeCheckIn()">✅ Ολοκλήρωση Check-In & Έκδοση Απόδειξης</button>
@@ -1120,6 +1151,18 @@
         <input type="checkbox" id="editBkPhotobooth" />
       </label>
     </div>
+    <div style="margin-bottom:10px;" class="change-box">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <label>💶 Μετρητά Πελάτη (€)</label>
+          <input type="number" id="editBkCashReceived" min="0" step="0.5" placeholder="π.χ. 20" oninput="updateEditBookingChange()" />
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);">ΡΕΣΤΑ</div>
+          <div id="editBkChangeDue" style="font-size:18px;font-weight:900;color:var(--sky);">—</div>
+        </div>
+      </div>
+    </div>
     <div style="margin-bottom:14px;">
       <label>Σχόλια / Σημειώσεις</label>
       <textarea id="editBkNotes" rows="2"></textarea>
@@ -1399,7 +1442,7 @@ function getPermissionsForRole(roleKey) {
   };
 }
 
-// ================= FULL BOOKING DISCOUNT CALCULATION =================
+// ================= FULL BOOKING DISCOUNT & CHANGE (ΡΕΣΤΑ) =================
 function computeDiscountedTotal(subtotal, discountType, discountValue) {
   const base = Math.max(0, Number(subtotal || 0));
   const val = Math.max(0, Number(discountValue || 0));
@@ -1428,6 +1471,56 @@ function computeDiscountedTotal(subtotal, discountType, discountValue) {
 function formatEuro(val) {
   const num = Number(val || 0);
   return (Number.isInteger(num) ? String(num) : num.toFixed(2).replace(".", ",")) + "€";
+}
+
+function renderChangeDisplay(el, totalDue, rawCash) {
+  if (!el) return;
+  if (rawCash === "" || rawCash == null) {
+    el.textContent = "—";
+    el.style.color = "var(--sky)";
+    return;
+  }
+  const cash = Number(rawCash);
+  if (Number.isNaN(cash)) {
+    el.textContent = "—";
+    el.style.color = "var(--sky)";
+    return;
+  }
+  const diff = Math.round((cash - Number(totalDue || 0)) * 100) / 100;
+  if (diff < 0) {
+    el.textContent = "Λείπουν " + formatEuro(Math.abs(diff));
+    el.style.color = "#fda4af";
+  } else {
+    el.textContent = formatEuro(diff);
+    el.style.color = "var(--emerald)";
+  }
+}
+
+function setCheckinCashExact() {
+  const total = recalcTotal();
+  document.getElementById("ciCashReceived").value = total;
+  recalcTotal();
+}
+
+function addCheckinCash(amount) {
+  const inp = document.getElementById("ciCashReceived");
+  const current = Number(inp.value || 0);
+  inp.value = current + Number(amount || 0);
+  recalcTotal();
+}
+
+function updateEditBookingChange() {
+  const u15 = Number(document.getElementById("editBkU15").value || 0);
+  const o15 = Number(document.getElementById("editBkO15").value || 0);
+  const t = Number(document.getElementById("editBkTeacher").value || 0);
+  const pb = document.getElementById("editBkPhotobooth").checked;
+  const count = u15 + o15 + t;
+  const sub = (u15 * 3) + (o15 * 5) + (pb ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
+  const discType = document.getElementById("editBkDiscountType").value;
+  const discVal = Number(document.getElementById("editBkDiscountValue").value || 0);
+  const pricing = computeDiscountedTotal(sub, discType, discVal);
+  const rawCash = document.getElementById("editBkCashReceived").value;
+  renderChangeDisplay(document.getElementById("editBkChangeDue"), pricing.finalTotal, rawCash);
 }
 
 // ================= DUAL TEAM SLOTS & WAITING ROOM =================
@@ -2509,7 +2602,7 @@ function mergeBookings(existingList, incomingList) {
 
 function loadLocalState() {
   try {
-    const saved = JSON.parse(localStorage.getItem("kos1933_state_v12"));
+    const saved = JSON.parse(localStorage.getItem("kos1933_state_v13"));
     if (saved && typeof saved === "object") appState = Object.assign({}, appState, saved);
   } catch (e) {}
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
@@ -2543,7 +2636,7 @@ function loadLocalState() {
 }
 
 function saveLocalState() {
-  try { localStorage.setItem("kos1933_state_v12", JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem("kos1933_state_v13", JSON.stringify(appState)); } catch (e) {}
 }
 
 async function pushToCloud() {
@@ -2775,6 +2868,9 @@ function recalcTotal() {
       ? ("Αρχικό: " + formatEuro(pricing.subtotal) + " • Έκπτωση " + pricing.label)
       : "";
   }
+
+  const cashEl = document.getElementById("ciCashReceived");
+  renderChangeDisplay(document.getElementById("ciChangeDue"), pricing.finalTotal, cashEl ? cashEl.value : "");
   return pricing.finalTotal;
 }
 
@@ -2789,6 +2885,7 @@ function loadBookingIntoCheckin(id) {
   document.getElementById("ciDiscountType").value = bk.discountType || "none";
   document.getElementById("ciDiscountValue").value = Number(bk.discountValue || 0);
   document.getElementById("ciDiscountReason").value = bk.discountReason || "";
+  document.getElementById("ciCashReceived").value = "";
 
   const slotSel = document.getElementById("ciTargetSlot");
   if (slotSel) {
@@ -2830,6 +2927,7 @@ function clearCheckinForm() {
   document.getElementById("ciDiscountType").value = "none";
   document.getElementById("ciDiscountValue").value = "0";
   document.getElementById("ciDiscountReason").value = "";
+  document.getElementById("ciCashReceived").value = "";
   for (let i = 1; i <= 6; i++) {
     document.getElementById("pName_" + i).value = "";
     document.getElementById("pType_" + i).value = "none";
@@ -2849,6 +2947,7 @@ function completeCheckIn() {
   const discountType = document.getElementById("ciDiscountType").value || "none";
   const discountValue = Number(document.getElementById("ciDiscountValue").value || 0);
   const discountReason = document.getElementById("ciDiscountReason").value.trim();
+  const rawCash = document.getElementById("ciCashReceived").value;
   const targetSlot = (document.getElementById("ciTargetSlot") && document.getElementById("ciTargetSlot").value) || getSelectedSlot();
   const players = [];
 
@@ -2869,6 +2968,8 @@ function completeCheckIn() {
 
   const rawSubtotal = players.reduce((s, p) => s + p.price, 0) + (photobooth ? players.length * PHOTOBOOTH_FEE_PER_PERSON : 0);
   const pricing = computeDiscountedTotal(rawSubtotal, discountType, discountValue);
+  const cashReceived = rawCash !== "" && !Number.isNaN(Number(rawCash)) ? Number(rawCash) : null;
+  const changeDue = cashReceived != null ? Math.round((cashReceived - pricing.finalTotal) * 100) / 100 : null;
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
   const staff = getLoggedStaff();
 
@@ -2890,6 +2991,8 @@ function completeCheckIn() {
     discountAmount: pricing.discountAmount,
     discountLabel: pricing.label,
     discountReason: discountReason,
+    cashReceived: cashReceived,
+    changeDue: changeDue,
     total: pricing.finalTotal,
     sigData: sigData,
     checkedInBy: staff ? staff.name : "Staff",
@@ -2951,6 +3054,10 @@ function renderReceipt(rec) {
   const discRow = hasDisc
     ? "<tr style='color:#b45309;font-weight:700;'><td colspan='2'>🏷️ Έκπτωση Κράτησης (" + (rec.discountLabel || "") + (rec.discountReason ? " — " + rec.discountReason : "") + ")</td><td style='text-align:right;'>-" + formatEuro(rec.discountAmount) + "</td></tr>"
     : "";
+  const cashRows = rec.cashReceived != null
+    ? "<tr style='color:#334155;'><td colspan='2'>Μετρητά</td><td style='text-align:right;'>" + formatEuro(rec.cashReceived) + "</td></tr>" +
+      "<tr style='color:#047857;font-weight:800;'><td colspan='2'>Ρέστα</td><td style='text-align:right;'>" + formatEuro(Math.max(0, Number(rec.changeDue || 0))) + "</td></tr>"
+    : "";
 
   document.getElementById("receiptContent").innerHTML =
     "<h2>ΤΟ ΧΕΙΡΟΥΡΓΕΙΟ ΤΩΝ ΣΕΙΣΜΩΝ: ΚΩΣ 1933</h2>" +
@@ -2966,7 +3073,7 @@ function renderReceipt(rec) {
     "<table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;'>" +
       "<thead><tr style='border-bottom:1px solid #cbd5e1;text-align:left;'><th>Παίκτης</th><th>Κατηγορία</th><th style='text-align:right;'>Ποσό</th></tr></thead>" +
       "<tbody>" + rowsHtml + pbRow + subRow + discRow + "</tbody>" +
-      "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + formatEuro(rec.total) + "</td></tr></tfoot>" +
+      "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + formatEuro(rec.total) + "</td></tr>" + cashRows + "</tfoot>" +
     "</table>" +
     "<div class='receipt-divider'></div>" +
     "<div style='font-size:12px;'>" +
@@ -2991,10 +3098,11 @@ function renderCheckinsHistory() {
   }
   el.innerHTML = list.map(c => {
     const discInfo = c.discountLabel ? " • 🏷️ " + c.discountLabel : "";
+    const changeInfo = c.cashReceived != null ? " • 💶 Ρέστα: " + formatEuro(Math.max(0, Number(c.changeDue || 0))) : "";
     return "<div class='log-item'>" +
       "<div>" +
         "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span style='color:var(--gold);'>(Φύλαξη: " + c.locker + ")</span></div>" +
-        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + formatEuro(c.total) + discInfo + " • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
+        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + formatEuro(c.total) + discInfo + changeInfo + " • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
       "</div>" +
       "<div style='display:flex;gap:6px;'>" +
         "<button type='button' class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Απόδειξη</button>" +
@@ -3010,7 +3118,7 @@ function viewSavedReceipt(id) {
 }
 
 function exportCheckinsCSV() {
-  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Έκπτωση", "Αιτιολογία Έκπτωσης", "Σύνολο (€)", "Χρήστης"]];
+  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Έκπτωση", "Μετρητά (€)", "Ρέστα (€)", "Σύνολο (€)", "Χρήστης"]];
   (appState.checkins || []).forEach(c => {
     rows.push([
       c.dateTime || c.createdAt,
@@ -3021,7 +3129,8 @@ function exportCheckinsCSV() {
       c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
       c.social ? "ΝΑΙ" : "ΟΧΙ",
       c.discountLabel || "—",
-      c.discountReason || "—",
+      c.cashReceived != null ? c.cashReceived : "",
+      c.changeDue != null ? Math.max(0, Number(c.changeDue)) : "",
       c.total,
       c.checkedInBy || "Staff"
     ]);
@@ -3122,7 +3231,9 @@ function openEditBookingModal(id) {
   document.getElementById("editBkDiscountReason").value = bk.discountReason || "";
   document.getElementById("editBkPlayers").value = Array.isArray(bk.playerNames) ? bk.playerNames.join(", ") : "";
   document.getElementById("editBkPhotobooth").checked = !!bk.photobooth;
+  document.getElementById("editBkCashReceived").value = "";
   document.getElementById("editBkNotes").value = bk.notes || "";
+  updateEditBookingChange();
   document.getElementById("editBookingModal").classList.add("show");
 }
 
