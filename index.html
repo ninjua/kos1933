@@ -601,6 +601,13 @@
         </div>
       </div>
       <div class="timer-box">
+        <div style="max-width:360px;margin:0 auto 10px;text-align:left;">
+          <label>Χρονόμετρο που ελέγχετε</label>
+          <select id="timerTeamSelect" onchange="selectTeamSlot(this.value)" style="font-weight:800;">
+            <option value="A">🅰️ Χρονόμετρο Ομάδας Α</option>
+            <option value="B">🅱️ Χρονόμετρο Ομάδας Β</option>
+          </select>
+        </div>
         <div style="display:flex;justify-content:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
           <button type="button" class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(45)">45:00</button>
           <button type="button" class="btn-secondary btn-xs" onclick="setCustomTimerMinutes(35)">35:00</button>
@@ -1065,6 +1072,22 @@
       <div id="resetChecklistContainer"></div>
     </div>
 
+    <div class="card" id="secBusinessSettings">
+      <div class="card-title"><span>⚙️ Ρυθμίσεις Χρεώσεων & Οθονών Ομάδων</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:0;">Ορίστε τις χρεώσεις και ποιο χρονόμετρο ομάδας θα εμφανίζεται σε κάθε οθόνη. Οι αλλαγές συγχρονίζονται σε όλες τις συσκευές.</p>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div><label>Χρέωση Ακύρωσης (€)</label><input id="cfgCancellationFee" type="number" min="0" step="0.5" value="0" /></div>
+        <div><label>Χρέωση Καθυστέρησης (€)</label><input id="cfgLateFee" type="number" min="0" step="0.5" value="0" /></div>
+        <div><label>Περίοδος Χάριτος Καθυστέρησης (λεπτά)</label><input id="cfgLateGrace" type="number" min="0" step="1" value="10" /></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label>Οθόνη Δωματίου 1 — εμφάνιση χρονομέτρου</label><select id="cfgRoom1Team"><option value="A">Ομάδα Α</option><option value="B">Ομάδα Β</option></select></div>
+        <div><label>Οθόνη Δωματίου 2 — εμφάνιση χρονομέτρου</label><select id="cfgRoom2Team"><option value="A">Ομάδα Α</option><option value="B">Ομάδα Β</option></select></div>
+      </div>
+      <button type="button" class="btn-emerald btn-sm" onclick="saveBusinessSettings()">💾 Αποθήκευση Ρυθμίσεων</button>
+      <div id="feeSettingsSummary" style="font-size:11px;color:var(--muted);margin-top:8px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span>📋 Σημειώσεις Βάρδιας / Εξοπλισμού (Synced)</span></div>
       <textarea id="shiftNotesArea" rows="3" placeholder="Γράψτε εδώ παρατηρήσεις για μπαταρίες, λουκέτα, ελιξίριο ή επόμενη βάρδια..."></textarea>
@@ -1089,6 +1112,10 @@
         <option value="room1">Οθόνη Δωματίου 1 (Κατακόμβη)</option>
         <option value="room2">Οθόνη Δωματίου 2 (Χειρουργείο)</option>
       </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Ποιας ομάδας το χρονόμετρο θα εμφανίζεται σε αυτή την οθόνη</label>
+      <select id="cfgScreenTeam"><option value="A">Ομάδα Α</option><option value="B">Ομάδα Β</option></select>
     </div>
     <div class="grid-2" style="margin-bottom:10px;">
       <div>
@@ -1533,6 +1560,12 @@ let appState = {
     running: false,
     lastTick: Date.now()
   },
+  teamTimers: {
+    A: { durationSec: 2700, remainingSec: 2700, running: false, lastTick: Date.now() },
+    B: { durationSec: 2700, remainingSec: 2700, running: false, lastTick: Date.now() }
+  },
+  roomTeamMap: { room1: "A", room2: "B" },
+  feeSettings: { cancellationFee: 0, lateFee: 0, lateGraceMinutes: 10 },
   updatedAt: 0
 };
 
@@ -2066,7 +2099,9 @@ function getNextPendingBooking() {
 function getBookingEstimatedPrice(bk) {
   const count = (Number(bk.u15Count || 0) + Number(bk.o15Count || 0) + Number(bk.teacherCount || 0)) || (bk.playerNames ? bk.playerNames.length : 0);
   const sub = (Number(bk.u15Count || 0) * 3) + (Number(bk.o15Count || 0) * 5) + (bk.photobooth ? count * PHOTOBOOTH_FEE_PER_PERSON : 0);
-  return computeDiscountedTotal(sub, bk.discountType, bk.discountValue);
+  const base = computeDiscountedTotal(sub, bk.discountType, bk.discountValue);
+  const extraFee = Number(bk.cancellationFee || 0);
+  return Object.assign({}, base, { finalTotal: Math.round((base.finalTotal + extraFee) * 100) / 100 });
 }
 
 function renderPosNextBooking() {
@@ -2562,6 +2597,7 @@ function openRoomDisplay(roomKey) {
   const overlay = document.getElementById("roomDisplayOverlay");
   overlay.classList.add("show");
   if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
+  ensureTeamTimerState();
   applyRoomScreenCustomization();
   renderRoomCodeChallengeUI();
   updateTimerUI();
@@ -2581,6 +2617,8 @@ function closeRoomScreenConfigModal() {
 function loadRoomScreenConfigFields() {
   const key = document.getElementById("cfgScreenSelect").value || "room1";
   const cfg = (appState.screenConfigs && appState.screenConfigs[key]) || DEFAULT_SCREEN_CONFIGS[key];
+  ensureTeamTimerState();
+  document.getElementById("cfgScreenTeam").value = appState.roomTeamMap[key] || (key === "room2" ? "B" : "A");
   document.getElementById("cfgScreenTimerColor").value = cfg.timerColor || "#ffffff";
   document.getElementById("cfgScreenTimerSize").value = cfg.timerSize || "xxl";
   document.getElementById("cfgScreenShowHints").checked = cfg.showHints !== false;
@@ -2594,6 +2632,8 @@ function saveRoomScreenConfig() {
     timerSize: document.getElementById("cfgScreenTimerSize").value || "xxl",
     showHints: document.getElementById("cfgScreenShowHints").checked
   };
+  ensureTeamTimerState();
+  appState.roomTeamMap[key] = document.getElementById("cfgScreenTeam").value === "B" ? "B" : "A";
   closeRoomScreenConfigModal();
   pushToCloud();
 }
@@ -3006,11 +3046,79 @@ function loadLocalState() {
   if (!Array.isArray(appState.roomAudio.soundButtons) || appState.roomAudio.soundButtons.length === 0) {
     appState.roomAudio.soundButtons = DEFAULT_SOUND_BUTTONS;
   }
+  ensureTeamTimerState();
   syncPrimaryActiveTeamMirror();
 }
 
 function saveLocalState() {
   try { localStorage.setItem("kos1933_state_v13", JSON.stringify(appState)); } catch (e) {}
+}
+
+function ensureTeamTimerState() {
+  const legacy = appState.timer || { durationSec: 2700, remainingSec: 2700, running: false, lastTick: Date.now() };
+  if (!appState.teamTimers || typeof appState.teamTimers !== "object") {
+    appState.teamTimers = {
+      A: Object.assign({}, legacy),
+      B: { durationSec: legacy.durationSec || 2700, remainingSec: legacy.durationSec || 2700, running: false, lastTick: Date.now() }
+    };
+  }
+  ["A", "B"].forEach(slot => {
+    const t = appState.teamTimers[slot] || {};
+    appState.teamTimers[slot] = {
+      durationSec: Number(t.durationSec || 2700),
+      remainingSec: Number(t.remainingSec != null ? t.remainingSec : (t.durationSec || 2700)),
+      running: !!t.running,
+      lastTick: Number(t.lastTick || Date.now())
+    };
+  });
+  if (!appState.roomTeamMap) appState.roomTeamMap = { room1: "A", room2: "B" };
+  if (!appState.feeSettings) appState.feeSettings = { cancellationFee: 0, lateFee: 0, lateGraceMinutes: 10 };
+  appState.feeSettings = Object.assign({ cancellationFee: 0, lateFee: 0, lateGraceMinutes: 10 }, appState.feeSettings);
+}
+
+function getTeamTimer(slot) {
+  ensureTeamTimerState();
+  return appState.teamTimers[slot === "B" ? "B" : "A"];
+}
+
+function getTeamTimerRemaining(slot) {
+  const timer = getTeamTimer(slot);
+  let rem = Number(timer.remainingSec || 0);
+  if (timer.running && timer.lastTick) rem = Math.max(0, rem - Math.floor((Date.now() - timer.lastTick) / 1000));
+  return rem;
+}
+
+function saveBusinessSettings() {
+  ensureTeamTimerState();
+  appState.feeSettings = {
+    cancellationFee: Math.max(0, Number(document.getElementById("cfgCancellationFee").value || 0)),
+    lateFee: Math.max(0, Number(document.getElementById("cfgLateFee").value || 0)),
+    lateGraceMinutes: Math.max(0, Number(document.getElementById("cfgLateGrace").value || 0))
+  };
+  appState.roomTeamMap = {
+    room1: document.getElementById("cfgRoom1Team").value === "B" ? "B" : "A",
+    room2: document.getElementById("cfgRoom2Team").value === "B" ? "B" : "A"
+  };
+  pushToCloud();
+  renderBusinessSettings();
+  alert("Οι ρυθμίσεις χρεώσεων και οθονών αποθηκεύτηκαν και συγχρονίστηκαν.");
+}
+
+function renderBusinessSettings() {
+  ensureTeamTimerState();
+  const f = appState.feeSettings;
+  const c = document.getElementById("cfgCancellationFee");
+  if (c && document.activeElement !== c) c.value = f.cancellationFee;
+  const l = document.getElementById("cfgLateFee");
+  if (l && document.activeElement !== l) l.value = f.lateFee;
+  const g = document.getElementById("cfgLateGrace");
+  if (g && document.activeElement !== g) g.value = f.lateGraceMinutes;
+  const r1 = document.getElementById("cfgRoom1Team");
+  if (r1 && document.activeElement !== r1) r1.value = appState.roomTeamMap.room1 || "A";
+  const r2 = document.getElementById("cfgRoom2Team");
+  if (r2 && document.activeElement !== r2) r2.value = appState.roomTeamMap.room2 || "B";
+  const summary = document.getElementById("feeSettingsSummary");
+  if (summary) summary.textContent = "Ακύρωση: " + formatEuro(f.cancellationFee) + " • Καθυστέρηση: " + formatEuro(f.lateFee) + " μετά από " + f.lateGraceMinutes + " λεπτά χάριτος.";
 }
 
 async function pushToCloud() {
@@ -3052,8 +3160,12 @@ async function pullFromCloud() {
           codeChallenge: remote.codeChallenge ? Object.assign({}, ensureCodeChallengeState(), remote.codeChallenge) : appState.codeChallenge,
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
-          roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio
+          roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio,
+          teamTimers: remote.teamTimers ? Object.assign({}, appState.teamTimers || {}, remote.teamTimers) : appState.teamTimers,
+          roomTeamMap: remote.roomTeamMap ? Object.assign({}, appState.roomTeamMap || {}, remote.roomTeamMap) : appState.roomTeamMap,
+          feeSettings: remote.feeSettings ? Object.assign({}, appState.feeSettings || {}, remote.feeSettings) : appState.feeSettings
         });
+        ensureTeamTimerState();
         syncPrimaryActiveTeamMirror();
         saveLocalState();
         renderAll();
@@ -3077,17 +3189,14 @@ function setSyncStatus(type, label) {
 }
 
 // ================= ROOM TIMER & STAGES =================
-function getEffectiveRemaining() {
-  let rem = (appState.timer && typeof appState.timer.remainingSec === "number") ? appState.timer.remainingSec : 2700;
-  if (appState.timer && appState.timer.running && appState.timer.lastTick) {
-    const elapsed = Math.floor((Date.now() - appState.timer.lastTick) / 1000);
-    rem = Math.max(0, rem - elapsed);
-  }
-  return rem;
+function getEffectiveRemaining(slot) {
+  return getTeamTimerRemaining(slot || getSelectedSlot());
 }
 
 function updateTimerUI() {
-  const rem = getEffectiveRemaining();
+  ensureTeamTimerState();
+  const selectedSlot = getSelectedSlot();
+  const rem = getEffectiveRemaining(selectedSlot);
   const mins = String(Math.floor(rem / 60)).padStart(2, "0");
   const secs = String(rem % 60).padStart(2, "0");
   const timeStr = mins + ":" + secs;
@@ -3100,21 +3209,31 @@ function updateTimerUI() {
 
   const bigEl = document.getElementById("rdTimerBig");
   if (bigEl) {
+    const displaySlot = (appState.roomTeamMap && appState.roomTeamMap[activeRoomDisplayId]) || (activeRoomDisplayId === "room2" ? "B" : "A");
+    const displayRem = getEffectiveRemaining(displaySlot);
+    const displayMins = String(Math.floor(displayRem / 60)).padStart(2, "0");
+    const displaySecs = String(displayRem % 60).padStart(2, "0");
+    const displayTime = displayMins + ":" + displaySecs;
     const cfg = (appState.screenConfigs && appState.screenConfigs[activeRoomDisplayId]) || DEFAULT_SCREEN_CONFIGS[activeRoomDisplayId];
-    bigEl.textContent = timeStr;
-    bigEl.style.color = rem <= 300 ? "var(--crimson)" : rem <= 600 ? "var(--gold)" : (cfg.timerColor || "#ffffff");
+    bigEl.textContent = displayTime;
+    bigEl.setAttribute("aria-label", "Χρονόμετρο Ομάδας " + displaySlot);
+    bigEl.style.color = displayRem <= 300 ? "var(--crimson)" : displayRem <= 600 ? "var(--gold)" : (cfg.timerColor || "#ffffff");
   }
 
   const statusLine = document.getElementById("timerStatusLine");
+  const selectedTimer = getTeamTimer(selectedSlot);
+  const teamLabel = selectedSlot === "B" ? "Ομάδα Β" : "Ομάδα Α";
   if (statusLine) {
-    if (rem === 0 && appState.timer && appState.timer.running) {
-      statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΕΛΗΞΕ!"; statusLine.style.color = "var(--crimson)";
-    } else if (appState.timer && appState.timer.running) {
-      statusLine.textContent = "🟢 Χρονόμετρο σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)";
+    if (rem === 0 && selectedTimer.running) {
+      statusLine.textContent = "🚨 Ο ΧΡΟΝΟΣ ΤΗΣ " + teamLabel.toUpperCase() + " ΕΛΗΞΕ!"; statusLine.style.color = "var(--crimson)";
+    } else if (selectedTimer.running) {
+      statusLine.textContent = "🟢 " + teamLabel + " σε εξέλιξη (Live Sync)"; statusLine.style.color = "var(--emerald)";
     } else {
-      statusLine.textContent = "⏸ Σε παύση / αναμονή"; statusLine.style.color = "var(--muted)";
+      statusLine.textContent = "⏸ " + teamLabel + " σε παύση / αναμονή"; statusLine.style.color = "var(--muted)";
     }
   }
+  const timerSelect = document.getElementById("timerTeamSelect");
+  if (timerSelect && document.activeElement !== timerSelect) timerSelect.value = selectedSlot;
 
   // Keep revealed hint countdown and auto-return to timer in sync every second
   const cc = ensureCodeChallengeState();
@@ -3127,11 +3246,28 @@ function updateTimerUI() {
   }
 }
 
-function startTimer() { if (!appState.timer.running) { appState.timer.remainingSec = getEffectiveRemaining(); appState.timer.running = true; appState.timer.lastTick = Date.now(); pushToCloud(); } }
-function pauseTimer() { if (appState.timer.running) { appState.timer.remainingSec = getEffectiveRemaining(); appState.timer.running = false; appState.timer.lastTick = Date.now(); pushToCloud(); } }
-function addSeconds(deltaSec) { appState.timer.remainingSec = Math.max(0, getEffectiveRemaining() + deltaSec); appState.timer.lastTick = Date.now(); pushToCloud(); }
-function setCustomTimerMinutes(mins) { appState.timer = { durationSec: mins * 60, remainingSec: mins * 60, running: false, lastTick: Date.now() }; pushToCloud(); }
-function resetTimer() { const dur = (appState.timer && appState.timer.durationSec) ? appState.timer.durationSec : 2700; appState.timer = { durationSec: dur, remainingSec: dur, running: false, lastTick: Date.now() }; pushToCloud(); }
+function startTimer() {
+  const slot = getSelectedSlot(), t = getTeamTimer(slot);
+  if (!t.running) { t.remainingSec = getEffectiveRemaining(slot); t.running = true; t.lastTick = Date.now(); pushToCloud(); }
+}
+function pauseTimer() {
+  const slot = getSelectedSlot(), t = getTeamTimer(slot);
+  if (t.running) { t.remainingSec = getEffectiveRemaining(slot); t.running = false; t.lastTick = Date.now(); pushToCloud(); }
+}
+function addSeconds(deltaSec) {
+  const slot = getSelectedSlot(), t = getTeamTimer(slot);
+  t.remainingSec = Math.max(0, getEffectiveRemaining(slot) + deltaSec); t.lastTick = Date.now(); pushToCloud();
+}
+function setCustomTimerMinutes(mins) {
+  const slot = getSelectedSlot();
+  appState.teamTimers[slot] = { durationSec: mins * 60, remainingSec: mins * 60, running: false, lastTick: Date.now() };
+  pushToCloud();
+}
+function resetTimer() {
+  const slot = getSelectedSlot(), t = getTeamTimer(slot), dur = Number(t.durationSec || 2700);
+  appState.teamTimers[slot] = { durationSec: dur, remainingSec: dur, running: false, lastTick: Date.now() };
+  pushToCloud();
+}
 
 function setStage(idx) {
   const slot = getSelectedSlot();
@@ -3358,6 +3494,16 @@ function completeCheckIn() {
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
   const staff = getLoggedStaff();
 
+  ensureTeamTimerState();
+  const linkedBooking = currentEditingBookingId ? (appState.bookings || []).find(b => b.id === currentEditingBookingId) : null;
+  let lateFee = 0, lateMinutes = 0;
+  if (linkedBooking && linkedBooking.date && linkedBooking.time) {
+    const scheduledAt = new Date(linkedBooking.date + "T" + linkedBooking.time + ":00").getTime();
+    if (Number.isFinite(scheduledAt)) {
+      lateMinutes = Math.max(0, Math.floor((Date.now() - scheduledAt) / 60000));
+      if (lateMinutes > Number(appState.feeSettings.lateGraceMinutes || 0)) lateFee = Number(appState.feeSettings.lateFee || 0);
+    }
+  }
   const record = {
     id: "ci_" + Date.now(),
     bookingId: currentEditingBookingId,
@@ -3378,7 +3524,9 @@ function completeCheckIn() {
     discountReason: discountReason,
     cashReceived: cashReceived,
     changeDue: changeDue,
-    total: pricing.finalTotal,
+    total: Math.round((pricing.finalTotal + lateFee) * 100) / 100,
+    lateFee: lateFee,
+    lateMinutes: lateMinutes,
     sigData: sigData,
     checkedInBy: staff ? staff.name : "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
@@ -3390,6 +3538,8 @@ function completeCheckIn() {
   if (currentEditingBookingId) {
     appState.bookings = appState.bookings.map(b => b.id === currentEditingBookingId ? Object.assign({}, b, {
       status: "checked-in",
+      lateFee: lateFee,
+      lateMinutes: lateMinutes,
       discountType: discountType,
       discountValue: discountValue,
       discountReason: discountReason
@@ -3434,6 +3584,7 @@ function renderReceipt(rec) {
   ).join("");
   const pbFee = rec.photobooth ? (rec.players.length * PHOTOBOOTH_FEE_PER_PERSON) : 0;
   const pbRow = rec.photobooth ? "<tr><td colspan='2'>📸 Photobooth (" + rec.players.length + " άτομα × 1€)</td><td style='text-align:right;'>" + pbFee + "€</td></tr>" : "";
+  const lateFeeRow = Number(rec.lateFee || 0) > 0 ? "<tr style='color:#b45309;font-weight:700;'><td colspan='2'>⏰ Χρέωση καθυστέρησης (" + Number(rec.lateMinutes || 0) + " λεπτά)</td><td style='text-align:right;'>" + formatEuro(rec.lateFee) + "</td></tr>" : "";
   const hasDisc = Number(rec.discountAmount || 0) > 0;
   const subRow = hasDisc ? "<tr style='color:#475569;'><td colspan='2'>Υποσύνολο</td><td style='text-align:right;'>" + formatEuro(rec.subtotal != null ? rec.subtotal : (rec.total + rec.discountAmount)) + "</td></tr>" : "";
   const discRow = hasDisc
@@ -3457,7 +3608,7 @@ function renderReceipt(rec) {
     "</div>" +
     "<table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;'>" +
       "<thead><tr style='border-bottom:1px solid #cbd5e1;text-align:left;'><th>Παίκτης</th><th>Κατηγορία</th><th style='text-align:right;'>Ποσό</th></tr></thead>" +
-      "<tbody>" + rowsHtml + pbRow + subRow + discRow + "</tbody>" +
+      "<tbody>" + rowsHtml + pbRow + lateFeeRow + subRow + discRow + "</tbody>" +
       "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + formatEuro(rec.total) + "</td></tr>" + cashRows + "</tfoot>" +
     "</table>" +
     "<div class='receipt-divider'></div>" +
@@ -3570,6 +3721,8 @@ function renderBookings() {
     const discHtml = pricing.label
       ? "<div style='font-size:12px;color:var(--gold);font-weight:700;'>🏷️ Έκπτωση Κράτησης: " + pricing.label + (b.discountReason ? " (" + b.discountReason + ")" : "") + "</div>"
       : "";
+    const feeHtml = (Number(b.cancellationFee || 0) > 0 ? "<div style='font-size:12px;color:var(--crimson);font-weight:800;'>Χρέωση ακύρωσης: " + formatEuro(b.cancellationFee) + "</div>" : "") +
+      (Number(b.lateFee || 0) > 0 ? "<div style='font-size:12px;color:var(--gold);font-weight:800;'>Χρέωση καθυστέρησης: " + formatEuro(b.lateFee) + "</div>" : "");
     const notesHtml = b.notes ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>" : "";
     const callBtn = cleanPhone ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>" : "";
     const checkinActionBtn = st === "checked-in"
@@ -3584,7 +3737,7 @@ function renderBookings() {
         "</div>" +
         "<span class='badge " + badgeCls + "'>" + badgeTxt + "</span>" +
       "</div>" +
-      playersHtml + discHtml + notesHtml +
+      playersHtml + discHtml + feeHtml + notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
         "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
@@ -3631,6 +3784,10 @@ function saveEditedBooking() {
   const contactName = document.getElementById("editBkContact").value.trim() || "Ομάδα";
   const teamName = document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + contactName.split(" ")[0]);
   const newStatus = document.getElementById("editBkStatus").value;
+  ensureTeamTimerState();
+  const originalBooking = (appState.bookings || []).find(b => b.id === id);
+  const cancellationFee = (newStatus === "cancelled" && originalBooking && originalBooking.status !== "cancelled" && !originalBooking.cancellationFeeApplied)
+    ? Number(appState.feeSettings.cancellationFee || 0) : Number(originalBooking && originalBooking.cancellationFee || 0);
 
   appState.bookings = (appState.bookings || []).map(b => b.id !== id ? b : Object.assign({}, b, {
     date: document.getElementById("editBkDate").value || b.date,
@@ -3638,6 +3795,8 @@ function saveEditedBooking() {
     contactName: contactName, teamName: teamName,
     phone: document.getElementById("editBkPhone").value.trim(),
     status: newStatus,
+    cancellationFee: cancellationFee,
+    cancellationFeeApplied: newStatus === "cancelled" ? !!(b.cancellationFeeApplied || cancellationFee > 0) : false,
     u15Count: Number(document.getElementById("editBkU15").value || 0),
     o15Count: Number(document.getElementById("editBkO15").value || 0),
     teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
@@ -3845,6 +4004,7 @@ function renderAll() {
   renderBookings();
   renderCheckinsHistory();
   renderResetPage();
+  renderBusinessSettings();
   renderSoundboard();
   applyRoomScreenCustomization();
   renderRoomCodeChallengeUI();
