@@ -949,6 +949,7 @@
           <button type="button" class="btn-violet btn-sm" onclick="openSwapModal()">⇄ Αλλαγή / Ανταλλαγή Ώρας</button>
           <button type="button" class="btn-gold btn-sm" onclick="reloadPreloaded1212()">↻ 12/12 (11)</button>
           <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">📥 Import</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="openLateFeeSettings()">⚙️ Late Fee Settings</button>
           <button type="button" class="btn-secondary btn-sm" onclick="exportAllData()">📤 Export</button>
           <input type="file" id="importFileInput" accept=".json,.csv" style="display:none;" onchange="handleFileImport(event)" />
         </div>
@@ -1357,6 +1358,36 @@
   </div>
 </div>
 
+<!-- LATE ARRIVAL FEE SETTINGS MODAL -->
+<div id="lateFeeSettingsModal" class="modal-backdrop" onclick="if(event.target===this) closeLateFeeSettings()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--gold);">⏱️ Ρυθμίσεις Χρέωσης Καθυστέρησης</strong>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeLateFeeSettings()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">Η χρέωση ενεργοποιείται όταν η ομάδα κάνει check-in πάνω από 15 λεπτά μετά την ώρα της κράτησης.</p>
+    <label class="toggle-box">
+      <span>Ενεργοποίηση χρέωσης καθυστέρησης</span>
+      <input type="checkbox" id="lateFeeEnabled" checked />
+    </label>
+    <div class="grid-2" style="margin:10px 0;">
+      <div>
+        <label>Πάγια χρέωση καθυστέρησης (€)</label>
+        <input type="number" id="lateFeeBase" min="0" step="0.5" value="0" />
+      </div>
+      <div>
+        <label>Επιπλέον χρέωση ανά λεπτό (€)</label>
+        <input type="number" id="lateFeePerMinute" min="0" step="0.1" value="0" />
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">Περίοδος χάριτος: 15 λεπτά (σταθερή). Τα λεπτά καθυστέρησης υπολογίζονται προς τα πάνω και η χρέωση προστίθεται αυτόματα στο POS και στην απόδειξη.</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn-secondary" style="flex:1;" onclick="closeLateFeeSettings()">Ακύρωση</button>
+      <button type="button" class="btn-gold" style="flex:2;" onclick="saveLateFeeSettings()">💾 Αποθήκευση Ρυθμίσεων</button>
+    </div>
+  </div>
+</div>
+
 <!-- SYNC & DIAGNOSTICS MODAL -->
 <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this) closeSyncModal()">
   <div class="modal">
@@ -1490,6 +1521,7 @@ const STAGE_NAMES = ["1. Υποδοχή", "2. Ελιξίριο", "3. Δωμάτ�
 let appState = {
   bookings: [],
   checkins: [],
+  lateFeeSettings: { enabled: true, graceMinutes: 15, baseFee: 0, perMinuteFee: 0 },
   staffUsers: DEFAULT_STAFF_USERS,
   rolePermissions: JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMISSIONS)),
   waitingRoom: [],
@@ -2978,6 +3010,10 @@ function loadLocalState() {
     const saved = JSON.parse(localStorage.getItem("kos1933_state_v13"));
     if (saved && typeof saved === "object") appState = Object.assign({}, appState, saved);
   } catch (e) {}
+  appState.lateFeeSettings = Object.assign(
+    { enabled: true, graceMinutes: 15, baseFee: 0, perMinuteFee: 0 },
+    appState.lateFeeSettings || {}
+  );
   if (!Array.isArray(appState.bookings) || appState.bookings.length === 0) {
     appState.bookings = mergeBookings([], PRELOADED_BOOKINGS);
     saveLocalState();
@@ -3052,7 +3088,8 @@ async function pullFromCloud() {
           codeChallenge: remote.codeChallenge ? Object.assign({}, ensureCodeChallengeState(), remote.codeChallenge) : appState.codeChallenge,
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
-          roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio
+          roomAudio: remote.roomAudio ? Object.assign({}, appState.roomAudio, remote.roomAudio) : appState.roomAudio,
+          lateFeeSettings: remote.lateFeeSettings ? Object.assign({}, appState.lateFeeSettings, remote.lateFeeSettings) : appState.lateFeeSettings
         });
         syncPrimaryActiveTeamMirror();
         saveLocalState();
@@ -3228,6 +3265,48 @@ function toggleAllergyChip(el) {
   document.getElementById("ciAllergies").value = el.dataset.val;
 }
 
+function getLateFeeForBooking(booking) {
+  const cfg = Object.assign({ enabled: true, graceMinutes: 15, baseFee: 0, perMinuteFee: 0 }, appState.lateFeeSettings || {});
+  if (!cfg.enabled || !booking || !booking.date || !booking.time) {
+    return { amount: 0, lateMinutes: 0, label: "" };
+  }
+  const scheduledAt = new Date(booking.date + "T" + booking.time + ":00");
+  if (Number.isNaN(scheduledAt.getTime())) return { amount: 0, lateMinutes: 0, label: "" };
+  const elapsedAfterGraceMs = Date.now() - scheduledAt.getTime() - (Number(cfg.graceMinutes) || 15) * 60000;
+  if (elapsedAfterGraceMs <= 0) return { amount: 0, lateMinutes: 0, label: "" };
+  const lateMinutes = Math.ceil(elapsedAfterGraceMs / 60000);
+  const amount = Math.round(((Number(cfg.baseFee) || 0) + lateMinutes * (Number(cfg.perMinuteFee) || 0)) * 100) / 100;
+  return { amount, lateMinutes, label: lateMinutes + " λεπτά καθυστέρηση" };
+}
+
+function getCurrentCheckinLateFee() {
+  if (!currentEditingBookingId) return { amount: 0, lateMinutes: 0, label: "" };
+  const booking = (appState.bookings || []).find(b => b.id === currentEditingBookingId);
+  return getLateFeeForBooking(booking);
+}
+
+function openLateFeeSettings() {
+  const cfg = Object.assign({ enabled: true, baseFee: 0, perMinuteFee: 0 }, appState.lateFeeSettings || {});
+  document.getElementById("lateFeeEnabled").checked = !!cfg.enabled;
+  document.getElementById("lateFeeBase").value = Number(cfg.baseFee || 0);
+  document.getElementById("lateFeePerMinute").value = Number(cfg.perMinuteFee || 0);
+  document.getElementById("lateFeeSettingsModal").classList.add("show");
+}
+function closeLateFeeSettings() {
+  document.getElementById("lateFeeSettingsModal").classList.remove("show");
+}
+function saveLateFeeSettings() {
+  appState.lateFeeSettings = {
+    enabled: document.getElementById("lateFeeEnabled").checked,
+    graceMinutes: 15,
+    baseFee: Math.max(0, Number(document.getElementById("lateFeeBase").value || 0)),
+    perMinuteFee: Math.max(0, Number(document.getElementById("lateFeePerMinute").value || 0))
+  };
+  closeLateFeeSettings();
+  recalcTotal();
+  pushToCloud();
+}
+
 function recalcTotal() {
   let subtotal = 0;
   let activePlayers = 0;
@@ -3245,18 +3324,21 @@ function recalcTotal() {
   const discType = document.getElementById("ciDiscountType").value;
   const discVal = Number(document.getElementById("ciDiscountValue").value || 0);
   const pricing = computeDiscountedTotal(subtotal, discType, discVal);
+  const lateFee = getCurrentCheckinLateFee();
+  const totalWithLateFee = Math.round((pricing.finalTotal + lateFee.amount) * 100) / 100;
 
-  document.getElementById("ciTotalPrice").textContent = formatEuro(pricing.finalTotal);
+  document.getElementById("ciTotalPrice").textContent = formatEuro(totalWithLateFee);
   const sumEl = document.getElementById("ciDiscountSummary");
   if (sumEl) {
-    sumEl.textContent = pricing.label
-      ? ("Αρχικό: " + formatEuro(pricing.subtotal) + " • Έκπτωση " + pricing.label)
-      : "";
+    const parts = [];
+    if (pricing.label) parts.push("Αρχικό: " + formatEuro(pricing.subtotal) + " • Έκπτωση " + pricing.label);
+    if (lateFee.amount > 0) parts.push("⏱️ Καθυστέρηση " + lateFee.label + ": +" + formatEuro(lateFee.amount));
+    sumEl.textContent = parts.join(" • ");
   }
 
   const cashEl = document.getElementById("ciCashReceived");
-  renderChangeDisplay(document.getElementById("ciChangeDue"), pricing.finalTotal, cashEl ? cashEl.value : "");
-  return pricing.finalTotal;
+  renderChangeDisplay(document.getElementById("ciChangeDue"), totalWithLateFee, cashEl ? cashEl.value : "");
+  return totalWithLateFee;
 }
 
 function loadBookingIntoCheckin(id) {
@@ -3353,8 +3435,10 @@ function completeCheckIn() {
 
   const rawSubtotal = players.reduce((s, p) => s + p.price, 0) + (photobooth ? players.length * PHOTOBOOTH_FEE_PER_PERSON : 0);
   const pricing = computeDiscountedTotal(rawSubtotal, discountType, discountValue);
+  const lateFee = getCurrentCheckinLateFee();
+  const finalTotal = Math.round((pricing.finalTotal + lateFee.amount) * 100) / 100;
   const cashReceived = rawCash !== "" && !Number.isNaN(Number(rawCash)) ? Number(rawCash) : null;
-  const changeDue = cashReceived != null ? Math.round((cashReceived - pricing.finalTotal) * 100) / 100 : null;
+  const changeDue = cashReceived != null ? Math.round((cashReceived - finalTotal) * 100) / 100 : null;
   const sigData = document.getElementById("sigCanvas").toDataURL("image/png");
   const staff = getLoggedStaff();
 
@@ -3376,9 +3460,13 @@ function completeCheckIn() {
     discountAmount: pricing.discountAmount,
     discountLabel: pricing.label,
     discountReason: discountReason,
+    lateFeeAmount: lateFee.amount,
+    lateMinutes: lateFee.lateMinutes,
+    lateFeeBase: lateFee.amount > 0 ? Number((appState.lateFeeSettings || {}).baseFee || 0) : 0,
+    lateFeePerMinute: lateFee.amount > 0 ? Number((appState.lateFeeSettings || {}).perMinuteFee || 0) : 0,
     cashReceived: cashReceived,
     changeDue: changeDue,
-    total: pricing.finalTotal,
+    total: finalTotal,
     sigData: sigData,
     checkedInBy: staff ? staff.name : "Staff",
     createdAt: new Date().toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" })
@@ -3439,6 +3527,9 @@ function renderReceipt(rec) {
   const discRow = hasDisc
     ? "<tr style='color:#b45309;font-weight:700;'><td colspan='2'>🏷️ Έκπτωση Κράτησης (" + (rec.discountLabel || "") + (rec.discountReason ? " — " + rec.discountReason : "") + ")</td><td style='text-align:right;'>-" + formatEuro(rec.discountAmount) + "</td></tr>"
     : "";
+  const lateFeeRow = Number(rec.lateFeeAmount || 0) > 0
+    ? "<tr style='color:#b45309;font-weight:700;'><td colspan='2'>⏱️ Χρέωση καθυστέρησης (" + Number(rec.lateMinutes || 0) + " λεπτά μετά τα 15 λεπτά χάριτος)</td><td style='text-align:right;'>" + formatEuro(rec.lateFeeAmount) + "</td></tr>"
+    : "";
   const cashRows = rec.cashReceived != null
     ? "<tr style='color:#334155;'><td colspan='2'>Μετρητά</td><td style='text-align:right;'>" + formatEuro(rec.cashReceived) + "</td></tr>" +
       "<tr style='color:#047857;font-weight:800;'><td colspan='2'>Ρέστα</td><td style='text-align:right;'>" + formatEuro(Math.max(0, Number(rec.changeDue || 0))) + "</td></tr>"
@@ -3457,7 +3548,7 @@ function renderReceipt(rec) {
     "</div>" +
     "<table style='width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;'>" +
       "<thead><tr style='border-bottom:1px solid #cbd5e1;text-align:left;'><th>Παίκτης</th><th>Κατηγορία</th><th style='text-align:right;'>Ποσό</th></tr></thead>" +
-      "<tbody>" + rowsHtml + pbRow + subRow + discRow + "</tbody>" +
+      "<tbody>" + rowsHtml + pbRow + subRow + discRow + lateFeeRow + "</tbody>" +
       "<tfoot><tr style='border-top:2px solid #0f172a;font-weight:900;font-size:15px;'><td colspan='2'>ΣΥΝΟΛΟ ΠΛΗΡΩΜΗΣ</td><td style='text-align:right;'>" + formatEuro(rec.total) + "</td></tr>" + cashRows + "</tfoot>" +
     "</table>" +
     "<div class='receipt-divider'></div>" +
@@ -3561,6 +3652,7 @@ function renderBookings() {
   listEl.innerHTML = filtered.map(b => {
     const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
     const pricing = getBookingEstimatedPrice(b);
+    const lateFeeEstimate = getLateFeeForBooking(b);
     const st = b.status || "pending";
     const cardCls = st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : "";
     const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
@@ -3569,6 +3661,9 @@ function renderBookings() {
     const playersHtml = (Array.isArray(b.playerNames) && b.playerNames.length) ? "<div style='font-size:12px;color:var(--sky);'>👤 Παίκτες: " + b.playerNames.join(", ") + "</div>" : "";
     const discHtml = pricing.label
       ? "<div style='font-size:12px;color:var(--gold);font-weight:700;'>🏷️ Έκπτωση Κράτησης: " + pricing.label + (b.discountReason ? " (" + b.discountReason + ")" : "") + "</div>"
+      : "";
+    const lateFeeHtml = lateFeeEstimate.amount > 0 && st !== "checked-in"
+      ? "<div style='font-size:12px;color:#fbbf24;font-weight:700;'>⏱️ Εκτιμώμενη χρέωση καθυστέρησης: +" + formatEuro(lateFeeEstimate.amount) + " (" + lateFeeEstimate.lateMinutes + " λεπτά)</div>"
       : "";
     const notesHtml = b.notes ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>" : "";
     const callBtn = cleanPhone ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>" : "";
@@ -3584,7 +3679,7 @@ function renderBookings() {
         "</div>" +
         "<span class='badge " + badgeCls + "'>" + badgeTxt + "</span>" +
       "</div>" +
-      playersHtml + discHtml + notesHtml +
+      playersHtml + discHtml + lateFeeHtml + notesHtml +
       "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
         callBtn +
         "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
