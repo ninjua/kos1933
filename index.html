@@ -2,10 +2,16 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1120" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Κως 1933" />
+<meta name="application-name" content="Κως 1933" />
+<meta name="description" content="Κως 1933 Xmas Escape — Live Control, Dual Teams, POS Reception & Roles" />
+<link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1120'/%3E%3Crect x='10' y='10' width='172' height='172' rx='32' fill='none' stroke='%23e11d48' stroke-width='6' opacity='0.85'/%3E%3Ccircle cx='96' cy='76' r='28' fill='none' stroke='%23f59e0b' stroke-width='10'/%3E%3Cpath d='M96 104v44M96 126h18M96 140h12' stroke='%23f59e0b' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='96' cy='76' r='9' fill='%23e11d48'/%3E%3Ctext x='96' y='174' font-family='Arial,sans-serif' font-size='18' font-weight='900' fill='%23f8fafc' text-anchor='middle' letter-spacing='1'%3E1933%3C/text%3E%3C/svg%3E" />
+<link id="appManifestLink" rel="manifest" href="" />
 <title>Κως 1933: Xmas Escape — Live Control, Dual Teams, POS Reception & Roles</title>
 <style>
   :root {
@@ -23,38 +29,67 @@
     --radius: 14px;
   }
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 92px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Prevent accidental text selection on app chrome while keeping form fields selectable */
+  header, nav.bottom-nav, button, .btn, .chip, .sync-pill, .user-pill, .install-pill, .team-slot-card, .sfx-btn, .stage-btn {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, select, textarea {
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   /* HEADER */
   header {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(11, 17, 32, 0.96);
-    backdrop-filter: blur(12px);
+    background: rgba(11, 17, 32, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   }
   .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
   .brand span { font-size: 11px; color: var(--gold); font-weight: 600; display: block; }
   .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .sync-pill, .user-pill {
+  .sync-pill, .user-pill, .install-pill {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
     background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
     color: var(--text); white-space: nowrap;
+    transition: transform 0.1s ease, background 0.15s ease;
   }
+  .sync-pill:active, .user-pill:active, .install-pill:active { transform: scale(0.95); }
   .user-pill { border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+  .install-pill {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+  }
+  .install-pill.hidden { display: none; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
   .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
   .dot.err { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
 
-  main { max-width: 960px; margin: 0 auto; padding: 14px; }
+  main {
+    max-width: 960px; margin: 0 auto;
+    padding: 14px calc(14px + env(safe-area-inset-right)) 14px calc(14px + env(safe-area-inset-left));
+  }
   .view { display: none; }
   .view.active { display: block; }
 
@@ -64,6 +99,7 @@
     border-radius: var(--radius);
     padding: 15px;
     margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
   }
   .card-title {
     font-size: 13px; font-weight: 800; text-transform: uppercase;
@@ -91,8 +127,9 @@
   @media (max-width: 640px) { .dual-team-grid { grid-template-columns: 1fr; } }
   .team-slot-card {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.1s;
   }
+  .team-slot-card:active { transform: scale(0.985); }
   .team-slot-card.selected-slot { border-color: var(--gold); background: rgba(245, 158, 11, 0.09); }
   .team-slot-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
   .team-slot-title { font-size: 13px; font-weight: 800; color: #fff; }
@@ -103,6 +140,47 @@
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
     padding: 10px 12px; margin-bottom: 8px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* CODE CHALLENGE TEMPLATES */
+  .tpl-section {
+    background: rgba(56, 189, 248, 0.05);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .tpl-header {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+  }
+  .tpl-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .tpl-card:hover { border-color: rgba(56, 189, 248, 0.55); }
+  .tpl-card-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+  }
+  .tpl-name { font-size: 12px; font-weight: 800; color: #fff; line-height: 1.25; }
+  .tpl-meta { font-size: 11px; color: var(--gold); font-weight: 700; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tpl-hint { font-size: 11px; color: var(--muted); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tpl-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+  .tpl-save-bar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
   }
 
   .timer-box { text-align: center; padding: 6px 0; }
@@ -120,7 +198,7 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     transition: transform 0.08s ease, opacity 0.15s;
   }
-  button:active { transform: scale(0.97); }
+  button:active { transform: scale(0.96); }
   .btn-primary { background: var(--crimson); color: #fff; }
   .btn-emerald { background: var(--emerald); color: #052e16; }
   .btn-gold { background: var(--gold); color: #1e1b18; }
@@ -182,7 +260,9 @@
   .chip {
     background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
     padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: transform 0.08s ease;
   }
+  .chip:active { transform: scale(0.95); }
   .chip.selected { background: var(--crimson); border-color: var(--crimson); color: #fff; }
 
   .toggle-box {
@@ -285,7 +365,8 @@
   .pin-overlay {
     position: fixed; inset: 0; z-index: 100;
     background: radial-gradient(circle at top, #1e1b4b 0%, #0b1120 75%);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   }
   .pin-overlay.hidden { display: none; }
   .pin-card {
@@ -314,7 +395,9 @@
     position: fixed; inset: 0; z-index: 90;
     background: #070b14;
     display: none;
-    align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    align-items: center; justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    overflow-y: auto;
   }
   .audio-only-overlay.show { display: flex; }
   .audio-only-box {
@@ -401,28 +484,47 @@
 
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-    background: rgba(19, 28, 49, 0.97); backdrop-filter: blur(12px);
+    background: rgba(19, 28, 49, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid var(--border);
     display: grid; grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px env(safe-area-inset-bottom);
+    padding: 6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
   }
   .nav-btn {
     background: transparent; color: var(--muted); flex-direction: column; gap: 2px;
-    padding: 6px 2px; font-size: 10px; border-radius: 8px;
+    padding: 6px 2px; font-size: 10px; border-radius: 10px;
   }
-  .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+  .nav-btn.active { color: var(--gold); background: rgba(245, 158, 11, 0.14); }
   .nav-btn.locked { opacity: 0.28; pointer-events: none; }
-  .nav-icon { font-size: 17px; }
+  .nav-icon { font-size: 18px; }
 
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
-    display: none; align-items: center; justify-content: center; padding: 14px;
+    display: none; align-items: center; justify-content: center;
+    padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   .modal-backdrop.show { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
     max-width: 640px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
   }
+
+  .install-step {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .install-step strong { color: var(--gold); }
 
   .receipt-paper {
     background: #fff; color: #0f172a; border-radius: 12px; padding: 18px;
@@ -432,6 +534,20 @@
   .receipt-divider { border-top: 1px dashed #94a3b8; margin: 10px 0; }
   .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
   @media (max-width: 520px) { .perm-grid { grid-template-columns: 1fr; } }
+
+  /* APP-LIKE MOBILE POLISH */
+  @media (max-width: 640px) {
+    /* Prevent iOS Safari auto-zoom on form focus */
+    input, select, textarea { font-size: 16px; }
+    .card { border-radius: 16px; padding: 13px; margin-bottom: 12px; }
+    .btn-primary, .btn-emerald, .btn-gold, .btn-sky, .btn-violet, .btn-block {
+      min-height: 42px;
+    }
+    .btn-sm { min-height: 36px; }
+    .btn-xs { min-height: 32px; }
+    .timer-display { font-size: 50px; }
+    .tpl-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -525,6 +641,10 @@
     <span>1ο Γυμνάσιο Κω • Dual Teams, POS & Live Sync</span>
   </div>
   <div class="header-actions">
+    <button type="button" id="installAppBtn" class="install-pill" onclick="handleInstallAppClick()" title="Εγκατάσταση ως εφαρμογή στο κινητό">
+      <span>📲</span>
+      <span>Εγκατάσταση App</span>
+    </button>
     <div class="user-pill" onclick="openStaffModal()" title="Ρόλοι, Δικαιώματα & PIN">
       <span>👤</span>
       <span id="currentStaffBadge">Admin • Διαχειριστής</span>
@@ -690,12 +810,22 @@
       </div>
     </div>
 
-    <!-- CODE PROMPT -> HINT -> BACK TO TIMER ON ROOM SCREEN -->
+    <!-- CODE PROMPT -> HINT -> BACK TO TIMER ON ROOM SCREEN (WITH SAVED TEMPLATES) -->
     <div class="card" id="secCodeChallenge">
       <div class="card-title">
         <span>🔐 Κωδικός στην Οθόνη → Hint → Επιστροφή στο Χρονόμετρο</span>
         <span id="codeChallengeStatusBadge" class="badge sky">Έτοιμο</span>
       </div>
+
+      <!-- SAVED TEMPLATES PANEL -->
+      <div class="tpl-section">
+        <div class="tpl-header">
+          <strong style="font-size:12px;color:var(--sky);">📑 Αποθηκευμένα Πρότυπα Κωδικών (<span id="codeTemplatesCount">0</span>)</strong>
+          <span style="font-size:11px;color:var(--muted);">Συγχρονίζονται αυτόματα με το Firebase</span>
+        </div>
+        <div id="codeTemplatesList" class="tpl-grid"></div>
+      </div>
+
       <div class="grid-3" style="margin-bottom:8px;">
         <div>
           <label>Οθόνη Δωματίου</label>
@@ -729,6 +859,13 @@
         <button type="button" class="btn-emerald btn-sm" onclick="forceRevealChallengeHintNow()">💡 Εμφάνιση Hint Τώρα</button>
         <button type="button" class="btn-danger-outline btn-sm" onclick="cancelRoomCodeChallenge()">↺ Επιστροφή στο Timer</button>
       </div>
+
+      <!-- SAVE CURRENT FORM AS TEMPLATE -->
+      <div class="tpl-save-bar">
+        <input type="text" id="ccTemplateNameInput" placeholder="Όνομα νέου προτύπου (π.χ. Γρίφος Χειρουργείου)..." style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter') saveCurrentCodeAsTemplate()" />
+        <button type="button" class="btn-sky btn-sm" onclick="saveCurrentCodeAsTemplate()">💾 Αποθήκευση ως Πρότυπο</button>
+      </div>
+
       <div id="ccLiveStatusLine" style="font-size:11px;color:var(--muted);margin-top:8px;"></div>
     </div>
 
@@ -1073,6 +1210,35 @@
     </div>
   </section>
 </main>
+
+<!-- INSTALL AS APP MODAL (iOS SAFARI & ANDROID CHROME) -->
+<div id="installAppModal" class="modal-backdrop" onclick="if(event.target===this) closeInstallModal()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--gold);">📲 Προσθήκη στην Αρχική Οθόνη (App)</strong>
+      <button type="button" class="btn-secondary btn-sm" onclick="closeInstallModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">
+      Εγκαταστήστε το <strong>Κως 1933</strong> στο κινητό σας για πλήρη οθόνη χωρίς γραμμή browser και γρήγορη πρόσβαση σαν κανονική εφαρμογή.
+    </p>
+    <div id="nativeInstallWrap" style="display:none;margin-bottom:12px;">
+      <button type="button" class="btn-emerald btn-block" onclick="triggerNativeInstallPrompt()">⬇️ Άμεση Εγκατάσταση Εφαρμογής</button>
+    </div>
+    <div class="install-step">
+      <strong>🍎 iPhone / iPad (Safari):</strong><br>
+      1. Πατήστε το κουμπί <strong>Κοινοποίηση</strong> (τετράγωνο με βέλος προς τα πάνω ⬆️) στο κάτω μέρος του Safari.<br>
+      2. Κάντε scroll προς τα κάτω και επιλέξτε <strong>«Προσθήκη στην οθόνη Αφετηρίας»</strong>.<br>
+      3. Πατήστε <strong>«Προσθήκη»</strong> επάνω δεξιά.
+    </div>
+    <div class="install-step">
+      <strong>🤖 Android (Chrome):</strong><br>
+      1. Πατήστε το μενού <strong>⋮</strong> (τρεις τελείες) επάνω δεξιά στο Chrome.<br>
+      2. Επιλέξτε <strong>«Εγκατάσταση εφαρμογής»</strong> ή <strong>«Προσθήκη στην αρχική οθόνη»</strong>.<br>
+      3. Επιβεβαιώστε πατώντας <strong>«Εγκατάσταση»</strong>.
+    </div>
+    <button type="button" class="btn-secondary btn-block" onclick="closeInstallModal()">Κλείσιμο</button>
+  </div>
+</div>
 
 <!-- CUSTOMIZE ROOM SCREEN DISPLAY MODAL -->
 <div id="roomScreenConfigModal" class="modal-backdrop" onclick="if(event.target===this) closeRoomScreenConfigModal()">
@@ -1421,6 +1587,117 @@
 const DEFAULT_DB_URL = "https://kos1933-escape-default-rtdb.europe-west1.firebasedatabase.app";
 const PHOTOBOOTH_FEE_PER_PERSON = 1;
 
+// ================= PWA / ADD TO HOME SCREEN SUPPORT =================
+let deferredInstallPrompt = null;
+const APP_ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230b1120'/%3E%3Crect x='26' y='26' width='460' height='460' rx='86' fill='none' stroke='%23e11d48' stroke-width='16' opacity='0.85'/%3E%3Ccircle cx='256' cy='200' r='74' fill='none' stroke='%23f59e0b' stroke-width='26'/%3E%3Cpath d='M256 274v118M256 334h48M256 372h32' stroke='%23f59e0b' stroke-width='26' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='200' r='24' fill='%23e11d48'/%3E%3Ctext x='256' y='464' font-family='Arial,sans-serif' font-size='52' font-weight='900' fill='%23f8fafc' text-anchor='middle' letter-spacing='4'%3E1933%3C/text%3E%3C/svg%3E";
+
+function initPwaManifestAndInstall() {
+  try {
+    const manifestObj = {
+      name: "Κως 1933: Xmas Escape",
+      short_name: "Κως 1933",
+      description: "Live Control, Dual Teams, POS Reception & Roles",
+      start_url: window.location.href,
+      display: "standalone",
+      orientation: "portrait",
+      background_color: "#0b1120",
+      theme_color: "#0b1120",
+      icons: [
+        { src: APP_ICON_SVG, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+        { src: APP_ICON_SVG, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    const manifestUrl = URL.createObjectURL(blob);
+    const linkEl = document.getElementById("appManifestLink");
+    if (linkEl) linkEl.href = manifestUrl;
+  } catch (e) {}
+
+  updateInstallButtonVisibility();
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener("appinstalled", function() {
+    deferredInstallPrompt = null;
+    updateInstallButtonVisibility();
+    closeInstallModal();
+  });
+}
+
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function updateInstallButtonVisibility() {
+  const btn = document.getElementById("installAppBtn");
+  if (!btn) return;
+  if (isStandaloneMode()) {
+    btn.classList.add("hidden");
+  } else {
+    btn.classList.remove("hidden");
+  }
+}
+
+function handleInstallAppClick() {
+  const nativeWrap = document.getElementById("nativeInstallWrap");
+  if (nativeWrap) {
+    nativeWrap.style.display = deferredInstallPrompt ? "block" : "none";
+  }
+  document.getElementById("installAppModal").classList.add("show");
+}
+
+function closeInstallModal() {
+  document.getElementById("installAppModal").classList.remove("show");
+}
+
+async function triggerNativeInstallPrompt() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try {
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      updateInstallButtonVisibility();
+    }
+  } catch (e) {}
+}
+
+// ================= DEFAULT DATA =================
+const DEFAULT_CODE_TEMPLATES = [
+  {
+    id: "tpl_1933_surg",
+    name: "Κωδικός 1933 — Χειρουργείο",
+    targetRoom: "room2",
+    expectedCode: "1933",
+    returnSec: 8,
+    promptText: "ΕΙΣΑΓΕΤΕ ΤΟ ΕΤΟΣ ΤΟΥ ΣΕΙΣΜΟΥ",
+    hintText: "💡 Κοιτάξτε κάτω από το κρεβάτι του χειρουργείου!"
+  },
+  {
+    id: "tpl_catacomb_key",
+    name: "Κλειδί Κατακόμβης",
+    targetRoom: "room1",
+    expectedCode: "4815",
+    returnSec: 10,
+    promptText: "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ ΤΗΣ ΚΑΤΑΚΟΜΒΗΣ",
+    hintText: "🔑 Το κλειδί βρίσκεται πίσω από το παλιό κάδρο στην είσοδο."
+  },
+  {
+    id: "tpl_final_exit",
+    name: "Τελικός Κωδικός Εξόδου",
+    targetRoom: "ALL",
+    expectedCode: "2026",
+    returnSec: 12,
+    promptText: "ΕΙΣΑΓΕΤΕ ΤΟΝ ΤΕΛΙΚΟ ΚΩΔΙΚΟ",
+    hintText: "🏆 Συγχαρητήρια! Η έξοδος ξεκλειδώνει τώρα."
+  }
+];
+
 const ROLE_DEFINITIONS = {
   admin: { label: "Admin (Πλήρης Πρόσβαση)", defaultTab: "live" },
   reception: { label: "Υποδοχή POS (Check-In & Κρατήσεις)", defaultTab: "bookings" },
@@ -1535,6 +1812,7 @@ let appState = {
   liveHint: "",
   liveHintTarget: "ALL",
   hintHistory: [],
+  codeTemplates: JSON.parse(JSON.stringify(DEFAULT_CODE_TEMPLATES)),
   codeChallenge: {
     triggerId: 0,
     targetRoom: "ALL",
@@ -1542,7 +1820,7 @@ let appState = {
     expectedCode: "",
     hintText: "",
     returnSec: 8,
-    phase: "idle", // "idle" | "asking" | "revealed"
+    phase: "idle",
     revealUntil: 0
   },
   shiftNotes: "",
@@ -1615,6 +1893,101 @@ function getPermissionsForRole(roleKey) {
   };
 }
 
+// ================= SAVED CODE CHALLENGE TEMPLATES =================
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function ensureCodeTemplates() {
+  if (!Array.isArray(appState.codeTemplates)) {
+    appState.codeTemplates = JSON.parse(JSON.stringify(DEFAULT_CODE_TEMPLATES));
+  }
+  return appState.codeTemplates;
+}
+
+function renderCodeTemplates() {
+  const listEl = document.getElementById("codeTemplatesList");
+  const countEl = document.getElementById("codeTemplatesCount");
+  if (!listEl || !countEl) return;
+  const templates = ensureCodeTemplates();
+  countEl.textContent = templates.length;
+
+  if (templates.length === 0) {
+    listEl.innerHTML = "<div style='font-size:12px;color:var(--muted);padding:6px;'>Δεν υπάρχουν αποθηκευμένα πρότυπα. Συμπληρώστε τη φόρμα και πατήστε «💾 Αποθήκευση ως Πρότυπο».</div>";
+    return;
+  }
+
+  listEl.innerHTML = templates.map(t => {
+    const roomBadge = "<span class='badge sky'>" + escapeHtml(getRoomBadgeLabel(t.targetRoom || "ALL")) + "</span>";
+    const codeLabel = t.expectedCode ? ("🔑 " + escapeHtml(t.expectedCode)) : "🔑 Οποιοσδήποτε";
+    const secLabel = "⏱️ " + Number(t.returnSec || 8) + "s";
+    return "<div class='tpl-card'>" +
+      "<div class='tpl-card-top'>" +
+        "<div class='tpl-name'>" + escapeHtml(t.name) + "</div>" +
+        roomBadge +
+      "</div>" +
+      "<div class='tpl-meta'><span>" + codeLabel + "</span><span>•</span><span>" + secLabel + "</span></div>" +
+      "<div class='tpl-hint'>" + escapeHtml(t.hintText || "—") + "</div>" +
+      "<div class='tpl-actions'>" +
+        "<button type='button' class='btn-secondary btn-xs' style='flex:1;' onclick='loadCodeTemplate(\"" + escapeHtml(t.id) + "\")'>Φόρτωση</button>" +
+        "<button type='button' class='btn-emerald btn-xs' style='flex:1.4;' onclick='launchCodeTemplateNow(\"" + escapeHtml(t.id) + "\")'>▶ Άμεση Εμφάνιση</button>" +
+        "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteCodeTemplate(\"" + escapeHtml(t.id) + "\")' title='Διαγραφή προτύπου'>✕</button>" +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+
+function loadCodeTemplate(id) {
+  const tpl = ensureCodeTemplates().find(t => t.id === id);
+  if (!tpl) return;
+  document.getElementById("ccTargetRoom").value = tpl.targetRoom || "ALL";
+  document.getElementById("ccExpectedCode").value = tpl.expectedCode || "";
+  document.getElementById("ccReturnSec").value = Math.max(2, Math.min(60, Number(tpl.returnSec || 8)));
+  document.getElementById("ccPromptText").value = tpl.promptText || "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ";
+  document.getElementById("ccHintText").value = tpl.hintText || "";
+  const statusLine = document.getElementById("ccLiveStatusLine");
+  if (statusLine) statusLine.textContent = "📑 Φορτώθηκε το πρότυπο: «" + tpl.name + "»";
+}
+
+function launchCodeTemplateNow(id) {
+  loadCodeTemplate(id);
+  triggerRoomCodeChallenge();
+}
+
+function saveCurrentCodeAsTemplate() {
+  const nameInp = document.getElementById("ccTemplateNameInput");
+  const name = (nameInp && nameInp.value.trim()) || "";
+  if (!name) {
+    alert("Γράψτε ένα όνομα για το νέο πρότυπο πριν την αποθήκευση.");
+    if (nameInp) nameInp.focus();
+    return;
+  }
+  const newTpl = {
+    id: "tpl_" + Date.now(),
+    name: name,
+    targetRoom: document.getElementById("ccTargetRoom").value || "ALL",
+    expectedCode: document.getElementById("ccExpectedCode").value.trim(),
+    returnSec: Math.max(2, Math.min(120, Number(document.getElementById("ccReturnSec").value || 8))),
+    promptText: document.getElementById("ccPromptText").value.trim() || "ΕΙΣΑΓΕΤΕ ΤΟΝ ΚΩΔΙΚΟ",
+    hintText: document.getElementById("ccHintText").value.trim() || "💡 Συνεχίστε την έρευνά σας στον χώρο!"
+  };
+  appState.codeTemplates = ensureCodeTemplates().concat([newTpl]);
+  if (nameInp) nameInp.value = "";
+  pushToCloud();
+}
+
+function deleteCodeTemplate(id) {
+  const tpl = ensureCodeTemplates().find(t => t.id === id);
+  if (!tpl) return;
+  if (!confirm("Διαγραφή του προτύπου «" + tpl.name + "»;")) return;
+  appState.codeTemplates = ensureCodeTemplates().filter(t => t.id !== id);
+  pushToCloud();
+}
+
 // ================= CODE CHALLENGE -> HINT -> BACK TO TIMER =================
 function ensureCodeChallengeState() {
   if (!appState.codeChallenge || typeof appState.codeChallenge !== "object") {
@@ -1666,7 +2039,6 @@ function revealChallengeHintAndScheduleReturn() {
   cc.revealUntil = Date.now() + sec * 1000;
   roomCodeBuffer = "";
 
-  // Also play chime if room display is open for target
   const targetRoom = cc.targetRoom || "ALL";
   const overlay = document.getElementById("roomDisplayOverlay");
   if (overlay && overlay.classList.contains("show") && (targetRoom === "ALL" || targetRoom === activeRoomDisplayId)) {
@@ -1774,7 +2146,6 @@ function renderRoomCodeChallengeUI() {
     if (errEl) errEl.textContent = "";
   }
 
-  // Control panel status badge & line
   const badge = document.getElementById("codeChallengeStatusBadge");
   const statusLine = document.getElementById("ccLiveStatusLine");
   if (badge && statusLine) {
@@ -3032,6 +3403,7 @@ function loadLocalState() {
   if (!Array.isArray(appState.waitingRoom)) appState.waitingRoom = [];
   if (!Array.isArray(appState.resetTasks) || appState.resetTasks.length === 0) appState.resetTasks = DEFAULT_RESET_TASKS;
   if (!appState.screenConfigs) appState.screenConfigs = Object.assign({}, DEFAULT_SCREEN_CONFIGS);
+  ensureCodeTemplates();
   ensureCodeChallengeState();
   if (!appState.roomAudio) {
     appState.roomAudio = {
@@ -3085,6 +3457,7 @@ async function pullFromCloud() {
           rolePermissions: remote.rolePermissions ? Object.assign({}, DEFAULT_ROLE_PERMISSIONS, remote.rolePermissions) : appState.rolePermissions,
           waitingRoom: Array.isArray(remote.waitingRoom) ? remote.waitingRoom : appState.waitingRoom,
           hintHistory: Array.isArray(remote.hintHistory) ? remote.hintHistory : [],
+          codeTemplates: Array.isArray(remote.codeTemplates) ? remote.codeTemplates : appState.codeTemplates,
           codeChallenge: remote.codeChallenge ? Object.assign({}, ensureCodeChallengeState(), remote.codeChallenge) : appState.codeChallenge,
           resetTasks: Array.isArray(remote.resetTasks) ? remote.resetTasks : appState.resetTasks,
           screenConfigs: remote.screenConfigs ? Object.assign({}, DEFAULT_SCREEN_CONFIGS, remote.screenConfigs) : appState.screenConfigs,
@@ -3153,7 +3526,6 @@ function updateTimerUI() {
     }
   }
 
-  // Keep revealed hint countdown and auto-return to timer in sync every second
   const cc = ensureCodeChallengeState();
   if (cc.phase === "revealed") {
     if (cc.revealUntil && Date.now() >= cc.revealUntil) {
@@ -3577,51 +3949,25 @@ function renderCheckinsHistory() {
     const changeInfo = c.cashReceived != null ? " • 💶 Ρέστα: " + formatEuro(Math.max(0, Number(c.changeDue || 0))) : "";
     return "<div class='log-item'>" +
       "<div>" +
-        "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span style='color:var(--gold);'>(Φύλαξη: " + c.locker + ")</span></div>" +
-        "<div style='font-size:11px;color:var(--muted);'>🕒 " + c.createdAt + " • 👥 " + (c.players ? c.players.length : 0) + " παίκτες • 💶 " + formatEuro(c.total) + discInfo + changeInfo + " • 👤 " + (c.checkedInBy || "Staff") + "</div>" +
+        "<div style='font-weight:800;font-size:13px;'>" + c.teamName + " <span class='badge done'>" + formatEuro(c.total) + "</span> <span class='badge sky'>" + (c.slot === "B" ? "Ομάδα Β" : "Ομάδα Α") + "</span></div>" +
+        "<div style='font-size:11px;color:var(--muted);'>" + c.dateTime + " • Φύλαξη: " + c.locker + " • " + c.players.length + " παίκτες • από " + (c.checkedInBy || "Staff") + discInfo + changeInfo + "</div>" +
       "</div>" +
       "<div style='display:flex;gap:6px;'>" +
-        "<button type='button' class='btn-secondary btn-xs' onclick='viewSavedReceipt(\"" + c.id + "\")'>👁️ Απόδειξη</button>" +
-        "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByRecordId(\"" + c.id + "\")'>↩ Undo</button>" +
+        "<button type='button' class='btn-secondary btn-xs' onclick='viewHistoryReceipt(\"" + c.id + "\")'>Προβολή</button>" +
+        "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByRecordId(\"" + c.id + "\")'>↺ Αναίρεση</button>" +
       "</div>" +
     "</div>";
   }).join("");
 }
 
-function viewSavedReceipt(id) {
+function viewHistoryReceipt(id) {
   const rec = (appState.checkins || []).find(c => c.id === id);
-  if (rec) { renderReceipt(rec); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (rec) renderReceipt(rec);
 }
 
-function exportCheckinsCSV() {
-  const rows = [["Ώρα", "Ομάδα", "Φύλαξη", "Παίκτες", "Αλλεργίες", "Photobooth", "Social", "Έκπτωση", "Μετρητά (€)", "Ρέστα (€)", "Σύνολο (€)", "Χρήστης"]];
-  (appState.checkins || []).forEach(c => {
-    rows.push([
-      c.dateTime || c.createdAt,
-      c.teamName,
-      c.locker,
-      (c.players || []).map(p => p.name + " (" + p.type + ")").join("; "),
-      c.allergies,
-      c.photobooth ? "ΝΑΙ" : "ΟΧΙ",
-      c.social ? "ΝΑΙ" : "ΟΧΙ",
-      c.discountLabel || "—",
-      c.cashReceived != null ? c.cashReceived : "",
-      c.changeDue != null ? Math.max(0, Number(c.changeDue)) : "",
-      c.total,
-      c.checkedInBy || "Staff"
-    ]);
-  });
-  const csv = rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "kos1933_checkins_" + new Date().toISOString().slice(0, 10) + ".csv";
-  a.click();
-}
-
-// ================= BOOKINGS RENDERING & EDITING =================
+// ================= BOOKINGS CRUD & EDITING =================
 function setStatusFilter(el) {
-  document.querySelectorAll("#view-bookings .chip").forEach(c => c.classList.remove("selected"));
+  document.querySelectorAll("[data-status]").forEach(c => c.classList.remove("selected"));
   el.classList.add("selected");
   statusFilter = el.dataset.status;
   renderBookings();
@@ -3629,72 +3975,59 @@ function setStatusFilter(el) {
 
 function renderBookings() {
   renderPosNextBooking();
-  const filterDate = document.getElementById("filterDate").value;
-  const query = document.getElementById("searchBooking").value.trim().toLowerCase();
-  const listEl = document.getElementById("bookingsList");
-
-  const filtered = (appState.bookings || []).filter(b => {
-    if (filterDate !== "ALL" && b.date !== filterDate) return false;
-    if (statusFilter !== "ALL" && (b.status || "pending") !== statusFilter) return false;
-    if (query) {
-      const hay = [b.time, b.teamName, b.contactName, b.phone, b.notes, b.discountReason, (b.playerNames || []).join(" ")].join(" ").toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
+  const dateFilter = document.getElementById("filterDate").value;
+  const search = document.getElementById("searchBooking").value.toLowerCase().trim();
+  const list = (appState.bookings || []).filter(b => {
+    const matchDate = dateFilter === "ALL" || b.date === dateFilter;
+    const matchStatus = statusFilter === "ALL" || (b.status || "pending") === statusFilter;
+    const hay = [b.teamName, b.contactName, b.phone, b.time, b.notes, (b.playerNames || []).join(" ")].join(" ").toLowerCase();
+    return matchDate && matchStatus && (!search || hay.includes(search));
   });
 
-  document.getElementById("bookingsCountLabel").textContent = filtered.length;
-  if (filtered.length === 0) {
-    listEl.innerHTML = "<div style='text-align:center;color:var(--muted);padding:20px;'>Δεν βρέθηκαν κρατήσεις για αυτό το φίλτρο.</div>";
+  document.getElementById("bookingsCountLabel").textContent = (appState.bookings || []).length;
+  const container = document.getElementById("bookingsList");
+  if (list.length === 0) {
+    container.innerHTML = "<div style='text-align:center;color:var(--muted);padding:18px;'>Δεν βρέθηκαν κρατήσεις με αυτά τα φίλτρα.</div>";
     return;
   }
 
-  listEl.innerHTML = filtered.map(b => {
-    const count = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
+  container.innerHTML = list.map(b => {
+    const status = b.status || "pending";
+    const cardCls = status === "checked-in" ? "checked-in" : status === "cancelled" ? "cancelled" : "";
+    const badgeCls = status === "checked-in" ? "done" : status === "cancelled" ? "cancel" : "";
+    const badgeText = status === "checked-in" ? "✅ Checked-In" : status === "cancelled" ? "✕ Ακυρωμένη" : "🕒 Εκκρεμεί";
+    const totalPlayers = (Number(b.u15Count || 0) + Number(b.o15Count || 0) + Number(b.teacherCount || 0)) || (b.playerNames ? b.playerNames.length : 0);
     const pricing = getBookingEstimatedPrice(b);
-    const lateFeeEstimate = getLateFeeForBooking(b);
-    const st = b.status || "pending";
-    const cardCls = st === "checked-in" ? "checked-in" : st === "cancelled" ? "cancelled" : "";
-    const badgeCls = st === "checked-in" ? "done" : st === "cancelled" ? "cancel" : "";
-    const badgeTxt = st === "checked-in" ? "✓ CHECKED IN" : st === "cancelled" ? "✕ ΑΚΥΡΩΜΕΝΗ" : "ΕΚΚΡΕΜΕΙ";
-    const cleanPhone = (b.phone || "").replace(/[^0-9+]/g, "");
-    const playersHtml = (Array.isArray(b.playerNames) && b.playerNames.length) ? "<div style='font-size:12px;color:var(--sky);'>👤 Παίκτες: " + b.playerNames.join(", ") + "</div>" : "";
-    const discHtml = pricing.label
-      ? "<div style='font-size:12px;color:var(--gold);font-weight:700;'>🏷️ Έκπτωση Κράτησης: " + pricing.label + (b.discountReason ? " (" + b.discountReason + ")" : "") + "</div>"
-      : "";
-    const lateFeeHtml = lateFeeEstimate.amount > 0 && st !== "checked-in"
-      ? "<div style='font-size:12px;color:#fbbf24;font-weight:700;'>⏱️ Εκτιμώμενη χρέωση καθυστέρησης: +" + formatEuro(lateFeeEstimate.amount) + " (" + lateFeeEstimate.lateMinutes + " λεπτά)</div>"
-      : "";
-    const notesHtml = b.notes ? "<div style='font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.22);padding:6px 8px;border-radius:6px;'>" + b.notes + "</div>" : "";
-    const callBtn = cleanPhone ? "<a class='btn btn-secondary btn-xs' href='tel:" + cleanPhone + "' style='text-decoration:none;'>📞 Κλήση</a>" : "";
-    const checkinActionBtn = st === "checked-in"
-      ? "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByBookingId(\"" + b.id + "\")'>↩ Undo Check-In</button>"
-      : "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>✍️ POS Check-In</button>";
+    const lateFee = status === "pending" ? getLateFeeForBooking(b) : { amount: 0, lateMinutes: 0 };
+    const priceWithLateFee = Math.round((pricing.finalTotal + lateFee.amount) * 100) / 100;
+    const discBadge = pricing.label ? " <span class='badge'>🏷️ " + pricing.label + "</span>" : "";
+    const lateFeeBadge = lateFee.amount > 0 ? " <span class='badge cancel'>⏱️ +" + formatEuro(lateFee.amount) + " καθυστ. (" + lateFee.lateMinutes + "')</span>" : "";
+    const namesPreview = (b.playerNames && b.playerNames.length) ? b.playerNames.join(", ") : (b.notes || "");
+
+    const actionButtons = status === "checked-in"
+      ? "<button type='button' class='btn-danger-outline btn-xs' onclick='undoCheckInByBookingId(\"" + b.id + "\")'>↺ Αναίρεση Check-In</button>"
+      : "<button type='button' class='btn-emerald btn-xs' onclick='loadBookingIntoCheckin(\"" + b.id + "\")'>Check-In</button>";
 
     return "<div class='booking-card " + cardCls + "'>" +
       "<div class='booking-top'>" +
         "<div>" +
-          "<div style='font-weight:800;font-size:15px;'>" + b.time + " — " + (b.contactName || b.teamName) + "</div>" +
-          "<div style='font-size:12px;color:var(--muted);'>📅 " + b.date + " • 👥 " + count + " παίκτες (~" + formatEuro(pricing.finalTotal) + ") • 📞 " + (b.phone || "—") + "</div>" +
+          "<div style='font-size:15px;font-weight:900;color:var(--gold);'>" + b.time + " — " + (b.contactName || b.teamName) + "</div>" +
+          "<div style='font-size:12px;color:var(--muted);'>" + b.date + " • " + totalPlayers + " παίκτες (~" + formatEuro(priceWithLateFee) + ") • 📞 " + (b.phone || "—") + discBadge + lateFeeBadge + "</div>" +
         "</div>" +
-        "<span class='badge " + badgeCls + "'>" + badgeTxt + "</span>" +
+        "<span class='badge " + badgeCls + "'>" + badgeText + "</span>" +
       "</div>" +
-      playersHtml + discHtml + lateFeeHtml + notesHtml +
-      "<div style='display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;'>" +
-        callBtn +
-        "<button type='button' class='btn-violet btn-xs' onclick='quickSwapFromBooking(\"" + b.id + "\")'>⇄ Ώρα</button>" +
-        "<button type='button' class='btn-gold btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
+      (namesPreview ? "<div style='font-size:12px;color:#cbd5e1;'>" + namesPreview + "</div>" : "") +
+      "<div style='display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;'>" +
+        "<button type='button' class='btn-secondary btn-xs' onclick='openEditBookingModal(\"" + b.id + "\")'>✏️ Επεξεργασία</button>" +
+        actionButtons +
         "<button type='button' class='btn-danger-outline btn-xs' onclick='deleteBooking(\"" + b.id + "\")'>🗑️</button>" +
-        checkinActionBtn +
       "</div>" +
     "</div>";
   }).join("");
 }
 
-function quickSwapFromBooking(id) { openSwapModal(); document.getElementById("swapBkA").value = id; }
-
 function openEditBookingModal(id) {
-  const bk = (appState.bookings || []).find(b => b.id === id);
+  const bk = appState.bookings.find(b => b.id === id);
   if (!bk) return;
   document.getElementById("editBkId").value = bk.id;
   document.getElementById("editBkDate").value = bk.date || "2026-12-12";
@@ -3709,7 +4042,7 @@ function openEditBookingModal(id) {
   document.getElementById("editBkDiscountType").value = bk.discountType || "none";
   document.getElementById("editBkDiscountValue").value = Number(bk.discountValue || 0);
   document.getElementById("editBkDiscountReason").value = bk.discountReason || "";
-  document.getElementById("editBkPlayers").value = Array.isArray(bk.playerNames) ? bk.playerNames.join(", ") : "";
+  document.getElementById("editBkPlayers").value = (bk.playerNames || []).join(", ");
   document.getElementById("editBkPhotobooth").checked = !!bk.photobooth;
   document.getElementById("editBkCashReceived").value = "";
   document.getElementById("editBkNotes").value = bk.notes || "";
@@ -3721,18 +4054,15 @@ function closeEditBookingModal() { document.getElementById("editBookingModal").c
 
 function saveEditedBooking() {
   const id = document.getElementById("editBkId").value;
-  const playersRaw = document.getElementById("editBkPlayers").value;
-  const playerNames = playersRaw.split(",").map(s => s.trim()).filter(Boolean);
-  const contactName = document.getElementById("editBkContact").value.trim() || "Ομάδα";
-  const teamName = document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + contactName.split(" ")[0]);
-  const newStatus = document.getElementById("editBkStatus").value;
-
-  appState.bookings = (appState.bookings || []).map(b => b.id !== id ? b : Object.assign({}, b, {
-    date: document.getElementById("editBkDate").value || b.date,
-    time: document.getElementById("editBkTime").value || b.time,
-    contactName: contactName, teamName: teamName,
+  const rawPlayers = document.getElementById("editBkPlayers").value.trim();
+  const playerNames = rawPlayers ? rawPlayers.split(",").map(s => s.trim()).filter(Boolean) : [];
+  const updated = {
+    date: document.getElementById("editBkDate").value,
+    time: document.getElementById("editBkTime").value,
+    contactName: document.getElementById("editBkContact").value.trim(),
+    teamName: document.getElementById("editBkTeam").value.trim() || ("Ομάδα " + document.getElementById("editBkContact").value.trim()),
     phone: document.getElementById("editBkPhone").value.trim(),
-    status: newStatus,
+    status: document.getElementById("editBkStatus").value,
     u15Count: Number(document.getElementById("editBkU15").value || 0),
     o15Count: Number(document.getElementById("editBkO15").value || 0),
     teacherCount: Number(document.getElementById("editBkTeacher").value || 0),
@@ -3742,322 +4072,310 @@ function saveEditedBooking() {
     playerNames: playerNames,
     photobooth: document.getElementById("editBkPhotobooth").checked,
     notes: document.getElementById("editBkNotes").value.trim()
-  })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-
-  if (newStatus !== "checked-in") {
-    appState.checkins = (appState.checkins || []).filter(c => c.bookingId !== id);
-  }
+  };
+  appState.bookings = appState.bookings.map(b => b.id === id ? Object.assign({}, b, updated) : b).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   closeEditBookingModal();
   pushToCloud();
 }
 
 function addManualBooking() {
-  const date = document.getElementById("newBkDate").value;
-  const time = document.getElementById("newBkTime").value;
   const name = document.getElementById("newBkName").value.trim() || "Νέα Ομάδα";
-  const phone = document.getElementById("newBkPhone").value.trim();
-  const u15 = Number(document.getElementById("newBkU15").value || 0);
-  const o15 = Number(document.getElementById("newBkO15").value || 0);
-  const discountType = document.getElementById("newBkDiscountType").value || "none";
-  const discountValue = Number(document.getElementById("newBkDiscountValue").value || 0);
-  const playerNames = document.getElementById("newBkPlayers").value.split(",").map(s => s.trim()).filter(Boolean);
-  const notes = document.getElementById("newBkNotes").value.trim();
-  const newBk = {
-    id: "bk_" + Date.now(), date: date, time: time, teamName: "Ομάδα " + name.split(" ")[0], contactName: name,
-    phone: phone, u15Count: u15, o15Count: o15, teacherCount: 0, photobooth: false,
-    discountType: discountType, discountValue: discountValue, discountReason: "",
-    playerNames: playerNames, notes: notes, status: "pending"
+  const rawPlayers = document.getElementById("newBkPlayers").value.trim();
+  const bk = {
+    id: "bk_" + Date.now(),
+    date: document.getElementById("newBkDate").value,
+    time: document.getElementById("newBkTime").value,
+    teamName: "Ομάδα " + name,
+    contactName: name,
+    phone: document.getElementById("newBkPhone").value.trim(),
+    u15Count: Number(document.getElementById("newBkU15").value || 0),
+    o15Count: Number(document.getElementById("newBkO15").value || 0),
+    teacherCount: 0,
+    discountType: document.getElementById("newBkDiscountType").value || "none",
+    discountValue: Number(document.getElementById("newBkDiscountValue").value || 0),
+    discountReason: "",
+    photobooth: false,
+    playerNames: rawPlayers ? rawPlayers.split(",").map(s => s.trim()).filter(Boolean) : [],
+    notes: document.getElementById("newBkNotes").value.trim(),
+    status: "pending"
   };
-  appState.bookings = mergeBookings(appState.bookings, [newBk]);
-  document.getElementById("filterDate").value = date;
-  document.getElementById("newBkName").value = ""; document.getElementById("newBkPhone").value = "";
-  document.getElementById("newBkDiscountType").value = "none"; document.getElementById("newBkDiscountValue").value = "0";
-  document.getElementById("newBkPlayers").value = ""; document.getElementById("newBkNotes").value = "";
+  appState.bookings = mergeBookings(appState.bookings, [bk]);
+  document.getElementById("newBkName").value = "";
+  document.getElementById("newBkPhone").value = "";
+  document.getElementById("newBkPlayers").value = "";
+  document.getElementById("newBkNotes").value = "";
+  document.getElementById("newBkDiscountType").value = "none";
+  document.getElementById("newBkDiscountValue").value = "0";
   pushToCloud();
 }
 
 function deleteBooking(id) {
-  if (!confirm("Διαγραφή αυτής της κράτησης;")) return;
-  appState.bookings = appState.bookings.filter(b => b.id !== id);
+  if (!confirm("Σίγουρα θέλετε να διαγράψετε αυτή την κράτηση;")) return;
+  appState.bookings = (appState.bookings || []).filter(b => b.id !== id);
   pushToCloud();
 }
 
 function reloadPreloaded1212() {
   appState.bookings = mergeBookings(appState.bookings, PRELOADED_BOOKINGS);
-  document.getElementById("filterDate").value = "2026-12-12";
   pushToCloud();
-  alert("Φορτώθηκαν και συγχρονίστηκαν οι 11 κρατήσεις για 12/12/2026!");
 }
 
-function handleFileImport(event) {
-  const file = event.target.files[0];
+// ================= RESET CHECKLIST & SHIFT NOTES =================
+function renderResetChecklist() {
+  const container = document.getElementById("resetChecklistContainer");
+  const tasks = appState.resetTasks || DEFAULT_RESET_TASKS;
+  container.innerHTML = tasks.map(t =>
+    "<label class='toggle-box' style='margin-bottom:8px;" + (t.done ? "opacity:0.55;text-decoration:line-through;" : "") + "'>" +
+      "<span style='font-size:13px;'>" + t.text + "</span>" +
+      "<input type='checkbox' " + (t.done ? "checked" : "") + " onchange='toggleResetTask(\"" + t.id + "\")' />" +
+    "</label>"
+  ).join("");
+}
+
+function toggleResetTask(id) {
+  appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => t.id === id ? Object.assign({}, t, { done: !t.done }) : t);
+  pushToCloud();
+}
+
+function resetChecklistItems() {
+  appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => Object.assign({}, t, { done: false }));
+  pushToCloud();
+}
+
+function saveShiftNotes() {
+  appState.shiftNotes = document.getElementById("shiftNotesArea").value;
+  pushToCloud();
+}
+
+// ================= IMPORT / EXPORT & CSV =================
+function handleFileImport(e) {
+  const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
-    const text = e.target.result;
-    let imported = [];
+  reader.onload = function(evt) {
     try {
+      const content = evt.target.result;
       if (file.name.endsWith(".json")) {
-        const parsed = JSON.parse(text);
-        imported = Array.isArray(parsed) ? parsed : (parsed.bookings || []);
+        const parsed = JSON.parse(content);
+        const incoming = Array.isArray(parsed) ? parsed : (parsed.bookings || []);
+        appState.bookings = mergeBookings(appState.bookings, incoming);
       } else {
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
-        const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
-          const clean = cols.map(c => c.replace(/^"|"$/g, "").trim());
-          if (clean.length < 2) continue;
-          if (headers[0] === "ΩΡΑ") {
-            const time = clean[0], contact = clean[1];
-            if (!time || !contact) continue;
-            const pList = (clean[4] || "").split(/[,.]/).map(s => s.trim()).filter(Boolean);
-            imported.push({
-              id: "bk_csv_" + time.replace(":", "") + "_" + i,
-              date: document.getElementById("filterDate").value !== "ALL" ? document.getElementById("filterDate").value : "2026-12-12",
-              time: time, teamName: "Ομάδα " + contact.split(" ")[0], contactName: contact,
-              phone: (clean[2] || "").replace(/^30/, ""), u15Count: Number(clean[3] || 4), o15Count: 0, teacherCount: 0,
-              photobooth: false, discountType: "none", discountValue: 0, discountReason: "",
-              playerNames: pList, notes: clean[5] || "", status: "pending"
-            });
-          } else {
-            imported.push({
-              id: "bk_imp_" + Date.now() + "_" + i, date: clean[0] || "2026-12-12", time: clean[1] || "17:00",
-              teamName: clean[2] || "Ομάδα", contactName: clean[3] || clean[2] || "Ομάδα", phone: clean[4] || "",
-              u15Count: Number(clean[5] || 0), o15Count: Number(clean[6] || 0), teacherCount: Number(clean[7] || 0),
-              photobooth: ["yes", "ναι", "true", "1"].includes((clean[8] || "").toLowerCase()),
-              discountType: "none", discountValue: 0, discountReason: "",
-              notes: clean[9] || "", status: "pending"
-            });
-          }
-        }
-      }
-      if (imported.length > 0) {
+        const lines = content.split(/\r?\n/).filter(Boolean).slice(1);
+        const imported = lines.map((line, idx) => {
+          const cols = line.split(",");
+          return {
+            id: "csv_" + Date.now() + "_" + idx,
+            date: (cols[0] || "2026-12-12").trim(), time: (cols[1] || "17:00").trim(),
+            contactName: (cols[2] || "Ομάδα").trim(), teamName: (cols[2] || "Ομάδα").trim(),
+            phone: (cols[3] || "").trim(), u15Count: Number(cols[4] || 4),
+            o15Count: Number(cols[5] || 0), teacherCount: 0, photobooth: false,
+            discountType: "none", discountValue: 0, discountReason: "",
+            playerNames: [], notes: (cols[6] || "").trim(), status: "pending"
+          };
+        });
         appState.bookings = mergeBookings(appState.bookings, imported);
-        document.getElementById("filterDate").value = "ALL";
-        pushToCloud();
-        alert("Εισήχθησαν επιτυχώς " + imported.length + " κρατήσεις!");
-      } else {
-        alert("Δεν βρέθηκαν έγκυρες κρατήσεις στο αρχείο.");
       }
-    } catch (err) {
-      alert("Σφάλμα ανάγνωσης αρχείου: " + err.message);
-    }
-    event.target.value = "";
+      pushToCloud();
+    } catch (err) { alert("Σφάλμα κατά την εισαγωγή του αρχείου."); }
   };
-  reader.readAsText(file, "UTF-8");
+  reader.readAsText(file);
+  e.target.value = "";
 }
 
 function exportAllData() {
   const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "kos1933_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.download = "kos1933-escape-backup.json";
   a.click();
 }
 
-// ================= RESET CHECKLIST & SHIFT NOTES =================
-function renderResetPage() {
-  const container = document.getElementById("resetChecklistContainer");
-  const tasks = appState.resetTasks || DEFAULT_RESET_TASKS;
-  container.innerHTML = tasks.map((t, idx) =>
-    "<label class='toggle-box' style='margin-bottom:8px;'>" +
-      "<span style='text-decoration:" + (t.done ? "line-through" : "none") + ";color:" + (t.done ? "var(--muted)" : "var(--text)") + ";font-size:13px;'>" + t.text + "</span>" +
-      "<input type='checkbox' " + (t.done ? "checked" : "") + " onchange='toggleResetTask(" + idx + ")' />" +
-    "</label>"
-  ).join("");
-  const notesEl = document.getElementById("shiftNotesArea");
-  if (document.activeElement !== notesEl) notesEl.value = appState.shiftNotes || "";
-}
-
-function toggleResetTask(idx) { appState.resetTasks[idx].done = !appState.resetTasks[idx].done; pushToCloud(); }
-function resetChecklistItems() { appState.resetTasks = (appState.resetTasks || DEFAULT_RESET_TASKS).map(t => Object.assign({}, t, { done: false })); pushToCloud(); }
-function saveShiftNotes() { appState.shiftNotes = document.getElementById("shiftNotesArea").value; pushToCloud(); alert("Οι σημειώσεις βάρδιας αποθηκεύτηκαν και συγχρονίστηκαν!"); }
-
-// ================= SIGNATURE PAD =================
-let drawing = false;
-function setupSignaturePad() {
-  const canvas = document.getElementById("sigCanvas");
-  const ctx = canvas.getContext("2d");
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const touch = e.touches ? e.touches[0] : e;
-    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
-  }
-  function start(e) { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-  function move(e) {
-    if (!drawing) return; e.preventDefault();
-    const p = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a"; ctx.lineTo(p.x, p.y); ctx.stroke();
-  }
-  function end() { drawing = false; }
-  canvas.addEventListener("mousedown", start); canvas.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
-  canvas.addEventListener("touchstart", start, { passive: false }); canvas.addEventListener("touchmove", move, { passive: false }); canvas.addEventListener("touchend", end);
-}
-
-function resizeSignatureCanvas() {
-  const canvas = document.getElementById("sigCanvas");
-  const ratio = Math.max(window.devicePixelRatio || 1, 1);
-  const w = canvas.offsetWidth || 320;
-  const h = 150;
-  if (canvas.width !== w * ratio) {
-    canvas.width = w * ratio; canvas.height = h * ratio; canvas.getContext("2d").scale(ratio, ratio);
-  }
-}
-
-function clearSignature() {
-  const canvas = document.getElementById("sigCanvas");
-  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+function exportCheckinsCSV() {
+  const header = "Ομάδα,Slot,Ώρα,Αρ.Φύλαξης,Παίκτες,Αλλεργίες,Photobooth,Έκπτωση,ΧρέωσηΚαθυστέρησης,ΛεπτάΚαθυστέρησης,ΠάγιαΚαθυστέρησης,ΧρέωσηΑνάΛεπτό,Μετρητά,Ρέστα,Σύνολο(€),CheckInΑπό\n";
+  const rows = (appState.checkins || []).map(c =>
+    [c.teamName, c.slot || "A", c.dateTime, c.locker, c.players.length, '"' + (c.allergies || "") + '"', c.photobooth ? "ΝΑΙ" : "ΟΧΙ", '"' + (c.discountLabel || "") + '"', Number(c.lateFeeAmount || 0), Number(c.lateMinutes || 0), Number(c.lateFeeBase || 0), Number(c.lateFeePerMinute || 0), c.cashReceived != null ? c.cashReceived : "", c.changeDue != null ? c.changeDue : "", c.total, c.checkedInBy || ""].join(",")
+  ).join("\n");
+  const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kos1933-revenue.csv";
+  a.click();
 }
 
 // ================= SYNC MODAL =================
-function openSyncModal() { document.getElementById("cfgDbUrl").value = dbUrl; document.getElementById("cfgRoomCode").value = roomCode; document.getElementById("syncModal").classList.add("show"); }
+function openSyncModal() {
+  document.getElementById("cfgDbUrl").value = dbUrl;
+  document.getElementById("cfgRoomCode").value = roomCode;
+  document.getElementById("syncModal").classList.add("show");
+}
 function closeSyncModal() { document.getElementById("syncModal").classList.remove("show"); }
 function saveSyncSettings() {
   dbUrl = document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL;
   roomCode = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
-  localStorage.setItem("kos1933_dbUrl", dbUrl); localStorage.setItem("kos1933_roomCode", roomCode);
-  closeSyncModal(); pushToCloud();
+  localStorage.setItem("kos1933_dbUrl", dbUrl);
+  localStorage.setItem("kos1933_roomCode", roomCode);
+  closeSyncModal();
+  pullFromCloud();
 }
 async function testFirebaseConnection() {
   const out = document.getElementById("diagOutput");
-  const cleanUrl = (document.getElementById("cfgDbUrl").value.trim() || DEFAULT_DB_URL).replace(/\/+$/, "");
-  const code = document.getElementById("cfgRoomCode").value.trim() || "KOS1933-XMAS";
+  const url = document.getElementById("cfgDbUrl").value.trim().replace(/\/+$/, "");
   out.textContent = "Έλεγχος σύνδεσης...";
   try {
-    const res = await fetch(cleanUrl + "/rooms/" + encodeURIComponent(code) + ".json");
-    if (res.ok) out.innerHTML = "<span style='color:#10b981;font-weight:800;'>✅ Επιτυχής σύνδεση (HTTP " + res.status + " OK)!</span>";
-    else if (res.status === 401 || res.status === 403) out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Σφάλμα Δικαιωμάτων (HTTP " + res.status + ")</span>";
-    else out.innerHTML = "<span style='color:#f59e0b;font-weight:800;'>⚠️ Απάντηση HTTP " + res.status + "</span>";
+    const res = await fetch(url + "/rooms/" + encodeURIComponent(document.getElementById("cfgRoomCode").value.trim()) + ".json");
+    if (res.ok) out.innerHTML = "✅ <strong style='color:var(--emerald);'>Επιτυχής σύνδεση!</strong> HTTP " + res.status;
+    else out.innerHTML = "❌ <strong style='color:var(--crimson);'>Σφάλμα HTTP " + res.status + "</strong>";
   } catch (err) {
-    out.innerHTML = "<span style='color:#f43f5e;font-weight:800;'>❌ Αποτυχία Δικτύου:</span> " + err.message;
+    out.innerHTML = "❌ Αδυναμία σύνδεσης: " + err.message;
   }
 }
 
-// ================= MASTER UI RENDER =================
+// ================= SIGNATURE PAD =================
+const sigCanvas = document.getElementById("sigCanvas");
+const sigCtx = sigCanvas.getContext("2d");
+let drawing = false;
+function resizeSignatureCanvas() {
+  const rect = sigCanvas.getBoundingClientRect();
+  if (rect.width === 0) return;
+  sigCanvas.width = rect.width;
+  sigCanvas.height = 150;
+  sigCtx.strokeStyle = "#0f172a";
+  sigCtx.lineWidth = 2.5;
+  sigCtx.lineCap = "round";
+}
+function getPos(e) {
+  const rect = sigCanvas.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+}
+sigCanvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
+sigCanvas.addEventListener("pointermove", e => { if (!drawing) return; const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
+window.addEventListener("pointerup", () => { drawing = false; });
+function clearSignature() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+
+// ================= RENDER ALL =================
 function renderAll() {
-  applyRoleLockdownUI();
+  updateTimerUI();
+  applyRoomScreenCustomization();
   renderDualTeamsCards();
   renderWaitingRoom();
-  renderBookings();
-  renderCheckinsHistory();
-  renderResetPage();
-  renderSoundboard();
-  applyRoomScreenCustomization();
+  renderCodeTemplates();
   renderRoomCodeChallengeUI();
-  updateTimerUI();
 
-  const audioCfg = appState.roomAudio || {};
-  const trackStatusEl = document.getElementById("mainTrackStatus");
-  if (trackStatusEl) {
-    trackStatusEl.textContent = audioCfg.mainTrackPlaying
-      ? "🟢 Παίζει τώρα στην Οθόνη (" + (audioCfg.targetRoom === "ALL" ? "Όλα τα Δωμάτια" : audioCfg.targetRoom === "room1" ? "Δωμ. 1" : "Δωμ. 2") + ")"
-      : "⏸ Σταματημένο";
-    trackStatusEl.style.color = audioCfg.mainTrackPlaying ? "var(--emerald)" : "var(--text)";
-  }
-  const presetSel = document.getElementById("mainTrackPresetSelect");
-  if (presetSel && document.activeElement !== presetSel) presetSel.value = audioCfg.mainTrackPreset || "synth_horror";
-  const volSlider = document.getElementById("mainMusicVolume");
-  if (volSlider && document.activeElement !== volSlider) volSlider.value = audioCfg.volume != null ? audioCfg.volume : 65;
-  const targetRoomSel = document.getElementById("audioTargetRoomSelect");
-  if (targetRoomSel && document.activeElement !== targetRoomSel) targetRoomSel.value = audioCfg.targetRoom || "ALL";
+  const team = appState.activeTeam;
+  const activeStage = getSelectedSlot() === "B" ? (appState.stageB || 0) : (appState.stageA || 0);
+  document.getElementById("activeTeamBadge").textContent = team ? (team.teamName + " • Φύλαξη " + team.locker) : "Καμία ενεργή ομάδα";
 
-  syncRoomAudioPlayback();
-
-  const overlay = document.getElementById("roomDisplayOverlay");
-  const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
-
-  const incomingStopId = Number(audioCfg.sfxStopId || 0);
-  if (incomingStopId > lastHandledSfxStopId) {
-    lastHandledSfxStopId = incomingStopId;
-    if (isRoomDisplayOpen) stopActiveEffectsLocally();
-  }
-
-  const incomingTriggerId = Number(audioCfg.sfxTriggerId || 0);
-  if (isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
-    lastPlayedSfxTriggerId = incomingTriggerId;
-    const sfxItem = audioCfg.sfxItem;
-    const sfxTargetRoom = (sfxItem && sfxItem.targetRoom) ? sfxItem.targetRoom : (audioCfg.targetRoom || "ALL");
-    if (sfxTargetRoom === "ALL" || sfxTargetRoom === activeRoomDisplayId) playSoundEffectLocally(sfxItem);
-  } else if (!isRoomDisplayOpen && incomingTriggerId > lastPlayedSfxTriggerId) {
-    lastPlayedSfxTriggerId = incomingTriggerId;
-  }
-
-  const curStage = getSelectedSlot() === "B" ? Number(appState.stageB || 0) : Number(appState.stageA || 0);
-  document.querySelectorAll(".stage-btn").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.dataset.stage) === curStage);
-  });
-
-  const cc = ensureCodeChallengeState();
-  const ccTarget = cc.targetRoom || "ALL";
-  const codeChallengeActiveHere = isRoomDisplayOpen && cc.phase !== "idle" && (ccTarget === "ALL" || ccTarget === activeRoomDisplayId);
-
-  const hintEl = document.getElementById("activeHintBanner");
-  const rdHintEl = document.getElementById("rdHintBox");
-  const screenCfg = (appState.screenConfigs && appState.screenConfigs[activeRoomDisplayId]) || DEFAULT_SCREEN_CONFIGS[activeRoomDisplayId];
-  const hintTarget = appState.liveHintTarget || "ALL";
-  const showHintOnThisRoom = !codeChallengeActiveHere && (screenCfg.showHints !== false) && (hintTarget === "ALL" || hintTarget === activeRoomDisplayId);
-
-  if (appState.liveHint) {
-    hintEl.style.display = "block";
-    hintEl.innerHTML = "<strong>📢 Ενεργό Hint στην Οθόνη:</strong> " + appState.liveHint;
-    if (rdHintEl) {
-      if (showHintOnThisRoom) { rdHintEl.classList.add("show"); rdHintEl.textContent = appState.liveHint; }
-      else { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
-    }
-  } else {
-    hintEl.style.display = "none";
-    if (rdHintEl) { rdHintEl.classList.remove("show"); rdHintEl.textContent = ""; }
-  }
-
-  const histBox = document.getElementById("hintHistoryBox");
-  const hist = appState.hintHistory || [];
-  if (hist.length > 0) {
-    histBox.innerHTML = "<div style='font-size:11px;color:var(--muted);margin-bottom:4px;'>Πρόσφατα Hints:</div>" +
-      hist.slice(0, 3).map(h => "<div style='font-size:11px;color:#cbd5e1;padding:4px 8px;background:var(--surface-2);border-radius:6px;margin-bottom:4px;'>• " + h.text + "</div>").join("");
-  } else {
-    histBox.innerHTML = "";
-  }
-
-  const activeSlots = [
-    appState.activeTeamA ? ("🅰️ " + appState.activeTeamA.teamName + " [" + (STAGE_NAMES[appState.stageA || 0] || "") + "]") : null,
-    appState.activeTeamB ? ("🅱️ " + appState.activeTeamB.teamName + " [" + (STAGE_NAMES[appState.stageB || 0] || "") + "]") : null
-  ].filter(Boolean);
-  document.getElementById("activeTeamBadge").textContent = activeSlots.length > 0 ? activeSlots.join(" • ") : "Καμία ενεργή ομάδα";
-
+  const hasAllergyA = appState.activeTeamA && appState.activeTeamA.allergies && !appState.activeTeamA.allergies.toLowerCase().includes("καμία");
+  const hasAllergyB = appState.activeTeamB && appState.activeTeamB.allergies && !appState.activeTeamB.allergies.toLowerCase().includes("καμία");
   const banner = document.getElementById("allergyBanner");
-  const bannerTxt = document.getElementById("allergyBannerText");
-  const allergyAlerts = [];
-  if (appState.activeTeamA && appState.activeTeamA.allergies && !appState.activeTeamA.allergies.toLowerCase().includes("καμία")) {
-    allergyAlerts.push("🅰️ " + appState.activeTeamA.teamName + " (Φύλαξη " + appState.activeTeamA.locker + "): " + appState.activeTeamA.allergies);
-  }
-  if (appState.activeTeamB && appState.activeTeamB.allergies && !appState.activeTeamB.allergies.toLowerCase().includes("καμία")) {
-    allergyAlerts.push("🅱️ " + appState.activeTeamB.teamName + " (Φύλαξη " + appState.activeTeamB.locker + "): " + appState.activeTeamB.allergies);
-  }
-  if (allergyAlerts.length > 0) {
+  if (hasAllergyA || hasAllergyB) {
     banner.classList.add("show");
-    bannerTxt.innerHTML = allergyAlerts.join("<br>");
+    const msgs = [];
+    if (hasAllergyA) msgs.push("🅰️ " + appState.activeTeamA.teamName + ": <strong>" + appState.activeTeamA.allergies + "</strong>");
+    if (hasAllergyB) msgs.push("🅱️ " + appState.activeTeamB.teamName + ": <strong>" + appState.activeTeamB.allergies + "</strong>");
+    document.getElementById("allergyBannerText").innerHTML = msgs.join("<br>");
   } else {
     banner.classList.remove("show");
   }
 
-  const totalBookings = (appState.bookings || []).filter(b => (b.status || "pending") !== "cancelled").length;
+  document.querySelectorAll(".stage-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.stage) === Number(activeStage));
+  });
+
+  const hintBanner = document.getElementById("activeHintBanner");
+  const rdHint = document.getElementById("rdHintBox");
+  const hintTarget = appState.liveHintTarget || "ALL";
+  const cc = ensureCodeChallengeState();
+  const cfg = (appState.screenConfigs && appState.screenConfigs[activeRoomDisplayId]) || DEFAULT_SCREEN_CONFIGS[activeRoomDisplayId];
+  if (appState.liveHint) {
+    hintBanner.style.display = "block";
+    hintBanner.textContent = "📺 Προβάλλεται (" + (hintTarget === "room1" ? "Δωμ. 1" : hintTarget === "room2" ? "Δωμ. 2" : "Όλα") + "): " + appState.liveHint;
+    if (cc.phase === "idle" && cfg.showHints !== false && (hintTarget === "ALL" || hintTarget === activeRoomDisplayId)) {
+      rdHint.textContent = appState.liveHint;
+      rdHint.classList.add("show");
+    } else {
+      rdHint.classList.remove("show");
+    }
+  } else {
+    hintBanner.style.display = "none";
+    rdHint.classList.remove("show");
+  }
+
+  const audioCfg = appState.roomAudio || {};
+  const mainTrackStatus = document.getElementById("mainTrackStatus");
+  if (mainTrackStatus) {
+    const tRoom = getRoomBadgeLabel(audioCfg.targetRoom || "ALL");
+    mainTrackStatus.textContent = audioCfg.mainTrackPlaying
+      ? ("🟢 Παίζει (" + tRoom + ") • Ένταση " + (audioCfg.volume != null ? audioCfg.volume : 65) + "%")
+      : ("⏸ Σταματημένο (" + tRoom + ")");
+  }
+  const targetSel = document.getElementById("audioTargetRoomSelect");
+  if (targetSel && document.activeElement !== targetSel) targetSel.value = audioCfg.targetRoom || "ALL";
+  const presetSel = document.getElementById("mainTrackPresetSelect");
+  if (presetSel && document.activeElement !== presetSel) presetSel.value = audioCfg.mainTrackPreset || "synth_horror";
+  const volSlider = document.getElementById("mainMusicVolume");
+  if (volSlider && document.activeElement !== volSlider) volSlider.value = audioCfg.volume != null ? audioCfg.volume : 65;
+
+  renderSoundboard();
+  syncRoomAudioPlayback();
+
+  const overlay = document.getElementById("roomDisplayOverlay");
+  const isRoomDisplayOpen = overlay && overlay.classList.contains("show");
+  const incomingStop = Number(audioCfg.sfxStopId || 0);
+  if (incomingStop > lastHandledSfxStopId) {
+    lastHandledSfxStopId = incomingStop;
+    stopActiveEffectsLocally();
+  }
+  const incomingTrigger = Number(audioCfg.sfxTriggerId || 0);
+  if (incomingTrigger > lastPlayedSfxTriggerId) {
+    lastPlayedSfxTriggerId = incomingTrigger;
+    const itemTarget = (audioCfg.sfxItem && audioCfg.sfxItem.targetRoom) || "ALL";
+    if (isRoomDisplayOpen && (itemTarget === "ALL" || itemTarget === activeRoomDisplayId)) {
+      playSoundEffectLocally(audioCfg.sfxItem);
+    }
+  }
+
+  const hhBox = document.getElementById("hintHistoryBox");
+  if (hhBox) {
+    hhBox.innerHTML = (appState.hintHistory || []).slice(0, 3).map(h =>
+      "<div style='font-size:11px;color:var(--muted);padding:3px 0;border-bottom:1px solid var(--border);'>" + h.text + "</div>"
+    ).join("");
+  }
+
   const totalCheckins = (appState.checkins || []).length;
-  const totalPlayers = (appState.checkins || []).reduce((sum, c) => sum + (c.players ? c.players.length : 0), 0);
-  const totalRevenue = (appState.checkins || []).reduce((sum, c) => sum + Number(c.total || 0), 0);
-  document.getElementById("kpiBookings").textContent = totalBookings;
+  const totalPlayers = (appState.checkins || []).reduce((s, c) => s + (c.players ? c.players.length : 0), 0);
+  const totalRev = (appState.checkins || []).reduce((s, c) => s + Number(c.total || 0), 0);
+  document.getElementById("kpiBookings").textContent = (appState.bookings || []).length;
   document.getElementById("kpiCheckins").textContent = totalCheckins;
   document.getElementById("kpiPlayers").textContent = totalPlayers;
-  document.getElementById("kpiRevenue").textContent = formatEuro(totalRevenue);
+  document.getElementById("kpiRevenue").textContent = formatEuro(totalRev);
+
+  renderBookings();
+  renderCheckinsHistory();
+  renderResetChecklist();
+  renderStaffUsersList();
+  renderRolePermissionsMatrix();
+
+  const notesEl = document.getElementById("shiftNotesArea");
+  if (notesEl && document.activeElement !== notesEl) notesEl.value = appState.shiftNotes || "";
+
+  if ((appState.checkins || []).length > 0 && document.getElementById("receiptContent").textContent.includes("Δεν έχει ολοκληρωθεί")) {
+    renderReceipt(appState.checkins[0]);
+  }
 }
 
+// ================= INIT =================
+initPwaManifestAndInstall();
 buildPlayerInputs();
-setupSignaturePad();
 bindPinKeypadEvents();
 loadLocalState();
+applyRoleLockdownUI();
 renderAll();
 recalcTotal();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
-setInterval(pullFromCloud, 4000);
+setInterval(pullFromCloud, 2500);
 </script>
 </body>
 </html>
