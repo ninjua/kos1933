@@ -425,6 +425,20 @@
     font-weight: 800; line-height: 1.25; color: #ffffff; display: none;
   }
   .rd-hint-box.show { display: block; }
+  /* Projection mapping surfaces: normalized SVG geometry fills the projector output. */
+  #mappingSvg { position:fixed; inset:0; width:100vw; height:100vh; z-index:9998; pointer-events:none; overflow:visible; }
+  #mappingSvg .map-shape { vector-effect:non-scaling-stroke; stroke:#fbbf24; stroke-width:3; fill:rgba(245,158,11,.22); filter:drop-shadow(0 0 12px rgba(245,158,11,.95)); }
+  #mappingSvg .map-shape.pulse { animation:mapGlow 1.2s ease-in-out infinite; }
+  #mappingSvg .map-label { fill:#fff; font: bold 22px Arial,sans-serif; paint-order:stroke; stroke:#000; stroke-width:5px; }
+  #mappingSvg.editor { pointer-events:auto; touch-action:none; cursor:crosshair; background:rgba(0,0,0,.03); }
+  #mappingSvg.editor .map-shape { fill:rgba(56,189,248,.18); stroke:#38bdf8; stroke-width:2; }
+  #mappingSvg .map-handle { fill:#fff; stroke:#0284c7; stroke-width:2; vector-effect:non-scaling-stroke; cursor:grab; }
+  @keyframes mapGlow { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+  /* Projector spotlight: a clear visual callout for any physical room prop. */
+  .rd-projector-item { display:none; position:relative; z-index:2; margin-top:28px; max-width:94vw; padding:22px 34px; border:4px solid #f59e0b; border-radius:22px; color:#fff; background:rgba(8,12,22,.88); box-shadow:0 0 24px rgba(245,158,11,.75), inset 0 0 18px rgba(245,158,11,.15); font-size:clamp(34px,7vw,82px); font-weight:1000; line-height:1.12; text-transform:uppercase; overflow-wrap:anywhere; animation:projectorPulse 1.5s ease-in-out infinite; }
+  .rd-projector-item.show { display:block; }
+  .rd-projector-caption { display:block; margin-top:10px; font-size:clamp(13px,2vw,20px); letter-spacing:3px; color:#fcd34d; }
+  @keyframes projectorPulse { 0%,100% { transform:scale(1); box-shadow:0 0 18px rgba(245,158,11,.55); } 50% { transform:scale(1.025); box-shadow:0 0 42px rgba(245,158,11,.95); } }
 
   /* ROOM CODE CHALLENGE & REVEALED HINT OVERLAY */
   .rd-code-panel {
@@ -600,10 +614,13 @@
   </div>
 </div>
 
+<svg id="mappingSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Projection mapping output"></svg>
+
 <!-- PITCH BLACK ROOM DISPLAY: TIMER + HINTS + CODE->HINT FLOW -->
 <div id="roomDisplayOverlay" class="room-display-overlay" onclick="unlockRoomAudio()">
   <div id="rdTimerBig" class="rd-timer">45:00</div>
   <div id="rdHintBox" class="rd-hint-box"></div>
+  <div id="rdProjectorItem" class="rd-projector-item"><span id="rdProjectorItemName"></span><span class="rd-projector-caption">★ ΣΤΟΧΟΣ / OBJECT SPOTLIGHT ★</span></div>
 
   <!-- CODE CHALLENGE PANEL ON ROOM SCREEN -->
   <div id="rdCodePanel" class="rd-code-panel" onclick="event.stopPropagation()">
@@ -735,6 +752,36 @@
           <button type="button" class="btn-gold" onclick="pauseTimer()">⏸ Παύση</button>
           <button type="button" class="btn-secondary" onclick="addSeconds(300)">+5 Λεπτά</button>
           <button type="button" class="btn-secondary" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.4);border-radius:12px;">
+        <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px;">🎯 Projector Spotlight — Επιλογή αντικειμένου στον χώρο</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><label>Αντικείμενο που θα επισημανθεί</label><input id="projectorItemInput" type="text" maxlength="90" placeholder="π.χ. Κόκκινο συρτάρι, παλιό ρολόι, κλειδί..." /></div>
+          <div><label>Οθόνη / Δωμάτιο</label><select id="projectorTargetRoom"><option value="room1">📺 Δωμάτιο 1</option><option value="room2">📺 Δωμάτιο 2</option><option value="ALL">📺 Και τα δύο</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-gold" onclick="projectRoomItem()">🎯 Highlight αντικειμένου</button>
+          <button type="button" class="btn-sky" onclick="openProjectorTab()">↗ Άνοιγμα νέας καρτέλας Projector στον PC</button>
+          <button type="button" class="btn-secondary" onclick="clearProjectorItem()">✕ Καθαρισμός</button>
+        </div>
+        <div id="projectorStatus" style="font-size:11px;color:var(--muted);margin-top:7px;">Το επιλεγμένο αντικείμενο εμφανίζεται με έντονο παλλόμενο πλαίσιο στην οθόνη προβολής.</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);">
+          <div style="font-weight:900;font-size:12px;margin-bottom:6px;">🧩 Πραγματικό Projection Mapping</div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div><label>Όνομα επιφάνειας / αντικειμένου</label><input id="mapSurfaceName" maxlength="60" placeholder="π.χ. Ρολόι τοίχου" /></div>
+            <div><label>Αποθηκευμένη επιφάνεια</label><select id="mapSurfaceSelect" onchange="selectMappedSurface(this.value)"><option value="">— Επιλογή —</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn-sky" onclick="startMappingCalibration()">✚ Νέα επιφάνεια / Calibration</button>
+            <button type="button" class="btn-secondary" onclick="toggleMappingEditor()">✎ Επεξεργασία σημείων</button>
+            <button type="button" class="btn-secondary" onclick="deleteMappedSurface()">🗑 Διαγραφή</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-gold" onclick="triggerMappedSurface()">▣ Προβολή επιλεγμένου αντικειμένου</button>
+            <button type="button" class="btn-secondary" onclick="clearMappedSurface()">Καθαρισμός mapping</button>
+          </div>
+          <div id="mappingStatus" style="font-size:11px;color:var(--muted);margin-top:7px;">Άνοιξε το Projector tab στον υπολογιστή, πάτησε «Νέα επιφάνεια» και σύρε τις γωνίες ώστε να συμπέσουν με το πραγματικό αντικείμενο. Αποθήκευσε και μετά ενεργοποίησέ το από το κινητό.</div>
         </div>
       </div>
     </div>
@@ -1811,6 +1858,7 @@ let appState = {
   stage: 0,
   liveHint: "",
   liveHintTarget: "ALL",
+  projector: { item: "", targetRoom: "room1", active: false, triggerId: 0, surfaces: [], activeSurfaceId: "", editMode: false },
   hintHistory: [],
   codeTemplates: JSON.parse(JSON.stringify(DEFAULT_CODE_TEMPLATES)),
   codeChallenge: {
@@ -2957,6 +3005,119 @@ function saveAudioSetupSettings() {
   appState.roomAudio.customMainTrackUrl = document.getElementById("customMainTrackUrlInput").value.trim();
   closeAudioSetupModal();
   pushToCloud();
+}
+
+// ================= PROJECTOR OBJECT SPOTLIGHT =================
+function ensureProjectorState() {
+  if (!appState.projector || typeof appState.projector !== "object") appState.projector = {};
+  const p = appState.projector;
+  if (!Array.isArray(p.surfaces)) p.surfaces = [];
+  if (typeof p.activeSurfaceId !== "string") p.activeSurfaceId = "";
+  return p;
+}
+function mapStatus(msg) { const el=document.getElementById("mappingStatus"); if(el) el.textContent=msg; }
+function selectedMapSurface() { const p=ensureProjectorState(); return p.surfaces.find(x=>x.id===p.activeSurfaceId) || null; }
+function startMappingCalibration() {
+  const p=ensureProjectorState(); const name=(document.getElementById("mapSurfaceName")?.value||"").trim() || "Αντικείμενο "+(p.surfaces.length+1);
+  const surface={id:"map_"+Date.now(),name,room:document.getElementById("projectorTargetRoom")?.value||"room1",points:[[300,300],[700,300],[700,700],[300,700]]};
+  p.surfaces.push(surface); p.activeSurfaceId=surface.id; p.editMode=true; renderMapping(); renderMappingControls();
+  mapStatus("Σύρε τις 4 γωνίες πάνω στο περίγραμμα του αντικειμένου. Η γεωμετρία αποθηκεύεται αυτόματα στο κοινό δωμάτιο."); pushToCloud();
+}
+function selectMappedSurface(id) { const p=ensureProjectorState(); p.activeSurfaceId=id; renderMapping(); renderMappingControls(); }
+function toggleMappingEditor() { const p=ensureProjectorState(); if(!selectedMapSurface()){mapStatus("Επίλεξε ή δημιούργησε πρώτα μια επιφάνεια.");return;} p.editMode=!p.editMode; renderMapping(); mapStatus(p.editMode?"Επεξεργασία ενεργή: σύρε τις γωνίες. Πάτησε ξανά για κλείδωμα.":"Η επεξεργασία κλειδώθηκε."); pushToCloud(); }
+function deleteMappedSurface() { const p=ensureProjectorState(); p.surfaces=p.surfaces.filter(x=>x.id!==p.activeSurfaceId); p.activeSurfaceId=""; renderMapping(); renderMappingControls(); pushToCloud(); }
+function triggerMappedSurface() { const p=ensureProjectorState(), s=selectedMapSurface(); if(!s){mapStatus("Επίλεξε πρώτα μια αποθηκευμένη επιφάνεια.");return;} p.activeSurfaceId=s.id; p.active=true; p.item=s.name; p.targetRoom=s.room||document.getElementById("projectorTargetRoom")?.value||"room1"; p.triggerId=Date.now(); renderMapping(); pushToCloud(); mapStatus("Ενεργοποιήθηκε η προβολή: "+s.name); }
+function clearMappedSurface() { const p=ensureProjectorState(); p.active=false; p.triggerId=Date.now(); renderMapping(); pushToCloud(); mapStatus("Η προβολή αντικειμένου απενεργοποιήθηκε."); }
+function renderMappingControls() { const p=ensureProjectorState(), sel=document.getElementById("mapSurfaceSelect"); if(!sel)return; const old=p.activeSurfaceId; sel.innerHTML='<option value="">— Επιλογή —</option>'+p.surfaces.map(x=>'<option value="'+x.id.replace(/"/g,'&quot;')+'">'+String(x.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join(''); sel.value=old; }
+let mappingDragIndex=null;
+function installMappingPointerHandlers() {
+  const svg=document.getElementById("mappingSvg"); if(!svg || svg.dataset.handlers) return; svg.dataset.handlers="1";
+  svg.addEventListener("pointerdown",e=>{const h=e.target.closest?.(".map-handle"); if(!h)return; mappingDragIndex=Number(h.dataset.point); svg.setPointerCapture(e.pointerId); e.preventDefault();});
+  svg.addEventListener("pointermove",e=>{if(mappingDragIndex===null)return; const p=ensureProjectorState(), s=selectedMapSurface(); if(!s)return; const r=svg.getBoundingClientRect(); s.points[mappingDragIndex]=[Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(1000,(e.clientY-r.top)/r.height*1000))]; renderMapping();});
+  const stop=()=>{if(mappingDragIndex!==null){mappingDragIndex=null;pushToCloud();}}; svg.addEventListener("pointerup",stop); svg.addEventListener("pointercancel",stop);
+}
+function renderMapping() {
+  const svg=document.getElementById("mappingSvg"); if(!svg)return; installMappingPointerHandlers(); const p=ensureProjectorState(); const isProjector=new URLSearchParams(location.search).has("projector");
+  const show=p.active && (p.targetRoom==="ALL" || p.targetRoom===activeRoomDisplayId);
+  const s=p.surfaces.find(x=>x.id===p.activeSurfaceId);
+  if(isProjector && show && s && (s.room===activeRoomDisplayId || p.targetRoom==="ALL") && !p.editMode) {
+    const pts=s.points.map(q=>q.join(',')).join(' '); svg.innerHTML='<polygon class="map-shape pulse" points="'+pts+'"/><text class="map-label" x="'+s.points[0][0]+'" y="'+Math.max(25,s.points[0][1]-14)+'">'+String(s.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'; return;
+  }
+  if(!p.editMode || !s){svg.innerHTML='';return;}
+  const pts=s.points.map(q=>q.join(',')).join(' '); svg.innerHTML='<polygon class="map-shape" points="'+pts+'"/>'+s.points.map((q,i)=>'<circle class="map-handle" data-point="'+i+'" cx="'+q[0]+'" cy="'+q[1]+'" r="13"/>').join('');
+}
+function addProjectorToolbar() {
+  if(document.getElementById("projectorMapToolbar"))return;
+  const bar=document.createElement("div"); bar.id="projectorMapToolbar"; bar.style.cssText="position:fixed;z-index:10001;top:12px;left:12px;display:none;gap:8px;align-items:center;padding:10px;background:rgba(15,23,42,.94);border:1px solid #64748b;border-radius:10px;color:white;font:14px Arial";
+  bar.innerHTML='<input id="projectorMapName" placeholder="Όνομα αντικειμένου" style="width:160px;padding:8px"><button id="projectorMapAdd">+ Νέα επιφάνεια</button><button id="projectorMapEdit">Επεξεργασία / Κλείδωμα</button><button id="projectorMapDone">Απόκρυψη εργαλείων</button>';
+  document.body.appendChild(bar);
+  bar.querySelector("#projectorMapAdd").onclick=()=>{const p=ensureProjectorState(),name=bar.querySelector("#projectorMapName").value.trim()||"Αντικείμενο "+(p.surfaces.length+1),room=activeRoomDisplayId;const x={id:"map_"+Date.now(),name,room,points:[[300,300],[700,300],[700,700],[300,700]]};p.surfaces.push(x);p.activeSurfaceId=x.id;p.editMode=true;p.active=false;bar.style.display="flex";renderMapping();pushToCloud();};
+  bar.querySelector("#projectorMapEdit").onclick=()=>{const p=ensureProjectorState();p.editMode=!p.editMode;renderMapping();pushToCloud();};
+  bar.querySelector("#projectorMapDone").onclick=()=>{const p=ensureProjectorState();p.editMode=false;bar.style.display="none";renderMapping();pushToCloud();};
+  document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){bar.style.display=bar.style.display==="none"?"flex":"none";} });
+}
+function ensureProjectorState() {
+  if (!appState.projector || typeof appState.projector !== "object") appState.projector = {};
+  const p = appState.projector;
+  if (!Array.isArray(p.surfaces)) p.surfaces = [];
+  if (typeof p.activeSurfaceId !== "string") p.activeSurfaceId = "";
+  if (typeof p.active !== "boolean") p.active = false;
+  if (typeof p.targetRoom !== "string") p.targetRoom = "room1";
+  if (typeof p.triggerId !== "number") p.triggerId = 0;
+  if (typeof p.item !== "string") p.item = "";
+  return p;
+}
+function projectRoomItem() {
+  const item = (document.getElementById("projectorItemInput").value || "").trim();
+  if (!item) { alert("Γράψτε πρώτα το αντικείμενο που θέλετε να επισημανθεί."); return; }
+  const targetRoom = document.getElementById("projectorTargetRoom").value || "room1";
+  appState.projector = { item: item, targetRoom: targetRoom, active: true, triggerId: Date.now() };
+  const status = document.getElementById("projectorStatus");
+  if (status) status.textContent = "Στάλθηκε: «" + item + "» • " + (targetRoom === "ALL" ? "Και τα δύο δωμάτια" : targetRoom === "room1" ? "Δωμάτιο 1" : "Δωμάτιο 2");
+  pushToCloud();
+}
+function clearProjectorItem() {
+  appState.projector = { item: "", targetRoom: "ALL", active: false, triggerId: Date.now() };
+  const status = document.getElementById("projectorStatus");
+  if (status) status.textContent = "Η επισήμανση αφαιρέθηκε από τις οθόνες προβολής.";
+  pushToCloud();
+}
+function renderProjectorItem() {
+  const state = ensureProjectorState();
+  const panel = document.getElementById("rdProjectorItem");
+  const name = document.getElementById("rdProjectorItemName");
+  if (!panel || !name) return;
+  const visible = !!state.active && !!state.item && ((state.targetRoom || "ALL") === "ALL" || state.targetRoom === activeRoomDisplayId);
+  panel.classList.toggle("show", visible);
+  name.textContent = visible ? state.item : "";
+}
+function openProjectorTab() {
+  const room = document.getElementById("projectorTargetRoom").value || "room1";
+  const target = room === "ALL" ? "room1" : room;
+  const url = new URL(window.location.href);
+  url.searchParams.set("projector", target);
+  const tab = window.open(url.toString(), "kos1933_projector_" + target);
+  if (!tab) alert("Ο browser μπλόκαρε το νέο tab. Επιτρέψτε τα pop-ups για αυτή τη σελίδα και δοκιμάστε ξανά.");
+  else {
+    const status = document.getElementById("projectorStatus");
+    if (status) status.textContent = "Άνοιξε νέα καρτέλα προβολής για " + (target === "room1" ? "Δωμάτιο 1" : "Δωμάτιο 2") + ". Μεταφέρετέ την στον projector και επιλέξτε πλήρη οθόνη.";
+  }
+}
+function initProjectorTabIfRequested() {
+  const params = new URLSearchParams(window.location.search);
+  const room = params.get("projector");
+  if (room !== "room1" && room !== "room2") return;
+  activeRoomDisplayId = room;
+  const pin = document.getElementById("pinLoginOverlay");
+  if (pin) pin.classList.add("hidden");
+  document.body.style.background = "#000";
+  document.querySelector("header")?.remove();
+  document.querySelector("main")?.remove();
+  document.querySelector("nav.bottom-nav")?.remove();
+  openRoomDisplay(room);
+  document.title = "Κως 1933 — Projector " + room;
+  addProjectorToolbar();
+  const svg=document.getElementById("mappingSvg"); if(svg) svg.style.background="#000";
 }
 
 // ================= PITCH BLACK FULLSCREEN ROOM DISPLAY =================
@@ -4255,6 +4416,9 @@ function clearSignature() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.he
 
 // ================= RENDER ALL =================
 function renderAll() {
+  renderProjectorItem();
+  renderMapping();
+  renderMappingControls();
   updateTimerUI();
   applyRoomScreenCustomization();
   renderDualTeamsCards();
@@ -4373,6 +4537,9 @@ loadLocalState();
 applyRoleLockdownUI();
 renderAll();
 recalcTotal();
+initProjectorTabIfRequested();
+renderMappingControls();
+renderMapping();
 pullFromCloud();
 setInterval(updateTimerUI, 1000);
 setInterval(pullFromCloud, 2500);
