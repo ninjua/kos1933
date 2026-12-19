@@ -3033,7 +3033,7 @@ let mappingDragIndex=null;
 function installMappingPointerHandlers() {
   const svg=document.getElementById("mappingSvg"); if(!svg || svg.dataset.handlers) return; svg.dataset.handlers="1";
   svg.addEventListener("pointerdown",e=>{const h=e.target.closest?.(".map-handle"); if(!h)return; mappingDragIndex=Number(h.dataset.point); svg.setPointerCapture(e.pointerId); e.preventDefault();});
-  svg.addEventListener("pointermove",e=>{if(mappingDragIndex===null)return; const p=ensureProjectorState(), s=selectedMapSurface(); if(!s)return; const r=svg.getBoundingClientRect(); s.points[mappingDragIndex]=[Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(1000,(e.clientY-r.top)/r.height*1000))]; renderMapping();});
+  svg.addEventListener("pointermove",e=>{if(mappingDragIndex===null)return; const s=selectedMapSurface(); if(!s)return; const r=svg.getBoundingClientRect(); s.points[mappingDragIndex]=[Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000)),Math.max(0,Math.min(1000,(e.clientY-r.top)/r.height*1000))]; const poly=svg.querySelector("polygon"); if(poly) poly.setAttribute("points",s.points.map(q=>q.join(",")).join(" ")); const handle=svg.querySelector('.map-handle[data-point="'+mappingDragIndex+'"]'); if(handle){handle.setAttribute("cx",s.points[mappingDragIndex][0]);handle.setAttribute("cy",s.points[mappingDragIndex][1]);}});
   const stop=()=>{if(mappingDragIndex!==null){mappingDragIndex=null;pushToCloud();}}; svg.addEventListener("pointerup",stop); svg.addEventListener("pointercancel",stop);
 }
 function renderMapping() {
@@ -3071,13 +3071,13 @@ function projectRoomItem() {
   const item = (document.getElementById("projectorItemInput").value || "").trim();
   if (!item) { alert("Γράψτε πρώτα το αντικείμενο που θέλετε να επισημανθεί."); return; }
   const targetRoom = document.getElementById("projectorTargetRoom").value || "room1";
-  appState.projector = { item: item, targetRoom: targetRoom, active: true, triggerId: Date.now() };
+  const projectorState = ensureProjectorState(); projectorState.item = item; projectorState.targetRoom = targetRoom; projectorState.active = true; projectorState.triggerId = Date.now();
   const status = document.getElementById("projectorStatus");
   if (status) status.textContent = "Στάλθηκε: «" + item + "» • " + (targetRoom === "ALL" ? "Και τα δύο δωμάτια" : targetRoom === "room1" ? "Δωμάτιο 1" : "Δωμάτιο 2");
   pushToCloud();
 }
 function clearProjectorItem() {
-  appState.projector = { item: "", targetRoom: "ALL", active: false, triggerId: Date.now() };
+  const projectorState = ensureProjectorState(); projectorState.item = ""; projectorState.targetRoom = "ALL"; projectorState.active = false; projectorState.triggerId = Date.now();
   const status = document.getElementById("projectorStatus");
   if (status) status.textContent = "Η επισήμανση αφαιρέθηκε από τις οθόνες προβολής.";
   pushToCloud();
