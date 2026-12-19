@@ -614,7 +614,7 @@
   </div>
 </div>
 
-<svg id="mappingSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Projection mapping output"></svg>
+
 
 <!-- PITCH BLACK ROOM DISPLAY: TIMER + HINTS + CODE->HINT FLOW -->
 <div id="roomDisplayOverlay" class="room-display-overlay" onclick="unlockRoomAudio()">
@@ -766,23 +766,6 @@
           <button type="button" class="btn-secondary" onclick="clearProjectorItem()">✕ Καθαρισμός</button>
         </div>
         <div id="projectorStatus" style="font-size:11px;color:var(--muted);margin-top:7px;">Το επιλεγμένο αντικείμενο εμφανίζεται με έντονο παλλόμενο πλαίσιο στην οθόνη προβολής.</div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);">
-          <div style="font-weight:900;font-size:12px;margin-bottom:6px;">🧩 Πραγματικό Projection Mapping</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div><label>Όνομα επιφάνειας / αντικειμένου</label><input id="mapSurfaceName" maxlength="60" placeholder="π.χ. Ρολόι τοίχου" /></div>
-            <div><label>Αποθηκευμένη επιφάνεια</label><select id="mapSurfaceSelect" onchange="selectMappedSurface(this.value)"><option value="">— Επιλογή —</option></select></div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <button type="button" class="btn-sky" onclick="startMappingCalibration()">✚ Νέα επιφάνεια / Calibration</button>
-            <button type="button" class="btn-secondary" onclick="toggleMappingEditor()">✎ Επεξεργασία σημείων</button>
-            <button type="button" class="btn-secondary" onclick="deleteMappedSurface()">🗑 Διαγραφή</button>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-gold" onclick="triggerMappedSurface()">▣ Προβολή επιλεγμένου αντικειμένου</button>
-            <button type="button" class="btn-secondary" onclick="clearMappedSurface()">Καθαρισμός mapping</button>
-          </div>
-          <div id="mappingStatus" style="font-size:11px;color:var(--muted);margin-top:7px;">Άνοιξε το Projector tab στον υπολογιστή, πάτησε «Νέα επιφάνεια» και σύρε τις γωνίες ώστε να συμπέσουν με το πραγματικό αντικείμενο. Αποθήκευσε και μετά ενεργοποίησέ το από το κινητό.</div>
-        </div>
       </div>
     </div>
 
@@ -3094,9 +3077,10 @@ function renderProjectorItem() {
 function openProjectorTab() {
   const room = document.getElementById("projectorTargetRoom").value || "room1";
   const target = room === "ALL" ? "room1" : room;
-  const url = new URL(window.location.href);
-  url.searchParams.set("projector", target);
-  const tab = window.open(url.toString(), "kos1933_projector_" + target);
+  const url = new URL("projector.html", window.location.href);
+  url.searchParams.set("room", roomCode || "KOS1933-XMAS");
+  url.searchParams.set("target", target);
+  const tab = window.open(url.toString(), "kos1933_live_mapping_" + target);
   if (!tab) alert("Ο browser μπλόκαρε το νέο tab. Επιτρέψτε τα pop-ups για αυτή τη σελίδα και δοκιμάστε ξανά.");
   else {
     const status = document.getElementById("projectorStatus");
@@ -3104,6 +3088,7 @@ function openProjectorTab() {
   }
 }
 function initProjectorTabIfRequested() {
+  return; /* Live mapping runs only in the standalone projector.html page. */
   const params = new URLSearchParams(window.location.search);
   const room = params.get("projector");
   if (room !== "room1" && room !== "room2") return;
@@ -4417,8 +4402,6 @@ function clearSignature() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.he
 // ================= RENDER ALL =================
 function renderAll() {
   renderProjectorItem();
-  renderMapping();
-  renderMappingControls();
   updateTimerUI();
   applyRoomScreenCustomization();
   renderDualTeamsCards();
