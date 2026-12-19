@@ -757,7 +757,7 @@
       <div style="margin-top:14px;padding:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.4);border-radius:12px;">
         <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px;">🎯 Projector Spotlight — Επιλογή αντικειμένου στον χώρο</div>
         <div class="grid-2" style="margin-bottom:8px;">
-          <div><label>Αντικείμενο που θα επισημανθεί</label><input id="projectorItemInput" type="text" maxlength="90" placeholder="π.χ. Κόκκινο συρτάρι, παλιό ρολόι, κλειδί..." /></div>
+          <div><label>Αποθηκευμένο αντικείμενο / επιφάνεια</label><select id="projectorSurfaceSelect"><option value="">— Φόρτωση χαρτογραφημένων αντικειμένων —</option></select><div style="font-size:10px;color:var(--muted);margin-top:4px;">Οι επιφάνειες δημιουργούνται πρώτα στο projector.html στον υπολογιστή.</div></div>
           <div><label>Οθόνη / Δωμάτιο</label><select id="projectorTargetRoom"><option value="room1">📺 Δωμάτιο 1</option><option value="room2">📺 Δωμάτιο 2</option><option value="ALL">📺 Και τα δύο</option></select></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -3050,13 +3050,34 @@ function ensureProjectorState() {
   if (typeof p.item !== "string") p.item = "";
   return p;
 }
+function renderPhoneProjectorSurfaces() {
+  const sel = document.getElementById("projectorSurfaceSelect");
+  if (!sel) return;
+  const p = ensureProjectorState();
+  const previous = sel.value || p.activeSurfaceId || "";
+  const surfaces = p.surfaces.filter(x => x && x.id && x.name);
+  sel.innerHTML = '<option value="">— Επιλογή αντικειμένου —</option>' + surfaces.map(x =>
+    '<option value="' + String(x.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '">' +
+    String(x.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') +
+    ' (' + (x.room === 'room2' ? 'Δωμάτιο 2' : 'Δωμάτιο 1') + ')</option>'
+  ).join('');
+  if (surfaces.some(x => x.id === previous)) sel.value = previous;
+  else if (surfaces.some(x => x.id === p.activeSurfaceId)) sel.value = p.activeSurfaceId;
+}
 function projectRoomItem() {
-  const item = (document.getElementById("projectorItemInput").value || "").trim();
-  if (!item) { alert("Γράψτε πρώτα το αντικείμενο που θέλετε να επισημανθεί."); return; }
-  const targetRoom = document.getElementById("projectorTargetRoom").value || "room1";
-  const projectorState = ensureProjectorState(); projectorState.item = item; projectorState.targetRoom = targetRoom; projectorState.active = true; projectorState.triggerId = Date.now();
+  const p = ensureProjectorState();
+  renderPhoneProjectorSurfaces();
+  const selectedId = document.getElementById("projectorSurfaceSelect")?.value || "";
+  const surface = p.surfaces.find(x => x.id === selectedId);
+  if (!surface) { alert("Δεν υπάρχουν επιλεγμένες αποθηκευμένες επιφάνειες. Δημιουργήστε και αποθηκεύστε πρώτα ένα αντικείμενο στο projector.html στον υπολογιστή."); return; }
+  p.activeSurfaceId = surface.id;
+  p.item = surface.name;
+  p.targetRoom = surface.room || document.getElementById("projectorTargetRoom").value || "room1";
+  p.active = true;
+  p.editMode = false;
+  p.triggerId = Date.now();
   const status = document.getElementById("projectorStatus");
-  if (status) status.textContent = "Στάλθηκε: «" + item + "» • " + (targetRoom === "ALL" ? "Και τα δύο δωμάτια" : targetRoom === "room1" ? "Δωμάτιο 1" : "Δωμάτιο 2");
+  if (status) status.textContent = "Στάλθηκε στον projector: «" + surface.name + "» • " + (p.targetRoom === "room2" ? "Δωμάτιο 2" : "Δωμάτιο 1");
   pushToCloud();
 }
 function clearProjectorItem() {
@@ -3067,12 +3088,13 @@ function clearProjectorItem() {
 }
 function renderProjectorItem() {
   const state = ensureProjectorState();
+  renderPhoneProjectorSurfaces();
   const panel = document.getElementById("rdProjectorItem");
   const name = document.getElementById("rdProjectorItemName");
   if (!panel || !name) return;
   const visible = !!state.active && !!state.item && ((state.targetRoom || "ALL") === "ALL" || state.targetRoom === activeRoomDisplayId);
-  panel.classList.toggle("show", visible);
-  name.textContent = visible ? state.item : "";
+  panel.classList.remove("show");
+  name.textContent = "";
 }
 function openProjectorTab() {
   const room = document.getElementById("projectorTargetRoom").value || "room1";
@@ -3707,6 +3729,21 @@ function broadcastHint(msgText) {
 
   appState.liveHint = msgText;
   appState.liveHintTarget = target;
+  // If a mapped surface has this clue trigger, highlight it at the same time.
+  const projector = ensureProjectorState();
+  const clueText = String(msgText || "").trim().toLocaleLowerCase("el");
+  const matchedSurface = (projector.surfaces || []).find(surface => {
+    const trigger = String(surface.clueTrigger || "").trim().toLocaleLowerCase("el");
+    return trigger && (clueText === trigger || clueText.includes(trigger));
+  });
+  if (matchedSurface) {
+    projector.activeSurfaceId = matchedSurface.id;
+    projector.item = matchedSurface.name || "";
+    projector.targetRoom = matchedSurface.room || target;
+    projector.active = true;
+    projector.editMode = false;
+    projector.triggerId = Date.now();
+  }
   appState.hintHistory = [{ text: "[" + targetLabel + "] " + msgText + " — " + sender + " (" + timeStr + ")", id: Date.now() }].concat(appState.hintHistory || []).slice(0, 8);
 
   if (playChime) {
@@ -4401,6 +4438,7 @@ function clearSignature() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.he
 
 // ================= RENDER ALL =================
 function renderAll() {
+  renderPhoneProjectorSurfaces();
   renderProjectorItem();
   updateTimerUI();
   applyRoomScreenCustomization();
